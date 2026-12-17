@@ -2,9 +2,8 @@
 
 面向作业三的 benchmark 工具包。参考 **AGORA**（Guo et al., EMNLP 2026 Oral, arXiv:2606.24526）的三阶段 agentic 合成范式，纯 Python + LLM API 实现——无 Docker、无 E2B、无 OCR，本机即可出题与跑 scaling。
 
-> **本仓库不放任何带答案的题目数据，也不含 AGORA 原文语料。**
-> 题目由组员在本地跑脚本自行生成；真实职场文档按官方流程自行下载。
-> 仓库里只有代码和方法，不会出现"拿现成题充数"的误解。
+> **仓库随附 20 道示范题 `data/hard_demo20.jsonl`（+ 质控报告），克隆后即可拿来跑 scaling。**
+> 其余 100 题、结果文件和 AGORA 原文语料都不入库：题目由脚本在本地重建，真实职场文档按官方流程自行下载。
 
 ---
 
@@ -38,7 +37,7 @@ cp .env.example .env
 
 ## 2. 出题：20 道版本裁决题是怎么生成的
 
-这 20 道题（`version_verdict` 类型）不是从任何数据集抄来的，而是**由代码从零构造**的：先造"真相事实"，再从同一份事实派生文档和题目，因此答案天然正确、验证器可复现。
+这 20 道题（`version_verdict` 类型）不是从任何数据集抄来的，而是**由代码从零构造**的：先造"真相事实"，再从同一份事实派生文档和题目，因此答案天然正确、验证器可复现。**仓库已随附这 20 题（含 gold），可直接跑 scaling；下面的生成步骤只在需要复现或换题时才做。**
 
 ### 2.1 两步生成（顺序不能反）
 
@@ -51,8 +50,8 @@ python generate.py --seed 42 --hard --hard-per-domain 4 --distractors 40
 
 # 第 2 步：从 100 题里抽出 20 道版本裁决题，作为统一示范集
 python make_hard_demo20.py
-#   -> data/hard_demo20.jsonl        20 道题
-#   -> data/hard_demo20_report.json  构造与质控报告
+#   -> data/hard_demo20.jsonl        20 道题（仓库已随附，重跑会覆盖）
+#   -> data/hard_demo20_report.json  构造与质控报告（同上）
 ```
 
 两步都是**确定性的、秒级完成、不需要 token**。第 2 步强依赖第 1 步的产物——`make_hard_demo20.py` 会读取 `tasks.jsonl` 里已有的 11 道 version_verdict 题，再补 9 道更早期间的，所以**必须先跑 `generate.py`**。`--seed` 可换一批题。
@@ -97,7 +96,7 @@ python extract_real_agora.py
 python make_real_haystack.py --out haystack_scatter --scatter
 ```
 
-> 前提：先按第 2 节生成 `data/tasks.jsonl` 和 `data/documents/`——`make_real_haystack.py` 会把合成证据文档混进官方草堆。
+> 前提：20 道题本身仓库已自带，无需生成；但 `make_real_haystack.py` 需要 `data/documents/` 里的合成证据文档，所以要**先跑一次第 2.1 步的 `generate.py`**（秒级、无需 token，产物留在本地不入库）。
 
 ### 3.2 跑曲线（每人一个模型）
 
@@ -152,12 +151,14 @@ agora_lite/
 ├── difficulty_filter.py     # 开卷 panel 难度过滤
 ├── summarize_results.py     # 汇总结果
 ├── pipeline/                # 核心实现：合成 / 质控 / 检索 / 验证 / LLM 客户端
-└── data/                    # 本地生成，不进 git
-    ├── documents/           # generate.py 产出的合成文档
-    ├── tasks.jsonl          # generate.py 产出的 100 题
-    ├── hard_demo20.jsonl    # make_hard_demo20.py 产出的 20 题
-    ├── real_agora/docs/     # 官方真实文档（摊平后）
-    └── haystack_s<N>/       # 各规模草堆
+└── data/
+    ├── hard_demo20.jsonl       # ✅ 已入库：20 道示范题（含 gold）
+    ├── hard_demo20_report.json # ✅ 已入库：构造与质控报告
+    └── 以下均本地生成，不进 git：
+        ├── documents/          # generate.py 产出的合成证据文档
+        ├── tasks.jsonl         # generate.py 产出的 100 题
+        ├── real_agora/docs/    # 官方真实文档（摊平后）
+        └── haystack_s<N>/      # 各规模草堆
 ```
 
 ---
@@ -165,7 +166,7 @@ agora_lite/
 ## 5. 常见问题
 
 **Q：题库从哪来？是官方数据集的吗？**
-A：不是。题目由 `generate.py` 用种子程序化合成，gold 从同一份 FactStore 派生；AGORA 官方只提供**真实职场文档**当检索草堆（`fetch_agora.py` 下载），官方自带的题从未进入我们的题库。
+A：不是。仓库随附的 20 道示范题与本地重建的 100 题都由 `generate.py` 用种子程序化合成，gold 从同一份 FactStore 派生；完整 100 题不入库，需要时本地跑一次 `generate.py`。AGORA 官方只提供**真实职场文档**当检索草堆（`fetch_agora.py` 下载），官方自带的题从未进入我们的题库。
 
 **Q：这 20 道题是难题还是简单题？**
 A：属于 49 道难题层里的 `version_verdict` 类型，全部 ≥4 跳、反捷径。小库（68 文档）上强模型可满分，同一批题放进近万文档草堆会明显掉分——难度主要来自"规模 + 证据消歧"，不是计算本身。
