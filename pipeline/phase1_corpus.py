@@ -123,7 +123,11 @@ def build_corpus(seed: int = 42, per_domain_entities: int = 5) -> Tuple[List[Fac
             rows = [f for f in domain_facts if f.metric == mkey]
             header = "| 主体 | 期间 | " + mname + f"（{unit}） |"
             sep = "|---|---|---|"
-            lines = [f"# {mname}明细表（{domain}）", "", header, sep]
+            # The authoritative ledger must self-identify as the latest verified
+            # version. version_verdict tasks explicitly tell the agent to prefer
+            # "最新核验版"; without this marker the only textual evidence is the
+            # stale archives' disclaimer, so stem and materials do not align.
+            lines = [f"# {mname}明细表（{domain}·最新核验版）", "", header, sep]
             label_cache: Dict[str, str] = {}
             for f in rows:
                 if f.period not in label_cache:
@@ -133,7 +137,12 @@ def build_corpus(seed: int = 42, per_domain_entities: int = 5) -> Tuple[List[Fac
                 f.source_doc = doc_id if not f.source_doc else f.source_doc
                 f.rendered_unit = unit
                 f.table_period_label = label
-            lines += ["", f"> 数据来源：{domain}运营台账，单位：{unit}。"]
+            lines += [
+                "",
+                "> 版本说明：本表为最新核验版，是本指标唯一的权威数据源；"
+                "历史存档 v1/v2 已作废，冲突时以本表为准。",
+                f"> 数据来源：{domain}运营台账，单位：{unit}。",
+            ]
             docs.append(Document(
                 doc_id=doc_id,
                 domain=domain,
