@@ -1,6 +1,6 @@
 # AGORA-Lite：办公档案接地推理解题与评测流水线
 
-面向作业三的 benchmark 工具包。参考 **AGORA**（Guo et al., EMNLP 2026 Oral, arXiv:2606.24526）的三阶段 agentic 合成范式，纯 Python + LLM API 实现——无 Docker、无 E2B、无 OCR，本机即可出题与跑 scaling。
+面向作业三的 benchmark 工具包。参考 **AGORA**（Guo et al., EMNLP 2026, arXiv:2606.24526）的三阶段 agentic 合成范式，纯 Python + LLM API 实现——无 Docker、无 E2B、无 OCR，本机即可出题与跑 scaling。
 
 > **仓库随附 20 道示范题 `data/hard_demo20.jsonl`（+ 质控报告），克隆后即可拿来跑 scaling。**
 > 其余 100 题、结果文件和 AGORA 原文语料都不入库：题目由脚本在本地重建，真实职场文档按官方流程自行下载。
