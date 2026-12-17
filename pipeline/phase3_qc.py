@@ -117,7 +117,7 @@ def panel_filter(tasks: List[Task], llm, docs_by_id: dict, panel_endpoints=("int
             try:
                 from .llm import LLM
                 resp = LLM(which=ep).one_shot(prompt, max_completion_tokens=256)
-                ok, _ = verify(resp, t.gold_answer)
+                ok, _ = verify(resp, t.gold_answer, answer_unit=t.answer_unit)
                 solved.append({"endpoint": ep, "correct": ok})
             except Exception as e:  # noqa: BLE001
                 solved.append({"endpoint": ep, "correct": False, "error": str(e)[:80]})

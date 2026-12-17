@@ -56,8 +56,9 @@ def run_task(llm, task, index, anon_map, inv, max_turns, max_tokens, hay=HAY):
         elif act == "answer":
             answer_raw = str(action.get("value", ""))
             pred_wrapped = f"<answer>{answer_raw}</answer>"
-            ok, detail = verify(pred_wrapped, float(task["gold_answer"]))
-            trace.append({"turn": turn, "action": action})
+            ok, detail = verify(pred_wrapped, float(task["gold_answer"]),
+                                answer_unit=task.get("answer_unit", ""))
+            trace.append({"turn": turn, "action": action, "resp_preview": resp[:300]})
             seconds = time.time() - t0
             return {
                 "task_id": task["task_id"], "task_type": task["task_type"],
@@ -67,7 +68,8 @@ def run_task(llm, task, index, anon_map, inv, max_turns, max_tokens, hay=HAY):
             }
         else:
             obs = "Invalid action. Output one JSON action: list/search/read/answer."
-        trace.append({"turn": turn, "action": action, "obs_len": len(obs)})
+        trace.append({"turn": turn, "action": action, "obs_len": len(obs),
+                      "obs_preview": obs[:300]})
         messages.append({"role": "assistant", "content": resp})
         messages.append({"role": "user", "content": f"OBSERVATION:\n{obs[:8000]}"})
     seconds = time.time() - t0
@@ -107,7 +109,8 @@ def main():
     if args.type:
         tasks = [t for t in tasks if t["task_type"] == args.type]
     if args.tier:
-        tasks = [t for t in tasks if ("hard" in t.get("qc", {})) == (args.tier == "hard")]
+        tasks = [t for t in tasks
+                 if t.get("metadata", {}).get("tier", "standard") == args.tier]
     tasks = tasks[: args.limit]
 
     llm = make_llm(which=args.llm, model=args.model,
@@ -131,7 +134,8 @@ def main():
 
     acc = sum(r["correct"] for r in results) / len(results) if results else 0
     out = {
-        "model": args.model, "n": len(results), "acc": round(acc, 4),
+        "model": llm.cfg.model, "endpoint": args.llm, "base_url": llm.cfg.base_url,
+        "n": len(results), "acc": round(acc, 4),
         "setting": "agentic_big_anon", "docs": len(index), "max_turns": args.max_turns,
         "timestamp": datetime.now().isoformat(), "results": results,
     }

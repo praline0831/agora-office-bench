@@ -100,7 +100,8 @@ def run(args):
         except Exception as e:  # noqa: BLE001
             resp = ""
             print(f"  [{i}/{len(tasks)}] {t['task_id']} LLM ERROR {str(e)[:80]}")
-        ok, detail = verify(resp, float(t["gold_answer"]))
+        ok, detail = verify(resp, float(t["gold_answer"]),
+                            answer_unit=t.get("answer_unit", ""))
         correct += ok
         sec = time.time() - t0
         results.append({

@@ -46,13 +46,14 @@ def run_task(llm, task: dict, index, anon_map: dict, docs_dir: str, max_turns: i
         except Exception as e:  # noqa: BLE001
             return False, {"trace": trace, "error": str(e)[:120], "seconds": round(time.time()-t0,1)}
         action = parse_action(resp)
-        trace.append({"turn": turn, "action": action})
         act = action.get("action")
 
         if act == "answer":
             value = str(action.get("value", ""))
             pred = f"<answer>{value}</answer>"
-            ok, detail = verify(pred, float(task["gold_answer"]))
+            ok, detail = verify(pred, float(task["gold_answer"]),
+                                answer_unit=task.get("answer_unit", ""))
+            trace.append({"turn": turn, "action": action, "resp_preview": resp[:300]})
             return ok, {"trace": trace, "pred_number": detail["pred_number"],
                         "seconds": round(time.time()-t0,1)}
         elif act == "list":
@@ -64,6 +65,8 @@ def run_task(llm, task: dict, index, anon_map: dict, docs_dir: str, max_turns: i
         else:
             obs = "INVALID ACTION. Output one JSON action: list / read / search / answer."
 
+        trace.append({"turn": turn, "action": action, "obs_len": len(obs),
+                      "obs_preview": obs[:300]})
         history.append({"role": "assistant", "content": resp})
         history.append({"role": "user", "content": f"OBSERVATION:\n{obs[:6000]}\n\nNext JSON action:"})
     return False, {"trace": trace, "error": "max_turns_exceeded", "seconds": round(time.time()-t0,1)}

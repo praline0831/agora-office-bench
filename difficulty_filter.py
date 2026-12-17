@@ -46,7 +46,8 @@ def _panel_answer(llm, task: dict, docs_dir: str, closed_book: bool = False):
     )
     try:
         resp = llm.one_shot(prompt, system=SYSTEM, max_completion_tokens=2048)
-        ok, detail = verify(resp, float(task["gold_answer"]))
+        ok, detail = verify(resp, float(task["gold_answer"]),
+                            answer_unit=task.get("answer_unit", ""))
         return ok, detail.get("pred_number")
     except Exception as e:  # noqa: BLE001
         return False, f"ERR:{str(e)[:60]}"
