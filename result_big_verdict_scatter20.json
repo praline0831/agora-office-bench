@@ -1,0 +1,3726 @@
+{
+  "model": "qwen3.8-27b",
+  "n": 20,
+  "acc": 0.25,
+  "setting": "agentic_big_anon",
+  "docs": 9711,
+  "max_turns": 22,
+  "timestamp": "2026-12-17T14:55:10.629533",
+  "results": [
+    {
+      "task_id": "agora-H013",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 3040.36,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 32.9,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入 台账 最新核验版 丙业务单元 FY2024"
+          },
+          "obs_len": 49
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "营业收入 台账 丙业务单元"
+          },
+          "obs_len": 2506
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 营业收入 FY2024"
+          },
+          "obs_len": 324
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元"
+          },
+          "obs_len": 1202
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697",
+            "offset": 0
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698",
+            "offset": 0
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "最新核验版"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "核验 营业收入"
+          },
+          "obs_len": 747
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "核验版 营业收入 业务单元"
+          },
+          "obs_len": 36
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "最新 营业收入 业务单元 核验"
+          },
+          "obs_len": 284
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697",
+            "offset": 3000
+          },
+          "obs_len": 0
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09701",
+            "offset": 0
+          },
+          "obs_len": 644
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687",
+            "offset": 0
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "最新核验 台账 营业收入 实际"
+          },
+          "obs_len": 38
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账 实际 FY2024 核验"
+          },
+          "obs_len": 324
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09696",
+            "offset": 0
+          },
+          "obs_len": 220
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09703",
+            "offset": 0
+          },
+          "obs_len": 250
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "finance 运营数据综合台账"
+          },
+          "obs_len": 37
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09695",
+            "offset": 0
+          },
+          "obs_len": 443
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "search",
+            "q": "finance 经营台账 营业收入 核验"
+          },
+          "obs_len": 473
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H014",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 1456.73,
+      "pred_number": 1456.73,
+      "correct": true,
+      "turns": 17,
+      "seconds": 16.3,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入 台账"
+          },
+          "obs_len": 700
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "戊业务单元 营业收入"
+          },
+          "obs_len": 329
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "戊业务单元 FY2024 营业收入"
+          },
+          "obs_len": 324
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697"
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698"
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09701"
+          },
+          "obs_len": 644
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 营业收入"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "核验 台账"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09696"
+          },
+          "obs_len": 220
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "经营台账 核验"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "finance 经营台账 最新核验版"
+          },
+          "obs_len": 41
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "finance 最新核验"
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09699"
+          },
+          "obs_len": 346
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09700"
+          },
+          "obs_len": 654
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09702"
+          },
+          "obs_len": 258
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "answer",
+            "value": 1456.73
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H015",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 5073.96,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 33.7,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入台账"
+          },
+          "obs_len": 29
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          },
+          "obs_len": 10330
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "乙业务单元"
+          },
+          "obs_len": 1189
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697",
+            "offset": 0
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "核验版 营业收入"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698",
+            "offset": 0
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "最新核验"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09701",
+            "offset": 0
+          },
+          "obs_len": 644
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "最新核验版"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687",
+            "offset": 0
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "finance 台账 核验"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694",
+            "offset": 0
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 0
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "经营台账"
+          },
+          "obs_len": 225
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "经营台账 核验版"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "list",
+            "page": 2422
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09690",
+            "offset": 0
+          },
+          "obs_len": 182
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09691",
+            "offset": 0
+          },
+          "obs_len": 495
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09692",
+            "offset": 0
+          },
+          "obs_len": 198
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09696",
+            "offset": 0
+          },
+          "obs_len": 220
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H016",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 2439.6,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 25.0,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入台账 甲业务单元 FY2024 最新核验版"
+          },
+          "obs_len": 48
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "营业收入台账 甲业务单元"
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "营业收入台账"
+          },
+          "obs_len": 29
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          },
+          "obs_len": 10330
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元"
+          },
+          "obs_len": 1199
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697",
+            "offset": 0
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "核验版 营业收入"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698",
+            "offset": 0
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "list",
+            "page": 2422
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09699",
+            "offset": 0
+          },
+          "obs_len": 346
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09701",
+            "offset": 0
+          },
+          "obs_len": 644
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "最新核验版"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "最新 核验 台账"
+          },
+          "obs_len": 2851
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09700",
+            "offset": 0
+          },
+          "obs_len": 654
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "finance 经营台账 最新"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "finance 经营台账 核验"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "finance 营业收入 核验 实际"
+          },
+          "obs_len": 2886
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09692",
+            "offset": 0
+          },
+          "obs_len": 198
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "finance 经营台账 营业收入 万元 实际"
+          },
+          "obs_len": 323
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "finance 运营数据综合台账"
+          },
+          "obs_len": 37
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697",
+            "offset": 6000
+          },
+          "obs_len": 0
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H030",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 4320.36,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 34.3,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 2024Q1 成交额 最新核验版"
+          },
+          "obs_len": 45
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 成交额"
+          },
+          "obs_len": 325
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "成交额 台账 核验"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "retail 成交额 台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710"
+          },
+          "obs_len": 1856
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710",
+            "offset": 6000
+          },
+          "obs_len": 0
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 丙"
+          },
+          "obs_len": 30
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "retail 核验 成交额"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687"
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694"
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "经营台账 最新核验版"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "list",
+            "page": 968
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "list",
+            "page": 970
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "retail 核验版 台账"
+          },
+          "obs_len": 36
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "最新核验"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "最新 核验 丙业务单元"
+          },
+          "obs_len": 2688
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "search",
+            "q": "最新 台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          },
+          "obs_len": 118
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "retail 成交额 核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "list",
+            "page": 161
+          },
+          "obs_len": 1151
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H031",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 2683.03,
+      "pred_number": 2683.03,
+      "correct": true,
+      "turns": 22,
+      "seconds": 23.2,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元 成交额"
+          },
+          "obs_len": 325
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "成交额 最新核验"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "核验版 成交额 台账"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "2024Q1 丁业务单元"
+          },
+          "obs_len": 358
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710",
+            "offset": 0
+          },
+          "obs_len": 1856
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元 2024Q1 成交额"
+          },
+          "obs_len": 326
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687",
+            "offset": 0
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694",
+            "offset": 0
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "最新核验版"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "核验 台账 最新"
+          },
+          "obs_len": 2851
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "经营台账 最新"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710",
+            "offset": 6000
+          },
+          "obs_len": 0
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "retail 最新核验"
+          },
+          "obs_len": 34
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "成交额 最新 核验 台账"
+          },
+          "obs_len": 2851
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "经营台账 2024 核验 实际"
+          },
+          "obs_len": 645
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "list",
+            "page": 968
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09709",
+            "offset": 0
+          },
+          "obs_len": 214
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09711",
+            "offset": 0
+          },
+          "obs_len": 36
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "retail 台账 实际 口径"
+          },
+          "obs_len": 2975
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "综合台账 实际 预算"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "answer",
+            "value": 2683.03
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H032",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 2729.1,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 19.5,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "零售 成交额台账 甲业务单元 2024Q1 核验"
+          },
+          "obs_len": 47
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "成交额台账"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元"
+          },
+          "obs_len": 1199
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687",
+            "offset": 0
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "最新核验版"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "成交额 业务单元 2024Q1"
+          },
+          "obs_len": 498
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "经营台账 历史存档"
+          },
+          "obs_len": 225
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账"
+          },
+          "obs_len": 69
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账 最新"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 0
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "retail 台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09690",
+            "offset": 0
+          },
+          "obs_len": 182
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694",
+            "offset": 0
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "retail 成交额 最新"
+          },
+          "obs_len": 6955
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09708",
+            "offset": 0
+          },
+          "obs_len": 444
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688",
+            "offset": 0
+          },
+          "obs_len": 206
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09691",
+            "offset": 0
+          },
+          "obs_len": 495
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账 最新核验"
+          },
+          "obs_len": 39
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09686",
+            "offset": 0
+          },
+          "obs_len": 6060
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H033",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 11698.1,
+      "pred_number": 11698.1,
+      "correct": true,
+      "turns": 22,
+      "seconds": 25.7,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "乙业务单元 2024Q1 成交额 台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "retail 成交额 乙业务单元"
+          },
+          "obs_len": 293
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710"
+          },
+          "obs_len": 1856
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "retail 核验版 乙业务单元 2024Q1"
+          },
+          "obs_len": 46
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 成交额"
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "retail 核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账 核验"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账"
+          },
+          "obs_len": 69
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账 最新"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687"
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694"
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09690"
+          },
+          "obs_len": 182
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09691"
+          },
+          "obs_len": 495
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09692"
+          },
+          "obs_len": 198
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09693"
+          },
+          "obs_len": 653
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09696"
+          },
+          "obs_len": 220
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697"
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688"
+          },
+          "obs_len": 206
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09709"
+          },
+          "obs_len": 214
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "answer",
+            "value": 11698.1
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H046",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 21585.05,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 54.7,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元 2024H1 产量"
+          },
+          "obs_len": 319
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元 最新核验版 产量台账"
+          },
+          "obs_len": 39
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元 2024H1"
+          },
+          "obs_len": 363
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "产量台账 核验版"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "production ledger verified"
+          },
+          "obs_len": 11876
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "产量 台账 核验"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "产量台账 v1 v2"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "产量台账"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689"
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09695"
+          },
+          "obs_len": 443
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09708"
+          },
+          "obs_len": 444
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 产量"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "核验版 2024H1"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元 三号产线 2024H1"
+          },
+          "obs_len": 363
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "核验 2024H1 甲"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 经营台账 最新"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688"
+          },
+          "obs_len": 206
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687"
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09690"
+          },
+          "obs_len": 182
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "综合台账 最新核验"
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09691"
+          },
+          "obs_len": 495
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H047",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 4984.17,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 30.2,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "产量 台账 乙业务单元"
+          },
+          "obs_len": 2684
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 产量 2024H1"
+          },
+          "obs_len": 306
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 最新核验 乙业务单元"
+          },
+          "obs_len": 47
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 核验 产量 件"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689"
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 经营台账 核验版"
+          },
+          "obs_len": 45
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 经营台账 乙业务单元 2024H1"
+          },
+          "obs_len": 232
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 台账 最新 2024H1 件"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 最新"
+          },
+          "obs_len": 1422
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "list",
+            "page": 1615
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 产量"
+          },
+          "obs_len": 3352
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09699"
+          },
+          "obs_len": 346
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688"
+          },
+          "obs_len": 206
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "内部主体代号对照表 产线 业务单元"
+          },
+          "obs_len": 172
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "代号对照表 业务单元 产线"
+          },
+          "obs_len": 36
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 主体代号"
+          },
+          "obs_len": 41
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 乙业务单元 实际"
+          },
+          "obs_len": 108
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 台账 版本 核验"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "核验版 产量 业务单元 2024"
+          },
+          "obs_len": 39
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 核验版"
+          },
+          "obs_len": 40
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 产量 业务单元"
+          },
+          "obs_len": 172
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H048",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 14027.07,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 19.7,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "产量台账 丙业务单元"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 产量"
+          },
+          "obs_len": 320
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 2024H1"
+          },
+          "obs_len": 363
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 0
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 产量"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "核验版 存档 版本"
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "核验 产量台账"
+          },
+          "obs_len": 30
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "版本 v1 v2"
+          },
+          "obs_len": 5092
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09695",
+            "offset": 0
+          },
+          "obs_len": 443
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09708",
+            "offset": 0
+          },
+          "obs_len": 444
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "最新核验"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 6000
+          },
+          "obs_len": 0
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "台账 核验版"
+          },
+          "obs_len": 29
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "list",
+            "page": 9680
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "最新"
+          },
+          "obs_len": 8028
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "search",
+            "q": "以最新核验版为准"
+          },
+          "obs_len": 257
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687",
+            "offset": 0
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694",
+            "offset": 0
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698",
+            "offset": 0
+          },
+          "obs_len": 646
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H050",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 1469.8,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 38.9,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入台账 丁业务单元 FY2022 最新核验版"
+          },
+          "obs_len": 48
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "营业收入台账 丁业务单元"
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "营业收入台账"
+          },
+          "obs_len": 29
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          },
+          "obs_len": 10330
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元"
+          },
+          "obs_len": 793
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697",
+            "offset": 0
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687",
+            "offset": 0
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694",
+            "offset": 0
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698",
+            "offset": 0
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09701",
+            "offset": 0
+          },
+          "obs_len": 644
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 营业收入"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "核验 营业收入 丁"
+          },
+          "obs_len": 747
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09703",
+            "offset": 0
+          },
+          "obs_len": 250
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09696",
+            "offset": 0
+          },
+          "obs_len": 220
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "list",
+            "page": 1945
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "list",
+            "page": 965
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "list",
+            "page": 161
+          },
+          "obs_len": 1151
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688",
+            "offset": 0
+          },
+          "obs_len": 206
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09699",
+            "offset": 0
+          },
+          "obs_len": 346
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09690",
+            "offset": 0
+          },
+          "obs_len": 182
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09704",
+            "offset": 0
+          },
+          "obs_len": 202
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H051",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 4990.5,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 22.1,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "乙业务单元 营业收入 核验"
+          },
+          "obs_len": 2779
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "乙业务单元 营业收入台账"
+          },
+          "obs_len": 35
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "乙业务单元 FY2022"
+          },
+          "obs_len": 357
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697"
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698"
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09701"
+          },
+          "obs_len": 644
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 营业收入 乙业务单元"
+          },
+          "obs_len": 39
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 营业收入"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "核验 营业收入 台账"
+          },
+          "obs_len": 2901
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "finance 台账 核验 最新 实际"
+          },
+          "obs_len": 2806
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "经营台账 最新核验版"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "finance 营业收入 实际 2022"
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "finance 经营台账 营业收入 乙"
+          },
+          "obs_len": 121
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账 营业收入 实际"
+          },
+          "obs_len": 104
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "finance 营业收入 台账 最新 乙业务单元 FY2022 实际"
+          },
+          "obs_len": 2975
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "finance 营业收入 万元 核验 已核验 版本"
+          },
+          "obs_len": 48
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "search",
+            "q": "finance 台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "经营台账 营业收入 主体 期间 万元 口径 实际"
+          },
+          "obs_len": 367
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09699"
+          },
+          "obs_len": 346
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09700"
+          },
+          "obs_len": 654
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H052",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 1316.4,
+      "pred_number": 1316.4,
+      "correct": true,
+      "turns": 19,
+      "seconds": 22.9,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "戊业务单元 营业收入 FY2022"
+          },
+          "obs_len": 329
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "戊业务单元"
+          },
+          "obs_len": 393
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09697"
+          },
+          "obs_len": 1586
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09698"
+          },
+          "obs_len": 646
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "最新核验版"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09701"
+          },
+          "obs_len": 644
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09703"
+          },
+          "obs_len": 250
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "营业收入 台账 核验版"
+          },
+          "obs_len": 34
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "营业收入 万元 业务单元"
+          },
+          "obs_len": 284
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "最新 营业收入 台账"
+          },
+          "obs_len": 2506
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "经营台账 营业收入"
+          },
+          "obs_len": 121
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "finance 台账 版本"
+          },
+          "obs_len": 2239
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "finance 运营数据 综合台账"
+          },
+          "obs_len": 40
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "综合台账 拼接版"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "台账 最新 版本 营业收入"
+          },
+          "obs_len": 2456
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "finance 营业收入 实际 预算"
+          },
+          "obs_len": 104
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "answer",
+            "value": 1316.4
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H053",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 6435.0,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 39.8,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元 成交额 台账"
+          },
+          "obs_len": 753
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账 最新核验版"
+          },
+          "obs_len": 40
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "retail 核验 成交额 丁业务单元 2023Q1"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710",
+            "offset": 0
+          },
+          "obs_len": 1856
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "retail 最新核验 台账 丁业务单元"
+          },
+          "obs_len": 43
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "经营台账 核验版"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "retail 核验 台账"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09696",
+            "offset": 0
+          },
+          "obs_len": 220
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账 最新 版本"
+          },
+          "obs_len": 603
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694",
+            "offset": 0
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "retail 最新核验版 成交额 2023Q1"
+          },
+          "obs_len": 46
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "经营台账 以最新核验版为准"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "retail 台账 2023Q1 西北大区 实际"
+          },
+          "obs_len": 969
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09693",
+            "offset": 0
+          },
+          "obs_len": 653
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 成交额 万元 2023Q1"
+          },
+          "obs_len": 42
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "retail 核验版 成交额"
+          },
+          "obs_len": 37
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账 核验"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "search",
+            "q": "retail 最新 核验"
+          },
+          "obs_len": 2688
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "list",
+            "page": 161
+          },
+          "obs_len": 1151
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688",
+            "offset": 0
+          },
+          "obs_len": 206
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09690",
+            "offset": 0
+          },
+          "obs_len": 182
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H054",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 3254.15,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 19.1,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元 成交额"
+          },
+          "obs_len": 325
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "成交额 核验版 v1 v2"
+          },
+          "obs_len": 36
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "核验 台账"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687"
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694"
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 丁业务单元"
+          },
+          "obs_len": 34
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710"
+          },
+          "obs_len": 1856
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "核验 丁业务单元 2023Q2"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "retail 最新核验"
+          },
+          "obs_len": 34
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "经营台账 核验"
+          },
+          "obs_len": 423
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元 2023Q2 万元"
+          },
+          "obs_len": 324
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元（西北大区） 2023Q2"
+          },
+          "obs_len": 356
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 经营台账"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "核验版 台账"
+          },
+          "obs_len": 29
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账"
+          },
+          "obs_len": 69
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09695"
+          },
+          "obs_len": 443
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "search",
+            "q": "最新 台账 成交额"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "retail 成交额 实际"
+          },
+          "obs_len": 101
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "以最新核验版为准"
+          },
+          "obs_len": 257
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "search",
+            "q": "retail 成交额 台账"
+          },
+          "obs_len": 2289
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H055",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 9127.3,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 23.9,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 成交额 台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元"
+          },
+          "obs_len": 1202
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09687"
+          },
+          "obs_len": 817
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09694"
+          },
+          "obs_len": 820
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 丙业务单元 2023Q2"
+          },
+          "obs_len": 41
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "最新核验版"
+          },
+          "obs_len": 28
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账"
+          },
+          "obs_len": 69
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "list",
+            "page": 161
+          },
+          "obs_len": 1151
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710"
+          },
+          "obs_len": 1856
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09710",
+            "offset": 6000
+          },
+          "obs_len": 0
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09686"
+          },
+          "obs_len": 6060
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09680"
+          },
+          "obs_len": 6060
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688"
+          },
+          "obs_len": 206
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689"
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "retail 成交额 实际 2023Q2 最新"
+          },
+          "obs_len": 8924
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "search",
+            "q": "retail 台账 核验 丙业务单元 2023Q2"
+          },
+          "obs_len": 2861
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "retail 经营台账"
+          },
+          "obs_len": 69
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "retail 综合台账"
+          },
+          "obs_len": 34
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09690"
+          },
+          "obs_len": 182
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H056",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 3245.3,
+      "pred_number": 3245.3,
+      "correct": true,
+      "turns": 14,
+      "seconds": 37.2,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "产量台账 乙业务单元"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "产量台账"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "产量"
+          },
+          "obs_len": 7993
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "乙业务单元"
+          },
+          "obs_len": 1189
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "search",
+            "q": "最新核验"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 0
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "历史存档"
+          },
+          "obs_len": 225
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 最新"
+          },
+          "obs_len": 1422
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 经营台账"
+          },
+          "obs_len": 83
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          },
+          "obs_len": 118
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09695",
+            "offset": 0
+          },
+          "obs_len": 443
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09708",
+            "offset": 0
+          },
+          "obs_len": 444
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "answer",
+            "value": 3245.3
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H057",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 20798.8,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 18.6,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "产量台账 甲业务单元"
+          },
+          "obs_len": 33
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "产量 甲业务单元"
+          },
+          "obs_len": 321
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "产量台账 核验"
+          },
+          "obs_len": 30
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "产量台账"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689"
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元 核验版"
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "最新核验"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元 2023H1"
+          },
+          "obs_len": 361
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09695"
+          },
+          "obs_len": 443
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09708"
+          },
+          "obs_len": 444
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "search",
+            "q": "台账 最新"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 2000
+          },
+          "obs_len": 0
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "产量 业务单元 件"
+          },
+          "obs_len": 172
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 0
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "经营台账"
+          },
+          "obs_len": 225
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "list",
+            "page": 393
+          },
+          "obs_len": 32
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "list",
+            "page": 161
+          },
+          "obs_len": 1151
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09686"
+          },
+          "obs_len": 6060
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 台账 版本"
+          },
+          "obs_len": 2239
+        }
+      ],
+      "exhausted": true
+    },
+    {
+      "task_id": "agora-H058",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 13459.2,
+      "pred_number": null,
+      "correct": false,
+      "turns": 22,
+      "seconds": 24.1,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 2023H1 产量 最新核验"
+          },
+          "obs_len": 43
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元 产量"
+          },
+          "obs_len": 320
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "产量台账 核验"
+          },
+          "obs_len": 30
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "产量台账"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09689",
+            "offset": 0
+          },
+          "obs_len": 1081
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "search",
+            "q": "核验版"
+          },
+          "obs_len": 26
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "search",
+            "q": "最新"
+          },
+          "obs_len": 8028
+        },
+        {
+          "turn": 8,
+          "action": {
+            "action": "search",
+            "q": "v1 v2 v3 版本"
+          },
+          "obs_len": 3962
+        },
+        {
+          "turn": 9,
+          "action": {
+            "action": "search",
+            "q": "历史存档"
+          },
+          "obs_len": 225
+        },
+        {
+          "turn": 10,
+          "action": {
+            "action": "search",
+            "q": "核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 11,
+          "action": {
+            "action": "search",
+            "q": "台账"
+          },
+          "obs_len": 2289
+        },
+        {
+          "turn": 12,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 经营台账"
+          },
+          "obs_len": 83
+        },
+        {
+          "turn": 13,
+          "action": {
+            "action": "list",
+            "page": 0
+          },
+          "obs_len": 1213
+        },
+        {
+          "turn": 14,
+          "action": {
+            "action": "search",
+            "q": "经营台账"
+          },
+          "obs_len": 225
+        },
+        {
+          "turn": 15,
+          "action": {
+            "action": "search",
+            "q": "综合台账"
+          },
+          "obs_len": 27
+        },
+        {
+          "turn": 16,
+          "action": {
+            "action": "search",
+            "q": "制造 产量 件 2023"
+          },
+          "obs_len": 6305
+        },
+        {
+          "turn": 17,
+          "action": {
+            "action": "search",
+            "q": "最新核验版 台账"
+          },
+          "obs_len": 31
+        },
+        {
+          "turn": 18,
+          "action": {
+            "action": "search",
+            "q": "核验版 经营"
+          },
+          "obs_len": 29
+        },
+        {
+          "turn": 19,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09695",
+            "offset": 0
+          },
+          "obs_len": 443
+        },
+        {
+          "turn": 20,
+          "action": {
+            "action": "search",
+            "q": "manufacturing 核验"
+          },
+          "obs_len": 2698
+        },
+        {
+          "turn": 21,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          },
+          "obs_len": 118
+        },
+        {
+          "turn": 22,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_09688",
+            "offset": 0
+          },
+          "obs_len": 206
+        }
+      ],
+      "exhausted": true
+    }
+  ]
+}

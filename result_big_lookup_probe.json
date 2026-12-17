@@ -1,0 +1,82 @@
+{
+  "model": "qwen3.8-27b",
+  "n": 2,
+  "acc": 1.0,
+  "setting": "agentic_big_anon",
+  "docs": 9711,
+  "max_turns": 12,
+  "timestamp": "2026-12-17T14:26:04.125349",
+  "results": [
+    {
+      "task_id": "agora-0001",
+      "task_type": "lookup",
+      "domain": "finance",
+      "gold": 995.2,
+      "pred_number": 995.2,
+      "correct": true,
+      "turns": 3,
+      "seconds": 5.9,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          },
+          "obs_len": 30
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_00009",
+            "offset": 0
+          },
+          "obs_len": 495
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": 995.2
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0002",
+      "task_type": "lookup",
+      "domain": "finance",
+      "gold": 1316.4,
+      "pred_number": 1316.4,
+      "correct": true,
+      "turns": 3,
+      "seconds": 1.7,
+      "trace": [
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表 启明服务 2022"
+          },
+          "obs_len": 87
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_00009"
+          },
+          "obs_len": 495
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": 1316.4
+          }
+        }
+      ]
+    }
+  ]
+}

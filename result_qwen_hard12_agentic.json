@@ -1,0 +1,514 @@
+{
+  "model": "qwen3.8-27b",
+  "acc": 1.0,
+  "n": 12,
+  "max_turns": 12,
+  "results": [
+    {
+      "task_id": "agora-H001",
+      "task_type": "alias_lookup",
+      "domain": "finance",
+      "gold": 3040.36,
+      "correct": true,
+      "pred_number": 3040.36,
+      "turns": 3,
+      "seconds": 5.0,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "3040.36"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H002",
+      "task_type": "alias_lookup",
+      "domain": "finance",
+      "gold": 2439.6,
+      "correct": true,
+      "pred_number": 2439.6,
+      "turns": 3,
+      "seconds": 4.3,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "甲业务单元"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "2439.6"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H003",
+      "task_type": "alias_lookup",
+      "domain": "finance",
+      "gold": 1456.73,
+      "correct": true,
+      "pred_number": 1456.73,
+      "turns": 3,
+      "seconds": 2.9,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "戊业务单元"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "1456.73"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H004",
+      "task_type": "alias_lookup",
+      "domain": "finance",
+      "gold": 4420.53,
+      "correct": true,
+      "pred_number": 4420.53,
+      "turns": 6,
+      "seconds": 9.7,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "中岳能源"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0003"
+          }
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "answer",
+            "value": "4420.53"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H005",
+      "task_type": "mixed_scope",
+      "domain": "finance",
+      "gold": 4440.74,
+      "correct": true,
+      "pred_number": 4440.74,
+      "turns": 3,
+      "seconds": 2.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "4440.74"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H006",
+      "task_type": "mixed_scope",
+      "domain": "finance",
+      "gold": 1994.0,
+      "correct": true,
+      "pred_number": 1994.0,
+      "turns": 3,
+      "seconds": 2.9,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "1994.0"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H007",
+      "task_type": "mixed_scope",
+      "domain": "finance",
+      "gold": 1316.4,
+      "correct": true,
+      "pred_number": 1316.4,
+      "turns": 3,
+      "seconds": 3.1,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "1316.4"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H008",
+      "task_type": "mixed_scope",
+      "domain": "finance",
+      "gold": 1469.8,
+      "correct": true,
+      "pred_number": 1469.8,
+      "turns": 3,
+      "seconds": 3.8,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "1469.8"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H009",
+      "task_type": "budget_vs_actual",
+      "domain": "finance",
+      "gold": 236.95,
+      "correct": true,
+      "pred_number": 236.95,
+      "turns": 5,
+      "seconds": 4.8,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "戊业务单元"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "236.95"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H010",
+      "task_type": "budget_vs_actual",
+      "domain": "finance",
+      "gold": 264.56,
+      "correct": true,
+      "pred_number": 264.56,
+      "turns": 5,
+      "seconds": 5.0,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "丁业务单元"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "264.56"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H011",
+      "task_type": "budget_vs_actual",
+      "domain": "finance",
+      "gold": 673.9,
+      "correct": true,
+      "pred_number": 673.9,
+      "turns": 5,
+      "seconds": 7.8,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "丙业务单元"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "673.9"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-H012",
+      "task_type": "role_chain",
+      "domain": "finance",
+      "gold": 678.37,
+      "correct": true,
+      "pred_number": 678.37,
+      "turns": 8,
+      "seconds": 12.0,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "运营数据综合台账"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0001"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "代号对照"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "search",
+            "q": "营业成本"
+          }
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0002"
+          }
+        },
+        {
+          "turn": 7,
+          "action": {
+            "action": "answer",
+            "value": "678.37"
+          }
+        }
+      ]
+    }
+  ]
+}

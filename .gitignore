@@ -1,0 +1,30 @@
+# === secrets / local config ===
+.env
+.env.*
+!.env.example
+
+# === python caches ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# === large local corpora (rebuild via fetch/extract/make scripts) ===
+data/real_agora/
+data/haystack/
+data/haystack_scatter/
+data/haystack_s*/
+*.zip
+
+# === transient / debug ===
+*.log
+*_tmp.json
+agora_meta_tmp.json
+agora_tree_tmp.json
+results_debug/
+
+# === per-run / partial results (canonical demo results are kept) ===
+baseline_*.json
+result_scaling_*.json
+scaling_report*.json
+agentic_intern_*.json

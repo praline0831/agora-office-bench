@@ -1,0 +1,139 @@
+{
+  "model": "Sage-A1.5",
+  "acc": 0.0,
+  "n": 12,
+  "results": [
+    {
+      "task_id": "agora-0022",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": 95.36,
+      "unit": "%",
+      "response": "<answer>95.20</answer>",
+      "pred_number": 95.2,
+      "correct": false,
+      "seconds": 2.17
+    },
+    {
+      "task_id": "agora-0023",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": -45.06,
+      "unit": "%",
+      "response": "<answer>-45.04</answer>",
+      "pred_number": -45.04,
+      "correct": false,
+      "seconds": 1.82
+    },
+    {
+      "task_id": "agora-0024",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": 52.48,
+      "unit": "%",
+      "response": "<answer>52.58</answer>",
+      "pred_number": 52.58,
+      "correct": false,
+      "seconds": 1.27
+    },
+    {
+      "task_id": "agora-0025",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": 29.83,
+      "unit": "%",
+      "response": "<answer>29.99</answer>",
+      "pred_number": 29.99,
+      "correct": false,
+      "seconds": 1.08
+    },
+    {
+      "task_id": "agora-0026",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": -72.21,
+      "unit": "%",
+      "response": "<answer>-72.22</answer>",
+      "pred_number": -72.22,
+      "correct": false,
+      "seconds": 1.01
+    },
+    {
+      "task_id": "agora-0027",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": -58.74,
+      "unit": "%",
+      "response": "<answer>-58.78</answer>",
+      "pred_number": -58.78,
+      "correct": false,
+      "seconds": 1.32
+    },
+    {
+      "task_id": "agora-0028",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": 10.24,
+      "unit": "%",
+      "response": "<answer>10.18</answer>",
+      "pred_number": 10.18,
+      "correct": false,
+      "seconds": 1.02
+    },
+    {
+      "task_id": "agora-0029",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": -32.45,
+      "unit": "%",
+      "response": "<answer>-32.42</answer>",
+      "pred_number": -32.42,
+      "correct": false,
+      "seconds": 0.74
+    },
+    {
+      "task_id": "agora-0030",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": 30.88,
+      "unit": "%",
+      "response": "<answer>30.82</answer>",
+      "pred_number": 30.82,
+      "correct": false,
+      "seconds": 0.93
+    },
+    {
+      "task_id": "agora-0031",
+      "task_type": "growth_rate",
+      "domain": "manufacturing",
+      "gold": -77.96,
+      "unit": "%",
+      "response": "<answer>120.42</answer>",
+      "pred_number": 120.42,
+      "correct": false,
+      "seconds": 0.8
+    },
+    {
+      "task_id": "agora-0032",
+      "task_type": "growth_rate",
+      "domain": "manufacturing",
+      "gold": 63.41,
+      "unit": "%",
+      "response": "<answer>63.29</answer>",
+      "pred_number": 63.29,
+      "correct": false,
+      "seconds": 0.52
+    },
+    {
+      "task_id": "agora-0033",
+      "task_type": "growth_rate",
+      "domain": "manufacturing",
+      "gold": 1.51,
+      "unit": "%",
+      "response": "<answer>1.50</answer>",
+      "pred_number": 1.5,
+      "correct": false,
+      "seconds": 0.69
+    }
+  ]
+}

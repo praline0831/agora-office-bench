@@ -1,0 +1,2501 @@
+[
+  {
+    "entity": "华星科技",
+    "metric": "revenue",
+    "period": "FY2022",
+    "value": 4990.5,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2022财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "operating_cost",
+    "period": "FY2022",
+    "value": 664.8,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "rd_spend",
+    "period": "FY2022",
+    "value": 90.9,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2022年度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "headcount",
+    "period": "FY2022",
+    "value": 245.3,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "revenue",
+    "period": "FY2023",
+    "value": 2597.29,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2023财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "operating_cost",
+    "period": "FY2023",
+    "value": 1113.91,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "rd_spend",
+    "period": "FY2023",
+    "value": 300.89,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "headcount",
+    "period": "FY2023",
+    "value": 112.21,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "revenue",
+    "period": "FY2024",
+    "value": 5073.96,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": " also in finance_report_summary",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "finance_report_summary",
+    "report_value": 50739.6,
+    "report_unit": "千元"
+  },
+  {
+    "entity": "华星科技",
+    "metric": "operating_cost",
+    "period": "FY2024",
+    "value": 678.37,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2024",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "rd_spend",
+    "period": "FY2024",
+    "value": 859.79,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华星科技",
+    "metric": "headcount",
+    "period": "FY2024",
+    "value": 53.36,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "revenue",
+    "period": "FY2022",
+    "value": 995.2,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2022财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "operating_cost",
+    "period": "FY2022",
+    "value": 607.0,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "rd_spend",
+    "period": "FY2022",
+    "value": 408.2,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2022年度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "headcount",
+    "period": "FY2022",
+    "value": 210.5,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "revenue",
+    "period": "FY2023",
+    "value": 4440.74,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2023财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "operating_cost",
+    "period": "FY2023",
+    "value": 2454.41,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "rd_spend",
+    "period": "FY2023",
+    "value": 100.87,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "headcount",
+    "period": "FY2023",
+    "value": 518.08,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "revenue",
+    "period": "FY2024",
+    "value": 2439.6,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": " also in finance_report_summary",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "finance_report_summary",
+    "report_value": 24396000.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "远航制造",
+    "metric": "operating_cost",
+    "period": "FY2024",
+    "value": 3069.59,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2024",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "rd_spend",
+    "period": "FY2024",
+    "value": 855.27,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "远航制造",
+    "metric": "headcount",
+    "period": "FY2024",
+    "value": 232.58,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "revenue",
+    "period": "FY2022",
+    "value": 3743.9,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2022财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "operating_cost",
+    "period": "FY2022",
+    "value": 2230.9,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "rd_spend",
+    "period": "FY2022",
+    "value": 505.7,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2022年度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "headcount",
+    "period": "FY2022",
+    "value": 25.3,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "revenue",
+    "period": "FY2023",
+    "value": 1994.0,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2023财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "operating_cost",
+    "period": "FY2023",
+    "value": 2794.61,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "rd_spend",
+    "period": "FY2023",
+    "value": 801.79,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "headcount",
+    "period": "FY2023",
+    "value": 322.6,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "revenue",
+    "period": "FY2024",
+    "value": 3040.36,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": " also in finance_report_summary",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "finance_report_summary",
+    "report_value": 30403600.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "operating_cost",
+    "period": "FY2024",
+    "value": 938.9,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2024",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "rd_spend",
+    "period": "FY2024",
+    "value": 467.13,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "蓝海商贸",
+    "metric": "headcount",
+    "period": "FY2024",
+    "value": 343.01,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "revenue",
+    "period": "FY2022",
+    "value": 1469.8,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2022财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "operating_cost",
+    "period": "FY2022",
+    "value": 603.9,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "rd_spend",
+    "period": "FY2022",
+    "value": 672.4,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2022年度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "headcount",
+    "period": "FY2022",
+    "value": 99.2,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "revenue",
+    "period": "FY2023",
+    "value": 3404.81,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2023财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "operating_cost",
+    "period": "FY2023",
+    "value": 1541.16,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "rd_spend",
+    "period": "FY2023",
+    "value": 521.96,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "headcount",
+    "period": "FY2023",
+    "value": 59.94,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "revenue",
+    "period": "FY2024",
+    "value": 4420.53,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": " also in finance_report_summary",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "finance_report_summary",
+    "report_value": 44205300.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "operating_cost",
+    "period": "FY2024",
+    "value": 2386.24,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2024",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "rd_spend",
+    "period": "FY2024",
+    "value": 295.22,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "中岳能源",
+    "metric": "headcount",
+    "period": "FY2024",
+    "value": 382.8,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "revenue",
+    "period": "FY2022",
+    "value": 1316.4,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2022财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "operating_cost",
+    "period": "FY2022",
+    "value": 2108.9,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "rd_spend",
+    "period": "FY2022",
+    "value": 530.3,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2022年度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "headcount",
+    "period": "FY2022",
+    "value": 534.9,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2022",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "revenue",
+    "period": "FY2023",
+    "value": 5241.78,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2023财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "operating_cost",
+    "period": "FY2023",
+    "value": 1603.8,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "rd_spend",
+    "period": "FY2023",
+    "value": 394.2,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "headcount",
+    "period": "FY2023",
+    "value": 644.87,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "FY2023",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "revenue",
+    "period": "FY2024",
+    "value": 1456.73,
+    "unit": "万元",
+    "source_doc": "finance_table_revenue",
+    "rendered_unit": "万元",
+    "note": " also in finance_report_summary",
+    "aliases": [
+      "营业收入"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "finance_report_summary",
+    "report_value": 14567300.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "启明服务",
+    "metric": "operating_cost",
+    "period": "FY2024",
+    "value": 522.12,
+    "unit": "万元",
+    "source_doc": "finance_table_operating_cost",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "营业成本"
+    ],
+    "table_period_label": "FY2024",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "rd_spend",
+    "period": "FY2024",
+    "value": 491.03,
+    "unit": "万元",
+    "source_doc": "finance_table_rd_spend",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "研发费用"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "启明服务",
+    "metric": "headcount",
+    "period": "FY2024",
+    "value": 298.12,
+    "unit": "人",
+    "source_doc": "finance_table_headcount",
+    "rendered_unit": "人",
+    "note": "",
+    "aliases": [
+      "员工人数"
+    ],
+    "table_period_label": "2024财年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "gmv",
+    "period": "2023Q1",
+    "value": 7258.9,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "orders",
+    "period": "2023Q1",
+    "value": 5473.5,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年一季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "refund",
+    "period": "2023Q1",
+    "value": 241.1,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "gmv",
+    "period": "2023Q2",
+    "value": 9180.0,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "orders",
+    "period": "2023Q2",
+    "value": 3648.78,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023Q2",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "refund",
+    "period": "2023Q2",
+    "value": 308.45,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "gmv",
+    "period": "2023Q3",
+    "value": 2242.4,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "orders",
+    "period": "2023Q3",
+    "value": 4062.44,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "refund",
+    "period": "2023Q3",
+    "value": 53.59,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "gmv",
+    "period": "2023Q4",
+    "value": 6615.03,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "orders",
+    "period": "2023Q4",
+    "value": 7140.04,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年四季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "refund",
+    "period": "2023Q4",
+    "value": 296.73,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "gmv",
+    "period": "2024Q1",
+    "value": 2729.1,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": " also in retail_report_summary",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2024年一季度",
+    "report_doc": "retail_report_summary",
+    "report_value": 27291000.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "华东大区",
+    "metric": "orders",
+    "period": "2024Q1",
+    "value": 4310.2,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华东大区",
+    "metric": "refund",
+    "period": "2024Q1",
+    "value": 639.67,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "gmv",
+    "period": "2023Q1",
+    "value": 5324.5,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "orders",
+    "period": "2023Q1",
+    "value": 3286.9,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年一季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "refund",
+    "period": "2023Q1",
+    "value": 428.9,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "gmv",
+    "period": "2023Q2",
+    "value": 6896.45,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "orders",
+    "period": "2023Q2",
+    "value": 7035.34,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023Q2",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "refund",
+    "period": "2023Q2",
+    "value": 147.96,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "gmv",
+    "period": "2023Q3",
+    "value": 5419.29,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "orders",
+    "period": "2023Q3",
+    "value": 2702.92,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "refund",
+    "period": "2023Q3",
+    "value": 257.52,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "gmv",
+    "period": "2023Q4",
+    "value": 10611.8,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "orders",
+    "period": "2023Q4",
+    "value": 9379.86,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年四季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "refund",
+    "period": "2023Q4",
+    "value": 291.65,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "gmv",
+    "period": "2024Q1",
+    "value": 11698.1,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": " also in retail_report_summary",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2024年一季度",
+    "report_doc": "retail_report_summary",
+    "report_value": 116981000.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "华南大区",
+    "metric": "orders",
+    "period": "2024Q1",
+    "value": 8072.46,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "华南大区",
+    "metric": "refund",
+    "period": "2024Q1",
+    "value": 657.36,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "gmv",
+    "period": "2023Q1",
+    "value": 6435.0,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "orders",
+    "period": "2023Q1",
+    "value": 5244.7,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年一季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "refund",
+    "period": "2023Q1",
+    "value": 199.6,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "gmv",
+    "period": "2023Q2",
+    "value": 3254.15,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "orders",
+    "period": "2023Q2",
+    "value": 7752.67,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023Q2",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "refund",
+    "period": "2023Q2",
+    "value": 458.14,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "gmv",
+    "period": "2023Q3",
+    "value": 2774.14,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "orders",
+    "period": "2023Q3",
+    "value": 1296.3,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "refund",
+    "period": "2023Q3",
+    "value": 127.37,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "gmv",
+    "period": "2023Q4",
+    "value": 3972.09,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "orders",
+    "period": "2023Q4",
+    "value": 3220.16,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年四季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "refund",
+    "period": "2023Q4",
+    "value": 453.59,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "gmv",
+    "period": "2024Q1",
+    "value": 2683.03,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": " also in retail_report_summary",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2024年一季度",
+    "report_doc": "retail_report_summary",
+    "report_value": 26830300.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "西北大区",
+    "metric": "orders",
+    "period": "2024Q1",
+    "value": 7317.02,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西北大区",
+    "metric": "refund",
+    "period": "2024Q1",
+    "value": 439.03,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "gmv",
+    "period": "2023Q1",
+    "value": 7334.8,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "orders",
+    "period": "2023Q1",
+    "value": 7435.2,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年一季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "refund",
+    "period": "2023Q1",
+    "value": 225.9,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "gmv",
+    "period": "2023Q2",
+    "value": 9127.3,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "orders",
+    "period": "2023Q2",
+    "value": 702.43,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023Q2",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "refund",
+    "period": "2023Q2",
+    "value": 122.9,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年二季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "gmv",
+    "period": "2023Q3",
+    "value": 9556.2,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "orders",
+    "period": "2023Q3",
+    "value": 4636.87,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "refund",
+    "period": "2023Q3",
+    "value": 346.38,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023年三季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "gmv",
+    "period": "2023Q4",
+    "value": 3301.0,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "orders",
+    "period": "2023Q4",
+    "value": 5390.16,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2023年四季度",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "refund",
+    "period": "2023Q4",
+    "value": 466.36,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2023Q4",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "gmv",
+    "period": "2024Q1",
+    "value": 4320.36,
+    "unit": "万元",
+    "source_doc": "retail_table_gmv",
+    "rendered_unit": "万元",
+    "note": " also in retail_report_summary",
+    "aliases": [
+      "成交额"
+    ],
+    "table_period_label": "2024年一季度",
+    "report_doc": "retail_report_summary",
+    "report_value": 43203600.0,
+    "report_unit": "元"
+  },
+  {
+    "entity": "西南大区",
+    "metric": "orders",
+    "period": "2024Q1",
+    "value": 8510.04,
+    "unit": "单",
+    "source_doc": "retail_table_orders",
+    "rendered_unit": "单",
+    "note": "",
+    "aliases": [
+      "订单量"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "西南大区",
+    "metric": "refund",
+    "period": "2024Q1",
+    "value": 29.83,
+    "unit": "万元",
+    "source_doc": "retail_table_refund",
+    "rendered_unit": "万元",
+    "note": "",
+    "aliases": [
+      "退款额"
+    ],
+    "table_period_label": "2024Q1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "output",
+    "period": "2023H1",
+    "value": 3245.3,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2023H1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "defects",
+    "period": "2023H1",
+    "value": 204.0,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2023上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "downtime",
+    "period": "2023H1",
+    "value": 8.0,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2023H1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "output",
+    "period": "2023H2",
+    "value": 22613.8,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2023H2",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "defects",
+    "period": "2023H2",
+    "value": 240.95,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2023下半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "downtime",
+    "period": "2023H2",
+    "value": 85.75,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2023下半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "output",
+    "period": "2024H1",
+    "value": 4984.17,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": " also in manufacturing_report_summary",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "manufacturing_report_summary",
+    "report_value": 4984170.0,
+    "report_unit": "千件"
+  },
+  {
+    "entity": "一号产线",
+    "metric": "defects",
+    "period": "2024H1",
+    "value": 66.7,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "一号产线",
+    "metric": "downtime",
+    "period": "2024H1",
+    "value": 79.46,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "output",
+    "period": "2023H1",
+    "value": 13459.2,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2023H1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "defects",
+    "period": "2023H1",
+    "value": 230.1,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2023上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "downtime",
+    "period": "2023H1",
+    "value": 17.9,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2023H1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "output",
+    "period": "2023H2",
+    "value": 8584.16,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2023H2",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "defects",
+    "period": "2023H2",
+    "value": 238.79,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2023下半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "downtime",
+    "period": "2023H2",
+    "value": 68.15,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2023下半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "output",
+    "period": "2024H1",
+    "value": 14027.07,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": " also in manufacturing_report_summary",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "manufacturing_report_summary",
+    "report_value": 14027070.0,
+    "report_unit": "千件"
+  },
+  {
+    "entity": "二号产线",
+    "metric": "defects",
+    "period": "2024H1",
+    "value": 106.37,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "二号产线",
+    "metric": "downtime",
+    "period": "2024H1",
+    "value": 65.19,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "output",
+    "period": "2023H1",
+    "value": 20798.8,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2023H1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "defects",
+    "period": "2023H1",
+    "value": 287.5,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2023上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "downtime",
+    "period": "2023H1",
+    "value": 21.5,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2023H1",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "output",
+    "period": "2023H2",
+    "value": 21264.66,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2023H2",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "defects",
+    "period": "2023H2",
+    "value": 143.21,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2023下半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "downtime",
+    "period": "2023H2",
+    "value": 45.14,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2023下半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "output",
+    "period": "2024H1",
+    "value": 21585.05,
+    "unit": "件",
+    "source_doc": "manufacturing_table_output",
+    "rendered_unit": "件",
+    "note": " also in manufacturing_report_summary",
+    "aliases": [
+      "产量"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "manufacturing_report_summary",
+    "report_value": 21585050.0,
+    "report_unit": "千件"
+  },
+  {
+    "entity": "三号产线",
+    "metric": "defects",
+    "period": "2024H1",
+    "value": 314.48,
+    "unit": "件",
+    "source_doc": "manufacturing_table_defects",
+    "rendered_unit": "件",
+    "note": "",
+    "aliases": [
+      "次品数"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  },
+  {
+    "entity": "三号产线",
+    "metric": "downtime",
+    "period": "2024H1",
+    "value": 45.47,
+    "unit": "小时",
+    "source_doc": "manufacturing_table_downtime",
+    "rendered_unit": "小时",
+    "note": "",
+    "aliases": [
+      "停机时长"
+    ],
+    "table_period_label": "2024上半年",
+    "report_doc": "",
+    "report_value": null,
+    "report_unit": ""
+  }
+]

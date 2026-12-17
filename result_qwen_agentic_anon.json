@@ -1,0 +1,2015 @@
+{
+  "model": "qwen3.8-27b",
+  "acc": 1.0,
+  "n": 51,
+  "max_turns": 10,
+  "results": [
+    {
+      "task_id": "agora-0001",
+      "task_type": "lookup",
+      "domain": "finance",
+      "gold": 995.2,
+      "correct": true,
+      "pred_number": 995.2,
+      "turns": 3,
+      "seconds": 2.8,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "995.2"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0002",
+      "task_type": "lookup",
+      "domain": "finance",
+      "gold": 1316.4,
+      "correct": true,
+      "pred_number": 1316.4,
+      "turns": 4,
+      "seconds": 3.3,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "启明服务"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "1316.4"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0003",
+      "task_type": "lookup",
+      "domain": "finance",
+      "gold": 1456.73,
+      "correct": true,
+      "pred_number": 1456.73,
+      "turns": 3,
+      "seconds": 2.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "1456.73"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0004",
+      "task_type": "lookup",
+      "domain": "retail",
+      "gold": 2729.1,
+      "correct": true,
+      "pred_number": 2729.1,
+      "turns": 3,
+      "seconds": 1.8,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "2729.1"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0005",
+      "task_type": "lookup",
+      "domain": "retail",
+      "gold": 7334.8,
+      "correct": true,
+      "pred_number": 7334.8,
+      "turns": 3,
+      "seconds": 8.9,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "7334.8"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0006",
+      "task_type": "lookup",
+      "domain": "retail",
+      "gold": 3254.15,
+      "correct": true,
+      "pred_number": 3254.15,
+      "turns": 3,
+      "seconds": 2.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "3254.15"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0007",
+      "task_type": "lookup",
+      "domain": "manufacturing",
+      "gold": 13459.2,
+      "correct": true,
+      "pred_number": 13459.2,
+      "turns": 3,
+      "seconds": 2.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "产量明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "13459.2"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0008",
+      "task_type": "lookup",
+      "domain": "manufacturing",
+      "gold": 14027.07,
+      "correct": true,
+      "pred_number": 14027.07,
+      "turns": 3,
+      "seconds": 2.5,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "产量明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "14027.07"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0009",
+      "task_type": "lookup",
+      "domain": "manufacturing",
+      "gold": 3245.3,
+      "correct": true,
+      "pred_number": 3245.3,
+      "turns": 3,
+      "seconds": 2.4,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "产量明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "3245.3"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0010",
+      "task_type": "unit_convert",
+      "domain": "finance",
+      "gold": 5073.96,
+      "correct": true,
+      "pred_number": 5073.96,
+      "turns": 6,
+      "seconds": 7.3,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "50739.6"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "明细台账"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "华星科技"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "answer",
+            "value": "5073.96"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0011",
+      "task_type": "unit_convert",
+      "domain": "finance",
+      "gold": 2439.6,
+      "correct": true,
+      "pred_number": 2439.6,
+      "turns": 3,
+      "seconds": 5.1,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "远航制造"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "2439.6"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0012",
+      "task_type": "unit_convert",
+      "domain": "finance",
+      "gold": 3040.36,
+      "correct": true,
+      "pred_number": 3040.36,
+      "turns": 3,
+      "seconds": 3.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "蓝海商贸"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "3040.36"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0013",
+      "task_type": "unit_convert",
+      "domain": "retail",
+      "gold": 2729.1,
+      "correct": true,
+      "pred_number": 2729.1,
+      "turns": 3,
+      "seconds": 3.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "华东大区"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "2729.1"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0014",
+      "task_type": "unit_convert",
+      "domain": "retail",
+      "gold": 11698.1,
+      "correct": true,
+      "pred_number": 11698.1,
+      "turns": 3,
+      "seconds": 4.7,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "华南"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "11698.1"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0015",
+      "task_type": "unit_convert",
+      "domain": "retail",
+      "gold": 2683.03,
+      "correct": true,
+      "pred_number": 2683.03,
+      "turns": 4,
+      "seconds": 7.5,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "西北大区"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0049"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "2683.03"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0016",
+      "task_type": "unit_convert",
+      "domain": "manufacturing",
+      "gold": 4984.17,
+      "correct": true,
+      "pred_number": 4984.17,
+      "turns": 5,
+      "seconds": 4.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "4984170"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "一号产线"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "4984.17"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0017",
+      "task_type": "unit_convert",
+      "domain": "manufacturing",
+      "gold": 14027.07,
+      "correct": true,
+      "pred_number": 14027.07,
+      "turns": 7,
+      "seconds": 10.4,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "14027070"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "明细台账"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "search",
+            "q": "台账"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0006"
+          }
+        },
+        {
+          "turn": 5,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 6,
+          "action": {
+            "action": "answer",
+            "value": "14027.07"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0018",
+      "task_type": "unit_convert",
+      "domain": "manufacturing",
+      "gold": 21585.05,
+      "correct": true,
+      "pred_number": 21585.05,
+      "turns": 5,
+      "seconds": 21.3,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "21585050"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "三号产线"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "21585.05"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0019",
+      "task_type": "cross_doc_sum",
+      "domain": "finance",
+      "gold": 16431.18,
+      "correct": true,
+      "pred_number": 16431.18,
+      "turns": 4,
+      "seconds": 5.7,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "16431.18"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0020",
+      "task_type": "cross_doc_sum",
+      "domain": "retail",
+      "gold": 21430.59,
+      "correct": true,
+      "pred_number": 21430.59,
+      "turns": 3,
+      "seconds": 3.8,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "retail"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "21430.59"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0021",
+      "task_type": "cross_doc_sum",
+      "domain": "manufacturing",
+      "gold": 40596.29,
+      "correct": true,
+      "pred_number": 40596.29,
+      "turns": 4,
+      "seconds": 10.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "产线"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "40596.29"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0022",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": 95.36,
+      "correct": true,
+      "pred_number": 95.36,
+      "turns": 4,
+      "seconds": 7.4,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "华星科技"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "95.36"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0023",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": -45.06,
+      "correct": true,
+      "pred_number": -45.06,
+      "turns": 4,
+      "seconds": 8.9,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "远航制造"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "-45.06"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0024",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": 52.48,
+      "correct": true,
+      "pred_number": 52.48,
+      "turns": 4,
+      "seconds": 7.8,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "蓝海商贸"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "52.48"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0025",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": 29.83,
+      "correct": true,
+      "pred_number": 29.83,
+      "turns": 4,
+      "seconds": 8.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "中岳能源"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "29.83"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0026",
+      "task_type": "growth_rate",
+      "domain": "finance",
+      "gold": -72.21,
+      "correct": true,
+      "pred_number": -72.21,
+      "turns": 3,
+      "seconds": 3.4,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": -72.21
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0027",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": -58.74,
+      "correct": true,
+      "pred_number": -58.74,
+      "turns": 3,
+      "seconds": 4.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "-58.74"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0028",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": 10.24,
+      "correct": true,
+      "pred_number": 10.24,
+      "turns": 3,
+      "seconds": 3.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "10.24"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0029",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": -32.45,
+      "correct": true,
+      "pred_number": -32.45,
+      "turns": 3,
+      "seconds": 3.5,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "-32.45"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0030",
+      "task_type": "growth_rate",
+      "domain": "retail",
+      "gold": 30.88,
+      "correct": true,
+      "pred_number": 30.88,
+      "turns": 3,
+      "seconds": 3.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "30.88"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0031",
+      "task_type": "growth_rate",
+      "domain": "manufacturing",
+      "gold": -77.96,
+      "correct": true,
+      "pred_number": -77.96,
+      "turns": 3,
+      "seconds": 4.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "产量明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "-77.96"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0032",
+      "task_type": "growth_rate",
+      "domain": "manufacturing",
+      "gold": 63.41,
+      "correct": true,
+      "pred_number": 63.41,
+      "turns": 3,
+      "seconds": 3.3,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "产量明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "63.41"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0033",
+      "task_type": "growth_rate",
+      "domain": "manufacturing",
+      "gold": 1.51,
+      "correct": true,
+      "pred_number": 1.51,
+      "turns": 3,
+      "seconds": 2.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "产量明细表"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "1.51"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0034",
+      "task_type": "multi_hop",
+      "domain": "finance",
+      "gold": 678.37,
+      "correct": true,
+      "pred_number": 678.37,
+      "turns": 5,
+      "seconds": 3.7,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "营业成本"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0002"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "678.37"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0035",
+      "task_type": "multi_hop",
+      "domain": "retail",
+      "gold": 8072.46,
+      "correct": true,
+      "pred_number": 8072.46,
+      "turns": 4,
+      "seconds": 3.7,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "retail"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0051"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "8072.46"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0036",
+      "task_type": "multi_hop",
+      "domain": "manufacturing",
+      "gold": 314.48,
+      "correct": true,
+      "pred_number": 314.48,
+      "turns": 4,
+      "seconds": 3.1,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "manufacturing"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0006"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "314.48"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0037",
+      "task_type": "superlative",
+      "domain": "finance",
+      "gold": 5073.96,
+      "correct": true,
+      "pred_number": 5073.96,
+      "turns": 4,
+      "seconds": 3.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "finance"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "5073.96"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0038",
+      "task_type": "superlative",
+      "domain": "retail",
+      "gold": 11698.1,
+      "correct": true,
+      "pred_number": 11698.1,
+      "turns": 4,
+      "seconds": 4.4,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "retail"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0049"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "11698.1"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0039",
+      "task_type": "superlative",
+      "domain": "manufacturing",
+      "gold": 21585.05,
+      "correct": true,
+      "pred_number": 21585.05,
+      "turns": 3,
+      "seconds": 2.3,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "manufacturing"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "21585.05"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0040",
+      "task_type": "share_pct",
+      "domain": "finance",
+      "gold": 30.88,
+      "correct": true,
+      "pred_number": 30.88,
+      "turns": 4,
+      "seconds": 11.1,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "华星科技"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "30.88"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0041",
+      "task_type": "share_pct",
+      "domain": "retail",
+      "gold": 12.73,
+      "correct": true,
+      "pred_number": 12.73,
+      "turns": 3,
+      "seconds": 5.0,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "成交额"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "12.73"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0042",
+      "task_type": "share_pct",
+      "domain": "manufacturing",
+      "gold": 12.28,
+      "correct": true,
+      "pred_number": 12.28,
+      "turns": 5,
+      "seconds": 15.5,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "manufacturing"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "search",
+            "q": "产量"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "12.28"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0043",
+      "task_type": "time_align",
+      "domain": "finance",
+      "gold": 5073.96,
+      "correct": true,
+      "pred_number": 5073.96,
+      "turns": 5,
+      "seconds": 7.3,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "华星科技"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "明细台账"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0000"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "5073.96"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0044",
+      "task_type": "time_align",
+      "domain": "finance",
+      "gold": 2439.6,
+      "correct": true,
+      "pred_number": 2439.6,
+      "turns": 4,
+      "seconds": 4.7,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "远航制造"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "营业收入"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "2439.6"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0045",
+      "task_type": "time_align",
+      "domain": "finance",
+      "gold": 3040.36,
+      "correct": true,
+      "pred_number": 3040.36,
+      "turns": 3,
+      "seconds": 3.5,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "蓝海商贸"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0004"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "3040.36"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0046",
+      "task_type": "time_align",
+      "domain": "retail",
+      "gold": 2729.1,
+      "correct": true,
+      "pred_number": 2729.1,
+      "turns": 5,
+      "seconds": 5.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "华东大区 2024Q1"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "华东"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0049"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "2729.1"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0047",
+      "task_type": "time_align",
+      "domain": "retail",
+      "gold": 11698.1,
+      "correct": true,
+      "pred_number": 11698.1,
+      "turns": 3,
+      "seconds": 3.7,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "华南"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "answer",
+            "value": "11698.1"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0048",
+      "task_type": "time_align",
+      "domain": "retail",
+      "gold": 2683.03,
+      "correct": true,
+      "pred_number": 2683.03,
+      "turns": 5,
+      "seconds": 8.2,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "西北大区"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0049"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0050"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0051"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "2683.03"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0049",
+      "task_type": "time_align",
+      "domain": "manufacturing",
+      "gold": 4984.17,
+      "correct": true,
+      "pred_number": 4984.17,
+      "turns": 5,
+      "seconds": 5.0,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "一号产线 2024H1"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "一号产线"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 4,
+          "action": {
+            "action": "answer",
+            "value": "4984.17"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0050",
+      "task_type": "time_align",
+      "domain": "manufacturing",
+      "gold": 14027.07,
+      "correct": true,
+      "pred_number": 14027.07,
+      "turns": 4,
+      "seconds": 5.6,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "二号产线"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0005"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "14027.07"
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "agora-0051",
+      "task_type": "time_align",
+      "domain": "manufacturing",
+      "gold": 21585.05,
+      "correct": true,
+      "pred_number": 21585.05,
+      "turns": 4,
+      "seconds": 4.5,
+      "error": null,
+      "trace": [
+        {
+          "turn": 0,
+          "action": {
+            "action": "search",
+            "q": "三号产线"
+          }
+        },
+        {
+          "turn": 1,
+          "action": {
+            "action": "search",
+            "q": "明细台账"
+          }
+        },
+        {
+          "turn": 2,
+          "action": {
+            "action": "read",
+            "doc_id": "doc_0008"
+          }
+        },
+        {
+          "turn": 3,
+          "action": {
+            "action": "answer",
+            "value": "21585.05"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "model": "Sage-A1.5",
+  "acc": 1.0,
+  "n": 11,
+  "results": [
+    {
+      "task_id": "agora-H013",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 3040.36,
+      "unit": "万元",
+      "response": "<answer>3040.36</answer>",
+      "pred_number": 3040.36,
+      "correct": true,
+      "seconds": 1.68
+    },
+    {
+      "task_id": "agora-H014",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 1456.73,
+      "unit": "万元",
+      "response": "<answer>1456.73</answer>",
+      "pred_number": 1456.73,
+      "correct": true,
+      "seconds": 1.11
+    },
+    {
+      "task_id": "agora-H015",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 5073.96,
+      "unit": "万元",
+      "response": "<answer>5073.96</answer>",
+      "pred_number": 5073.96,
+      "correct": true,
+      "seconds": 0.79
+    },
+    {
+      "task_id": "agora-H016",
+      "task_type": "version_verdict",
+      "domain": "finance",
+      "gold": 2439.6,
+      "unit": "万元",
+      "response": "<answer>2439.6</answer>",
+      "pred_number": 2439.6,
+      "correct": true,
+      "seconds": 0.74
+    },
+    {
+      "task_id": "agora-H030",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 4320.36,
+      "unit": "万元",
+      "response": "<answer>4320.36</answer>",
+      "pred_number": 4320.36,
+      "correct": true,
+      "seconds": 0.78
+    },
+    {
+      "task_id": "agora-H031",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 2683.03,
+      "unit": "万元",
+      "response": "<answer>2683.03</answer>",
+      "pred_number": 2683.03,
+      "correct": true,
+      "seconds": 1.04
+    },
+    {
+      "task_id": "agora-H032",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 2729.1,
+      "unit": "万元",
+      "response": "<answer>2729.1</answer>",
+      "pred_number": 2729.1,
+      "correct": true,
+      "seconds": 1.03
+    },
+    {
+      "task_id": "agora-H033",
+      "task_type": "version_verdict",
+      "domain": "retail",
+      "gold": 11698.1,
+      "unit": "万元",
+      "response": "<answer>11698.1</answer>",
+      "pred_number": 11698.1,
+      "correct": true,
+      "seconds": 1.11
+    },
+    {
+      "task_id": "agora-H046",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 21585.05,
+      "unit": "件",
+      "response": "<answer>21585.05</answer>",
+      "pred_number": 21585.05,
+      "correct": true,
+      "seconds": 0.99
+    },
+    {
+      "task_id": "agora-H047",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 4984.17,
+      "unit": "件",
+      "response": "<answer>4984.17</answer>",
+      "pred_number": 4984.17,
+      "correct": true,
+      "seconds": 0.93
+    },
+    {
+      "task_id": "agora-H048",
+      "task_type": "version_verdict",
+      "domain": "manufacturing",
+      "gold": 14027.07,
+      "unit": "件",
+      "response": "<answer>14027.07</answer>",
+      "pred_number": 14027.07,
+      "correct": true,
+      "seconds": 1.0
+    }
+  ]
+}
