@@ -9,11 +9,8 @@ __pycache__/
 *.egg-info/
 .venv/
 
-# === large local corpora (rebuild via fetch/extract/make scripts) ===
-data/real_agora/
-data/haystack/
-data/haystack_scatter/
-data/haystack_s*/
+# === all generated data (题目/文档/语料都由脚本本地重建，绝不进 git) ===
+data/
 *.zip
 
 # === transient / debug ===
@@ -28,3 +25,6 @@ baseline_*.json
 result_scaling_*.json
 scaling_report*.json
 agentic_intern_*.json
+
+# === result JSONs contain gold answers; regenerate locally ===
+result_*.json
