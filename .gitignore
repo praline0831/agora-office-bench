@@ -10,10 +10,12 @@ __pycache__/
 .venv/
 
 # === generated data (本地重建) ===
-# 20 道示范题是给组员的标准输入，随仓库版本化；其余题目/语料本地生成
+# 20 道示范题 + 50 道完整版本裁决题随仓库版本化；其余题目/语料本地生成
 data/*
 !data/hard_demo20.jsonl
 !data/hard_demo20_report.json
+!data/hard_demo50.jsonl
+!data/hard_demo50_report.json
 *.zip
 
 # === transient / debug ===

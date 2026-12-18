@@ -2,7 +2,7 @@
 
 面向作业三的 benchmark 工具包。参考 **AGORA**（Guo et al., EMNLP 2026, arXiv:2606.24526）的三阶段 agentic 合成范式，纯 Python + LLM API 实现——无 Docker、无 E2B、无 OCR，本机即可出题与跑 scaling。
 
-> **仓库随附 20 道示范题 `data/hard_demo20.jsonl`（+ 质控报告），克隆后即可拿来跑 scaling。**
+> **仓库随附 20 道示范题 `data/hard_demo20.jsonl` 与 50 道完整版 `data/hard_demo50.jsonl`（各带质控报告），克隆后即可拿来跑 scaling / 基线。**
 > 其余 100 题、结果文件和 AGORA 原文语料都不入库：题目由脚本在本地重建，真实职场文档按官方流程自行下载。
 
 ---
@@ -35,11 +35,11 @@ cp .env.example .env
 
 ---
 
-## 2. 出题：20 道版本裁决题是怎么生成的
+## 2. 出题：版本裁决题是怎么生成的（20 道示范 + 30 道扩展 = 50 道）
 
-这 20 道题（`version_verdict` 类型）不是从任何数据集抄来的，而是**由代码从零构造**的：先造"真相事实"，再从同一份事实派生文档和题目，因此答案天然正确、验证器可复现。**仓库已随附这 20 题（含 gold），可直接跑 scaling；下面的生成步骤只在需要复现或换题时才做。**
+这些题（`version_verdict` 类型）不是从任何数据集抄来的，而是**由代码从零构造**的：先造"真相事实"，再从同一份事实派生文档和题目，因此答案天然正确、验证器可复现。**仓库已随附 20 道示范题（`hard_demo20.jsonl`）和 50 道完整版（`hard_demo50.jsonl`，含 gold），可直接跑 scaling / 基线；下面的生成步骤只在需要复现或换题时才做。**
 
-### 2.1 两步生成（顺序不能反）
+### 2.1 三步生成（顺序不能反）
 
 ```bash
 # 第 1 步：生成基础题库（51 标准 + 49 难题，共 100 题）
@@ -52,11 +52,20 @@ python generate.py --seed 42 --hard --hard-per-domain 4 --distractors 40
 python make_hard_demo20.py
 #   -> data/hard_demo20.jsonl        20 道题（仓库已随附，重跑会覆盖）
 #   -> data/hard_demo20_report.json  构造与质控报告（同上）
+
+# 第 3 步：同法扩展到其余 7 个指标，再出 30 道（20 + 30 = 50 道完整版）
+python make_verdict_extra.py
+#   -> data/documents/<domain>_stale_archive_<metric>_v{1,2}.md  新增 14 份旧存档诱饵
+#   -> data/verdict_extra30.jsonl    30 道新题（agora-H059..H088，本地生成）
+#   -> data/hard_demo50.jsonl        20 示范 + 30 新 = 50 道（仓库已随附）
+#   -> data/hard_demo50_report.json  构造与质控报告（同上）
 ```
 
-两步都是**确定性的、秒级完成、不需要 token**。第 2 步强依赖第 1 步的产物——`make_hard_demo20.py` 会读取 `tasks.jsonl` 里已有的 11 道 version_verdict 题，再补 9 道更早期间的，所以**必须先跑 `generate.py`**。`--seed` 可换一批题。
+三步都是**确定性的、秒级完成、不需要 token**。第 2 步强依赖第 1 步的产物——`make_hard_demo20.py` 会读取 `tasks.jsonl` 里已有的 11 道 version_verdict 题，再补 9 道更早期间的；第 3 步同样依赖第 1 步的 `data/documents/`（并向其中写入 14 份新诱饵文档），因此**必须先跑 `generate.py`**。`--seed` 可换一批题。
 
-### 2.2 这 20 道题难在哪
+`make_verdict_extra.py` 把 demo20 的方法（三份台账冲突 → 只认最新核验版 → 先查别名）从主指标（营业收入 / 成交额 / 产量）扩到其余 7 个指标（营业成本、研发费用、员工人数、订单量、退款额、次品数、停机时长），补 14 份同格式的历史存档 v1/v2（v1 = 真值 ×0.83，v2 = ×1.09），生成 30 道 4 跳新题；50 题合计 finance 17 / retail 17 / manufacturing 16，覆盖 10 个指标、11 个期间。
+
+### 2.2 这些题难在哪
 
 `version_verdict`（版本裁决）复刻了 AGORA 论文的头号失败类型 **Evidence Misidentification**——agent 打开"看起来对"的文件却取错值：
 
@@ -130,7 +139,7 @@ python run_agentic.py --tasks hard_demo20.jsonl --tier hard --type version_verdi
     --limit 20 --anon --max-turns 22 --llm custom --model '<模型ID>'
 ```
 
-小库（68 文档）上强模型应接近满分；同一批题放进近万文档草堆会明显掉分。**题目相同、gold 相同，唯一变量是文档规模**——这就是 scaling 要量化的能力边界。
+小库（82 文档）上强模型应接近满分；同一批题放进近万文档草堆会明显掉分。**题目相同、gold 相同，唯一变量是文档规模**——这就是 scaling 要量化的能力边界。
 
 ---
 
@@ -143,6 +152,7 @@ agora_lite/
 ├── .env.example             # token 模板（复制成 .env，.env 不进 git）
 ├── generate.py              # 出题：三阶段合成 100 题
 ├── make_hard_demo20.py      # 出题：抽 20 道版本裁决题
+├── make_verdict_extra.py    # 出题：扩到其余 7 个指标，再出 30 道（合成 50 道）
 ├── fetch_agora.py           # 下载 AGORA 官方真实文档（需 HF_TOKEN）
 ├── extract_real_agora.py    # 摊平 documents.zip（绕开 Windows 长路径）
 ├── make_real_haystack.py    # 组装近万文档草堆（--scatter）
@@ -156,10 +166,14 @@ agora_lite/
 └── data/
     ├── hard_demo20.jsonl       # ✅ 已入库：20 道示范题（含 gold）
     ├── hard_demo20_report.json # ✅ 已入库：构造与质控报告
+    ├── hard_demo50.jsonl       # ✅ 已入库：20 示范 + 30 扩展 = 50 道（含 gold）
+    ├── hard_demo50_report.json # ✅ 已入库：50 道构造与质控报告
     └── 以下均本地生成，不进 git：
-        ├── documents/          # generate.py 产出的合成证据文档
+        ├── documents/          # generate.py / make_verdict_extra.py 产出的合成证据文档
         ├── tasks.jsonl         # generate.py 产出的 100 题
+        ├── verdict_extra30.jsonl # make_verdict_extra.py 产出的 30 道新题
         ├── real_agora/docs/    # 官方真实文档（摊平后）
+        ├── haystack_scatter/   # 近万文档草堆（含 14 份新诱饵）
         └── haystack_s<N>/      # 各规模草堆
 ```
 
@@ -168,10 +182,10 @@ agora_lite/
 ## 5. 常见问题
 
 **Q：题库从哪来？是官方数据集的吗？**
-A：不是。仓库随附的 20 道示范题与本地重建的 100 题都由 `generate.py` 用种子程序化合成，gold 从同一份 FactStore 派生；完整 100 题不入库，需要时本地跑一次 `generate.py`。AGORA 官方只提供**真实职场文档**当检索草堆（`fetch_agora.py` 下载），官方自带的题从未进入我们的题库。
+A：不是。仓库随附的 20 道示范题、50 道完整版（20 + 30）与本地重建的 100 题都由 `generate.py` / `make_hard_demo20.py` / `make_verdict_extra.py` 用种子程序化合成，gold 从同一份 FactStore 派生；完整 100 题不入库，需要时本地跑一次 `generate.py`。AGORA 官方只提供**真实职场文档**当检索草堆（`fetch_agora.py` 下载），官方自带的题从未进入我们的题库。
 
-**Q：这 20 道题是难题还是简单题？**
-A：属于 49 道难题层里的 `version_verdict` 类型，全部 ≥4 跳、反捷径。小库（68 文档）上强模型可满分，同一批题放进近万文档草堆会明显掉分——难度主要来自"规模 + 证据消歧"，不是计算本身。
+**Q：这些版本裁决题是难题还是简单题？**
+A：属于 49 道难题层里的 `version_verdict` 类型，全部 ≥4 跳、反捷径；50 道完整版覆盖 10 个指标、11 个期间。小库（82 文档）上强模型可满分，同一批题放进近万文档草堆会明显掉分——难度主要来自"规模 + 证据消歧"，不是计算本身。
 
 **Q：换模型要注意什么？**
 A：一个模型一条曲线，用不同 `--tag`；中途换模型/端点则整条曲线作废，须用新 tag 从头跑。token 只放 `.env`，不进 git。
