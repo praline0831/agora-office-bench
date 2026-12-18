@@ -27,8 +27,12 @@ def main() -> None:
     ap.add_argument("--scatter", action="store_true",
                     help="randomly interleave evidence docs among real docs so "
                          "they are NOT clustered at the front")
+    ap.add_argument("--synth", default="documents", help="synthetic docs dir under data/")
+    ap.add_argument("--refs-from", default="tasks.jsonl", help="task jsonl under data/ for reference_files")
     args = ap.parse_args()
     OUT = HERE / "data" / args.out
+    SYNTH_DIR = HERE / "data" / args.synth
+    REFS_FILE = HERE / "data" / args.refs_from
     rng = random.Random(2026)
 
     if OUT.exists():
@@ -44,25 +48,27 @@ def main() -> None:
             n_real += 1
 
     refs = set()
-    for line in open(HERE / "data" / "tasks.jsonl", encoding="utf-8"):
-        t = json.loads(line)
-        refs.update(t.get("reference_files", []))
+    if REFS_FILE.exists():
+        for line in open(REFS_FILE, encoding="utf-8"):
+            if line.strip():
+                t = json.loads(line)
+                refs.update(t.get("reference_files", []))
     ev_map: dict = {}
     n_ev = 0
     for ref in sorted(refs):
-        src = SYNTH / (ref + ".md")
+        src = SYNTH_DIR / (ref + ".md")
         if src.exists():
             items.append((src, ref, True))
             n_ev += 1
 
     n_extra = 0
-    for fn in sorted(os.listdir(SYNTH)):
+    for fn in sorted(os.listdir(SYNTH_DIR)):
         if not fn.endswith(".md"):
             continue
         stem = fn[:-3]
         if stem.startswith("_") or stem in refs:
             continue
-        items.append((SYNTH / fn, "extra", False))
+        items.append((SYNTH_DIR / fn, "extra", False))
         n_extra += 1
 
     if args.scatter:

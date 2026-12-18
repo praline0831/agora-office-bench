@@ -73,7 +73,7 @@ def run_task(llm, task: dict, index, anon_map: dict, docs_dir: str, max_turns: i
 
 
 def run(args):
-    docs_dir = os.path.join(HERE, "data", "documents")
+    docs_dir = args.docs_dir
     index, anon_map = build_index(docs_dir, anon=args.anon)
     tasks = [json.loads(l) for l in open(os.path.join(HERE, "data", args.tasks), encoding="utf-8")]
     if args.type:
@@ -130,4 +130,6 @@ if __name__ == "__main__":
     ap.add_argument("--anon", action="store_true", help="anonymize doc ids/titles (obfuscation)")
     ap.add_argument("--tasks", default="tasks.jsonl",
                     help="task file name under data/ (default: tasks.jsonl)")
+    ap.add_argument("--docs-dir", default=os.path.join(HERE, "data", "documents"),
+                    help="document archive directory (default: data/documents)")
     run(ap.parse_args())

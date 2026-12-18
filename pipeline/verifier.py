@@ -13,7 +13,7 @@ Handles:
   - thousand separators, whitespace, currency symbols
   - scale units (千/万/亿/百万元) converted to the task's answer unit
   - percent vs. bare number, count units (件/单/...)
-  - fixed absolute tolerance (gold answers carry at most 2 decimals)
+  - tolerance for rounding: max(0.05, 0.1% of |gold|)
 """
 
 from __future__ import annotations
@@ -106,8 +106,8 @@ def _normalize_to_number(raw: str, answer_unit: str = "") -> Optional[float]:
 def verify(
     prediction: str,
     gold_answer: float,
-    atol: float = 0.01,
-    rtol: float = 0.0,
+    atol: float = 0.05,
+    rtol: float = 1e-3,
     answer_unit: str = "",
 ) -> Tuple[bool, Dict[str, Any]]:
     """Verify a model response against a gold numeric answer.

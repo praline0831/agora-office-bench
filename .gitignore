@@ -10,12 +10,14 @@ __pycache__/
 .venv/
 
 # === generated data (本地重建) ===
-# 20 道示范题 + 50 道完整版本裁决题随仓库版本化；其余题目/语料本地生成
+# demo20 / hard_demo50(v1) / benchmark_v2_50(v2) 随仓库版本化；其余题目/语料本地生成
 data/*
 !data/hard_demo20.jsonl
 !data/hard_demo20_report.json
 !data/hard_demo50.jsonl
 !data/hard_demo50_report.json
+!data/benchmark_v2_50.jsonl
+!data/benchmark_v2_report.json
 *.zip
 
 # === transient / debug ===
@@ -29,7 +31,7 @@ results_debug/
 baseline_*.json
 result_scaling_*.json
 scaling_report*.json
-agentic_intern_*.json
+agentic_*.json
 
 # === result JSONs contain gold answers; regenerate locally ===
 result_*.json

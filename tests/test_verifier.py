@@ -46,14 +46,32 @@ class VerifierUnitTests(unittest.TestCase):
         ok, _ = verify("<answer>95.36%</answer>", 95.36, answer_unit="万元")
         self.assertFalse(ok)
 
-    def test_tolerance_is_tight(self):
-        # gold has 2 decimals: ±0.01 is the entire tolerance budget
-        ok, _ = verify("<answer>3040.37</answer>", 3040.36, answer_unit="万元")
+    def test_tolerance_accepts_rounding(self):
+        # no decimal instruction in the stem: allow rounding (max(0.05, 0.1%))
+        for pred in ("<answer>3040.4</answer>", "<answer>3040</answer>"):
+            ok, detail = verify(pred, 3040.36, answer_unit="万元")
+            self.assertTrue(ok, (pred, detail))
+        ok, _ = verify("<answer>3044</answer>", 3040.36, answer_unit="万元")
+        self.assertFalse(ok)   # +3.64 > 3.04 tolerance
+        ok, _ = verify("<answer>95.4</answer>", 95.36, answer_unit="%")
         self.assertTrue(ok)
-        ok, _ = verify("<answer>3040.50</answer>", 3040.36, answer_unit="万元")
-        self.assertFalse(ok)
-        ok, _ = verify("<answer>3040.06</answer>", 3040.36, answer_unit="万元")
-        self.assertFalse(ok)
+        ok, _ = verify("<answer>96</answer>", 95.36, answer_unit="%")
+        self.assertFalse(ok)   # +0.64 > 0.095 tolerance
+        ok, _ = verify("<answer>22</answer>", 21.5, answer_unit="万元")
+        self.assertFalse(ok)   # +0.5 > 0.05 tolerance
+        ok, _ = verify("<answer>21.5</answer>", 21.5, answer_unit="万元")
+        self.assertTrue(ok)
+
+    def test_wan_vs_yuan_equivalence(self):
+        # user example: 1.1万 == 11000元 for a gold of 1.1 万元
+        ok, _ = verify("<answer>1.1万</answer>", 1.1, answer_unit="万元")
+        self.assertTrue(ok)
+        ok, _ = verify("<answer>11000元</answer>", 1.1, answer_unit="万元")
+        self.assertTrue(ok)
+        ok, _ = verify("<answer>11000</answer>", 1.1, answer_unit="万元")
+        self.assertFalse(ok)   # bare number is read in the asked unit 万元
+        ok, _ = verify("<answer>50,739.6千元</answer>", 5073.96, answer_unit="万元")
+        self.assertTrue(ok)
 
     def test_negative_percentage(self):
         ok, _ = verify("<answer>-72.21%</answer>", -72.21, answer_unit="%")

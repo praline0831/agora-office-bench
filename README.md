@@ -2,8 +2,8 @@
 
 面向作业三的 benchmark 工具包。参考 **AGORA**（Guo et al., EMNLP 2026, arXiv:2606.24526）的三阶段 agentic 合成范式，纯 Python + LLM API 实现——无 Docker、无 E2B、无 OCR，本机即可出题与跑 scaling。
 
-> **仓库随附 20 道示范题 `data/hard_demo20.jsonl` 与 50 道完整版 `data/hard_demo50.jsonl`（各带质控报告），克隆后即可拿来跑 scaling / 基线。**
-> 其余 100 题、结果文件和 AGORA 原文语料都不入库：题目由脚本在本地重建，真实职场文档按官方流程自行下载。
+> **仓库随附 20 道示范题 `data/hard_demo20.jsonl`、50 道 v1 完整版 `data/hard_demo50.jsonl` 与 50 道 v2（6 领域 / 12 题型 / 自然冲突）`data/benchmark_v2_50.jsonl`（各带质控报告），克隆后即可拿来跑 scaling / 基线。**
+> 其余 100 题、文档、结果文件和 AGORA 原文语料都不入库：文档由脚本在本地重建，真实职场文档按官方流程自行下载。
 
 ---
 
@@ -85,6 +85,20 @@ python make_verdict_extra.py
 - 加领域：在 `pipeline/phase1_corpus.py` 的 `DOMAINS` 里加种子。
 - 加题型：在 `pipeline/phase2_hard.py` 的 `synth_hard_tasks` 里加新类型分支。
 
+### 2.4 v2：6 领域 / 12 题型 / 自然冲突（`benchmark_v2_50.jsonl`）
+
+`make_benchmark_v2.py` 生成第二版 50 题（v2），替代 v1 单一 `version_verdict` 模板：
+
+- **领域 6 个**：finance / retail / manufacturing + **healthcare / education / logistics**
+- **题型 12 种**：direct_lookup / alias_lookup / unit_convert / growth_rate / share_pct / cross_doc_sum / superlative / correction / budget_vs_actual / tax_exclusive / single_quarter / missing_fallback（每种题型有 2–3 套自然口吻的问法）
+- **文档 66 份**：审定版明细表、**更正公告**（原表列示错→公告更正）、**预算执行台账**（实际用代号 / 预算用全称）、**累计表**（retail，单季 = 本期累计 − 上期累计）、**财税明细表**（含税/不含税，finance & healthcare）、**速览表**（「—」需回明细表）、摘要报告（不同/取整单位）、**初稿·未审定**（干扰）、主体代号对照表、口径说明
+- 不再出现「最新核验版」标注或「不要采用 v1/v2」提示；答案唯一性由 `*_policy_note.md` 保证
+- 生成：`python make_benchmark_v2.py`（确定性、无需 token）→ `data/documents_v2/`、`data/benchmark_v2_50.jsonl`、`data/benchmark_v2_report.json`
+- 小库基线：`python run_agentic.py --tasks benchmark_v2_50.jsonl --docs-dir data/documents_v2 --limit 50 --llm intern --model qwen3.8-27b`
+- 大库：`python make_real_haystack.py --out haystack_scatter_v2 --scatter --synth documents_v2 --refs-from benchmark_v2_50.jsonl`，再 `python run_agentic_big.py --tasks benchmark_v2_50.jsonl --limit 50 --haystack haystack_scatter_v2 --max-turns 22 ...`
+- mini-swe-agent 对照（bash-only + bwrap 沙箱，仅小库）：`python run_miniswe_v2.py --limit 50 --model qwen3.8-27b`（见 `run_miniswe_v2.py` 头注释）
+- 判分容差：`pipeline/verifier.py` 默认 `atol=0.05, rtol=1e-3`（`max(0.05, 0.1%×|gold|)`）；题干不写小数位，接受合理四舍五入；单位等价（万元↔元↔千元、1.1万↔11000元）仍按 `answer_unit` 对齐
+
 ---
 
 ## 3. 跑 scaling：找每个模型的能力边界
@@ -153,6 +167,8 @@ agora_lite/
 ├── generate.py              # 出题：三阶段合成 100 题
 ├── make_hard_demo20.py      # 出题：抽 20 道版本裁决题
 ├── make_verdict_extra.py    # 出题：扩到其余 7 个指标，再出 30 道（合成 50 道）
+├── make_benchmark_v2.py     # 出题：v2（6 领域 / 12 题型 / 自然冲突）
+├── run_miniswe_v2.py        # mini-swe-agent（bash-only, bwrap）小库对照 runner
 ├── fetch_agora.py           # 下载 AGORA 官方真实文档（需 HF_TOKEN）
 ├── extract_real_agora.py    # 摊平 documents.zip（绕开 Windows 长路径）
 ├── make_real_haystack.py    # 组装近万文档草堆（--scatter）
@@ -168,8 +184,11 @@ agora_lite/
     ├── hard_demo20_report.json # ✅ 已入库：构造与质控报告
     ├── hard_demo50.jsonl       # ✅ 已入库：20 示范 + 30 扩展 = 50 道（含 gold）
     ├── hard_demo50_report.json # ✅ 已入库：50 道构造与质控报告
+    ├── benchmark_v2_50.jsonl   # ✅ 已入库：v2 50 题（6 领域 / 12 题型 / 自然冲突）
+    ├── benchmark_v2_report.json # ✅ 已入库：v2 构造与质控报告
     └── 以下均本地生成，不进 git：
         ├── documents/          # generate.py / make_verdict_extra.py 产出的合成证据文档
+        ├── documents_v2/       # make_benchmark_v2.py 产出的 66 份 v2 文档（+ _facts_v2.json）
         ├── tasks.jsonl         # generate.py 产出的 100 题
         ├── verdict_extra30.jsonl # make_verdict_extra.py 产出的 30 道新题
         ├── real_agora/docs/    # 官方真实文档（摊平后）
