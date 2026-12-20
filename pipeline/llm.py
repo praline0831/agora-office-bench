@@ -40,6 +40,7 @@ class LLMConfig:
     timeout: float = 60.0
     retries: int = 6
     temperature: Optional[float] = None
+    extra_body: Optional[dict] = None
 
 
 def get_config(which: str = "intern", model: str = "") -> LLMConfig:
@@ -132,6 +133,8 @@ class LLM:
         temp = temperature if temperature is not None else self.cfg.temperature
         if temp is not None:
             kwargs["temperature"] = temp
+        if self.cfg.extra_body:
+            kwargs["extra_body"] = self.cfg.extra_body
 
         # Reasoning models (qwen3.8-27b, Sage minimal, ...) often put their final
         # answer in `reasoning_content` and leave `content` empty. Track it so we

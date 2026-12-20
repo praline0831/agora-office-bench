@@ -1,0 +1,30 @@
+{
+  "version": "aca_v3",
+  "parent": "D:\\jike\\agent_llm_bench\\agora_lite\\data\\aca_full_run",
+  "n_claims": 360,
+  "n_families": 120,
+  "templates": {
+    "T1": 42,
+    "T2": 42,
+    "T3": 36,
+    "X1": 36,
+    "X2": 48,
+    "X3": 18,
+    "X4": 42,
+    "X5": 54,
+    "X7": 42
+  },
+  "aliases_applied": {
+    "YYYYE": 213,
+    "资产总计": 57,
+    "unit_phrase": 117,
+    "经营活动产生的现金流量净额": 30,
+    "市盈率 P/E": 3,
+    "归属于母公司股东权益": 6,
+    "归属于母公司股东的净利润": 6
+  },
+  "skipped": {},
+  "skipped_detail": [],
+  "max_quote": 700,
+  "docs_sha256": "2f1768a69da80194639c7195477dda4d115ea38418383163d036bdcfba3b3462"
+}

@@ -9,29 +9,25 @@ __pycache__/
 *.egg-info/
 .venv/
 
-# === generated data (本地重建) ===
-# demo20 / hard_demo50(v1) / benchmark_v2_50(v2) 随仓库版本化；其余题目/语料本地生成
+# === generated data (only the versioned V3 benchmark is kept) ===
 data/*
-!data/hard_demo20.jsonl
-!data/hard_demo20_report.json
-!data/hard_demo50.jsonl
-!data/hard_demo50_report.json
-!data/benchmark_v2_50.jsonl
-!data/benchmark_v2_report.json
+!data/aca_v3/
+data/aca_v3/*
+!data/aca_v3/*.jsonl
+!data/aca_v3/*.json
+!data/aca_v3/*.md
+!data/aca_v3/model_runs/
+data/aca_v3/model_runs/*
+!data/aca_v3/model_runs/*.json
 *.zip
 
 # === transient / debug ===
 *.log
 *_tmp.json
-agora_meta_tmp.json
-agora_tree_tmp.json
 results_debug/
 
-# === per-run / partial results (canonical demo results are kept) ===
+# === per-run result JSONs (not versioned) ===
 baseline_*.json
-result_scaling_*.json
-scaling_report*.json
-agentic_*.json
-
-# === result JSONs contain gold answers; regenerate locally ===
 result_*.json
+agentic_*.json
+scaling_report*.json
