@@ -34,7 +34,8 @@
 - **自检**：`python -m aca.v3 --verify` →
   360/360 oracle（从原文拼出的合法绑定答案）strict+binding 通过；360/360 裸数字答案被 binding 拒绝；
   结构错误 0。详见 `data/aca_v3/verify_report.json`。
-- **实测筛选**：同一批 5 道最难题，V2 strict 3/5 → V3 strict 0/5（`data/aca_v3/screening_report.md`）。
+- **实测筛选**：同批 5 题 V2 strict 3/5 → V3 strict 0/5；继续扩到 25 个有效候选（覆盖全部 9 个模板）仍为 **0/25 strict pass**
+  （`data/aca_v3/screening_report.md`、`data/aca_v3/screening_results.jsonl`）。
 
 ### `data/aca_v3/` 文件
 
@@ -45,7 +46,7 @@
 | `questions.jsonl` | 题面 + 输出格式提示 |
 | `docs.jsonl` | 9,643 份档案元数据（doc_id、文件名、领域、语言、sha256；**不含正文**） |
 | `manifest.json` / `report.md` / `verify_report.json` | 构建清单与自检报告 |
-| `screening_report.md` / `model_runs/*.json` | Qwen3.8-27B 的 V3 筛选结果与 trace |
+| `screening_report.md` / `screening_results.jsonl` / `model_runs/*.json` | Qwen3.8-27B 的 V3 筛选汇总（25 条有效候选）、逐题结果与 trace |
 
 > 原始 9,643 份档案正文不入库（AGORA 官方 gated 语料，约 1.2GB）；用 `fetch_agora.py` + `extract_real_agora.py` 本地重建到 `data/real_agora/docs/`。
 
@@ -144,7 +145,9 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
 ## 5. 当前结果与注意
 
 - V3 筛选（Qwen3.8-27B，ModelScope，`enable_thinking=false`，16 轮）：同 5 题 V2 3/5 strict → V3 **0/5**；
-  失败分布在检索（同义词未命中）、计算、绑定证据（Q236 数值与证据 10/10 全对但缺期间列头，binding 4/10）。
-- 追加 3 个候选均在 16 轮预算内未提交；另 2 个因 ModelScope 返回 `429 insufficient balance` 中止，未计入模型失败。
+  扩到 25 个有效候选（9 个模板全覆盖）仍 **0/25 strict pass**：
+  16 轮未提交 12、判错 verdict 8、纠偏值错 2、仅 binding 失败 2（Q236/Q242 证据 10/10 全对但缺期间列头）、
+  证据缺漏 1（详见 `data/aca_v3/screening_report.md`）。
+- Q116(T3) 因 ModelScope `429 insufficient balance` 中止、Q110/Q194/Q218/Q224 未开始（余额用尽，未计入模型失败）。
 - 已知口径限制：部分研报用 `2022A/2023A` 列名，当前 `periods.py` 未规范化，X6 类（2021/2022 历史期）因此未纳入 V3；
   后续修正后可重新放开 X6。
