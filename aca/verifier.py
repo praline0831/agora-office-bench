@@ -51,7 +51,8 @@ def _num_ok(pred: float | None, gold: float, rel: float = 0.01, unit: str | None
         pred = float(pred)
     except (TypeError, ValueError):
         return False
-    floor = 0.011 if (unit or "") in {"%", "个百分点", "年", "天", "倍"} else 1e-6
+    # values are stored/displayed at 2 decimals; allow half a unit in the last place
+    floor = 0.005 if (unit or "") in {"%", "个百分点", "倍", "年", "天"} else 1e-6
     return abs(pred - gold) <= max(floor, abs(gold) * rel)
 
 

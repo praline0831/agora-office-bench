@@ -384,8 +384,8 @@ def gen_x3(ctx):
             ul = _unit_label(g["unit"], lang)
             if lang == "en":
                 text = (f"Among the archives reporting {D} in {ul} for both {d0} and {d1}, for the "
-                        f"archive with the highest {d1} {D}, the difference in {N} as a share of {D} "
-                        f"between {d1} and {d0} is about {{v}}.")
+                        f"archive with the highest {d1} {D}, the change in {N} as a share of {D} "
+                        f"from {d0} to {d1} is about {{v}}.")
             else:
                 text = (f"在同时以{ul}披露{d0}与{d1}两期{D}的档案中，{d1}{D}最高的档案，"
                         f"其{N}占{D}的比重与{d0}相比的差约为{{v}}。")
@@ -467,8 +467,8 @@ def gen_x4(ctx):
             ul = _unit_label(g["unit"], lang)
             if lang == "en":
                 text = (f"Among the archives reporting {M} in {ul} for both {d0} and {d1}, for the "
-                        f"archive with the highest {M} growth, the gap between its {N} growth and "
-                        f"its {M} growth is about {{v}}.")
+                        f"archive with the highest {M} growth, its {N} growth minus its {M} "
+                        f"growth is about {{v}}.")
             else:
                 text = (f"在同时以{ul}披露{d0}与{d1}两期{M}的档案中，{M}增速最高的档案，"
                         f"其{N}增速与{M}增速之差约为{{v}}。")
@@ -622,8 +622,8 @@ def gen_x7(ctx):
             text = (f"Among the archives reporting {M} in {ul} for {dp}, the {m} of the archive with "
                     f"the highest {M} is about {{v}} that of the archive with the lowest {M}.")
         else:
-            text = (f"在以{ul}披露{dp}{M}数值的档案中，{M}最高的档案与最低的档案相比，"
-                    f"其{m}之比约为{{v}}。")
+            text = (f"在以{ul}披露{dp}{M}数值的档案中，{M}最高的档案的{m}约为{M}最低的档案的{m}"
+                    f"的{{v}}。")
         fam = make_family(doc, "X7", "倍", f"跨档案{M}两端档案的{m}之比", P,
                           text, program, {"op": "ratio", "num": "x_n_lo", "den": "x_n_hi"},
                           uses_entity=False, check_doc_ids=list(g["docs"]))

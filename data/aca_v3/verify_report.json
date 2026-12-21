@@ -9,6 +9,8 @@
     "X7": 42
   },
   "oracle_ok": 195,
+  "semantic_errors_n": 0,
+  "semantic_errors_sample": [],
   "errors_n": 0,
   "errors_sample": [],
   "oracle_fail_n": 0,
