@@ -1,30 +1,85 @@
 {
   "version": "aca_v3",
   "parent": "D:\\jike\\agent_llm_bench\\agora_lite\\data\\aca_full_run",
-  "n_claims": 360,
-  "n_families": 120,
+  "n_claims": 195,
+  "n_families": 65,
   "templates": {
-    "T1": 42,
-    "T2": 42,
-    "T3": 36,
-    "X1": 36,
-    "X2": 48,
+    "X1": 21,
+    "X2": 42,
     "X3": 18,
-    "X4": 42,
-    "X5": 54,
+    "X4": 21,
+    "X5": 51,
     "X7": 42
   },
   "aliases_applied": {
-    "YYYYE": 213,
-    "资产总计": 57,
-    "unit_phrase": 117,
-    "经营活动产生的现金流量净额": 30,
-    "市盈率 P/E": 3,
-    "归属于母公司股东权益": 6,
-    "归属于母公司股东的净利润": 6
+    "unit_phrase": 81,
+    "YYYYE": 78
   },
-  "skipped": {},
-  "skipped_detail": [],
+  "skipped": {
+    "sensitive_metric": 15
+  },
+  "skipped_detail": [
+    {
+      "family": "X1|EBIT|2028E|2029E|百万元",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X1|EBIT|2029E|2030E|百万元",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X1|EBIT|2030E|2031E|百万元",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X1|EBIT|2031E|2032E|百万元",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X1|EBIT|2032E|2033E|百万元",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X2|P/S|2025E|倍",
+      "reason": "sensitive_metric:P/S"
+    },
+    {
+      "family": "X2|市盈率 P/E|2025E|倍",
+      "reason": "sensitive_metric:市盈率 P/E"
+    },
+    {
+      "family": "X4|EBIT|2027E|2028E|营业收入",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X4|EBIT|2031E|2032E|营业收入",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X4|EBIT|2032E|2033E|自由现金流",
+      "reason": "sensitive_metric:EBIT"
+    },
+    {
+      "family": "X4|归属于母公司股东权益|2023|2024E|经营成本",
+      "reason": "sensitive_metric:归属于母公司股东权益"
+    },
+    {
+      "family": "X4|归属于母公司股东权益|2023|2024E|营业收入",
+      "reason": "sensitive_metric:归属于母公司股东权益"
+    },
+    {
+      "family": "X4|归属于母公司股东的净利润|2024E|2025E|总保费及管理费收入减；分出保费净保费收入",
+      "reason": "sensitive_metric:归属于母公司股东的净利润"
+    },
+    {
+      "family": "X4|归属于母公司股东的净利润|2024E|2025E|投资收益",
+      "reason": "sensitive_metric:归属于母公司股东的净利润"
+    },
+    {
+      "family": "X5|营业收入|总资产|2024",
+      "reason": "sensitive_metric:总资产"
+    }
+  ],
   "max_quote": 700,
   "docs_sha256": "2f1768a69da80194639c7195477dda4d115ea38418383163d036bdcfba3b3462"
 }

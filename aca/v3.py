@@ -1,15 +1,17 @@
 """V3 hardening layer over the V2 ACA dataset.
 
 Hardenings (all deterministic):
-  1. Claim wording obfuscation: metric synonyms, unit wording ("百万元" -> "百万人民币"),
-     forecast-year suffix ("2024E" -> "2024年预测").  Gold math is unchanged.
+  1. Claim wording obfuscation: unit wording ("百万元" -> "百万人民币") and Chinese
+     forecast-year suffix ("2024E" -> "2024年预测"); metric names are NOT rewritten
+     because synonyms collide with real row labels in the archive (see audit 2026-12-21).
   2. Binding-level evidence: a valid answer must quote, for every gold fact, a short
      fragment that contains the numeric cell AND the row label, plus the column header
      (period) and (when available) the table unit.  Bare numbers or huge table dumps no
      longer pass (quotes > MAX_QUOTE characters are ignored for binding coverage).
-  3. Structural hygiene: skip families with OCR-malformed numbers (8,316,37), require
-     every binding term to exist verbatim in the source document, and verify that an
-     oracle answer built from the document scores strict-pass under the binding rules.
+  3. Structural hygiene: only archive-scoped cross-document templates X1-X5/X7 (single-doc
+     T1-T3 were ambiguous across same-company reports); skip families whose scope metric
+     label has ambiguous synonyms/variants (P/E, P/S, 归母净利润/权益, 总资产, EBIT);
+     skip OCR-malformed numbers and require every binding term verbatim in the document.
 """
 from __future__ import annotations
 
@@ -27,16 +29,21 @@ V3_DIR = ROOT / "data" / "aca_v3"
 DOCS_DIR = ROOT / "data" / "real_agora" / "docs"
 MAX_QUOTE = 700
 
-HARD_TEMPLATES = {"X1", "X2", "X3", "X4", "X5", "X7", "T1", "T2", "T3"}
+HARD_TEMPLATES = {"X1", "X2", "X3", "X4", "X5", "X7"}
 
-ALIASES = [
-    ("经营活动产生的现金流量净额", "经营活动现金净流量"),
-    ("归属于母公司股东的净利润", "归母净利润"),
-    ("归属于母公司股东权益", "归母净资产"),
-    ("归属母公司股东权益", "归母净资产"),
-    ("资产总计", "总资产"),
-    ("市盈率 P/E", "市盈率（P/E）"),
-]
+# Metric synonyms are intentionally NOT rewritten: labels such as 归母净利润 / 总资产 /
+# 经营活动现金净流量 already exist as real row labels in the archive, so rewriting a
+# scope metric into another label silently changes which archives are in scope.
+ALIASES: list[tuple[str, str]] = []
+
+# Metrics whose row label has many near-identical spellings (市盈率(PE) / 市盈率 P/E / P/E ...)
+# or whose concept is split across several labels (归母净利润 vs 归属于母公司股东的净利润):
+# archive-wide scope over "archives disclosing metric M" is not well-defined for them.
+SENSITIVE_METRIC = re.compile(
+    r"(?:市盈率|市销率|市净率|P/E|P/S|市现率|EV/EBIT|EV/EBITDA)"
+    r"|(?:归属于?.*(?:净利润|权益)|归母.*(?:净利润|权益)|归属于?母公司.*)"
+    r"|^(?:总资产|净资产|归母净利润|归母净资产|净利润（归母）|EBIT)$"
+)
 
 V3_PROMPT = (
     "判断下面这条主张能否由档案中的事实推出。只输出 JSON："
@@ -46,6 +53,7 @@ V3_PROMPT = (
     "INSUFFICIENT=档案证据不足。evidence 必须覆盖推出结论（或核对矛盾）所需的全部原文片段；"
     "每个数值的证据片段必须同时包含所在表格的【行标签】与【数值】，并另给【列头期间】和【单位】的原文片段；"
     "跨档案比较时覆盖所有参与比较的档案。每条 quote 必须是档案原文连续子串且不超过 700 字符。"
+    "指标口径：题中指标名称指档案表格内的行标签名称（去空格与括号内单位后字面一致），同义但不同名的行不算同一指标。"
     f"\n主张："
 )
 
@@ -61,7 +69,7 @@ def malformed_number(q: str) -> bool:
     return False
 
 
-def obfuscate(text: str) -> tuple[str, list[str]]:
+def obfuscate(text: str, lang: str = "zh") -> tuple[str, list[str]]:
     applied: list[str] = []
     s = text
     s2 = s.replace("以百万元披露", "以百万人民币为单位披露")
@@ -76,10 +84,11 @@ def obfuscate(text: str) -> tuple[str, list[str]]:
     if "百万元" in s:
         s = s.replace("百万元", "百万人民币")
         applied.append("百万元->百万人民币")
-    s2 = re.sub(r"(\d{4})E", r"\1年预测", s)
-    if s2 != s:
-        s = s2
-        applied.append("YYYYE->YYYY年预测")
+    if lang == "zh":
+        s2 = re.sub(r"(\d{4})E", r"\1年预测", s)
+        if s2 != s:
+            s = s2
+            applied.append("YYYYE->YYYY年预测")
     return s, applied
 
 
@@ -223,6 +232,24 @@ def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
             skipped["no_clean_member"] += 1
             continue
         tmpl = ref["template_meta"]["template"]
+        # reject archive-scope families whose selection metric label is ambiguous
+        sel_metrics = []
+        for st in (ref.get("program") or []):
+            a = st.get("args") or {}
+            if isinstance(a.get("metric"), str) and st["op"] in (
+                    "sel_cross_doc_extreme", "sel_cross_doc_group_extremes",
+                    "sel_cross_doc_growth_extreme", "sel_cross_doc_extreme_join"):
+                sel_metrics.append(a["metric"])
+            if st["op"] == "sel_cross_doc_ratio_stats":
+                for k in ("num", "den"):
+                    if isinstance(a.get(k), str):
+                        sel_metrics.append(a[k])
+        bad_metric = next((m for m in sel_metrics if SENSITIVE_METRIC.search(m)), None)
+        if bad_metric:
+            skipped["sensitive_metric"] += 1
+            if len(skipped_detail) < 20:
+                skipped_detail.append({"family": fid, "reason": f"sensitive_metric:{bad_metric}"})
+            continue
         bindings = []
         bad_reason = None
         for e in ref["evidence"]:
@@ -278,7 +305,8 @@ def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
             continue
 
         for c in members:
-            new_text, applied = obfuscate(c["claim"])
+            lang = docs_by_id[c["doc_id"]].get("language", "zh")
+            new_text, applied = obfuscate(c["claim"], lang)
             nums_o = re.findall(r"-?\d[\d,]*(?:\.\d+)?", c["claim"])
             nums_n = re.findall(r"-?\d[\d,]*(?:\.\d+)?", new_text)
             if nums_o != nums_n:
