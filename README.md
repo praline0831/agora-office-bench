@@ -164,6 +164,11 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
 - 旧版筛选里的 Q236/Q242（X3）：模型判定、纠偏值、10/10 证据覆盖都对，但只给了 1 份档案的期间列头，
   旧 binding 4/10 判失败。新分层 binding 下这类答案会通过（关键绑定 10/10 + 期间/单位全局覆盖）。
 - 新版抽样试跑见 `data/aca_v3/screening_report.md`（含逐题轨迹与失败归类）。
+- **本地 Qwen4-35B-A3B-FP8 全量基线（2026-12-22，vLLM PP=4，4×RTX 5090，`--binding-evidence --no-think` + `chat_template_kwargs.enable_thinking=false`，4 分片）**：
+  - **14 轮（默认协议）**：strict **0/65**；8 题交卷，57 题 `max_turns_exhausted`；Q059/Q032 判定+数值+单位都对但证据只覆盖 1/6、2/12。
+  - **48 轮（扩展预算）**：strict **19/65（29.2%）**；54 题交卷，11 题 `max_turns_exhausted`；作答中差一步（判定+数值+单位对、证据/绑定不全）9 题、判错 14 题、判定对但数值/单位错 12 题；evidence_ok 25/54、binding_ok 11/54。
+  - 分判定：SUPPORTED 5/22、REFUTED 1/25、INSUFFICIENT 13/18；分模板：U 13/18，跨档案 6/47（X10 2/5；X11/X3/X6/X9 各 1；X1/X2/X4/X5/X7/X8 为 0）。
+  - 完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t14_nonthink_20261222.json` / `qwen4-35b-a3b_v32_hard65_t48_nonthink_20261222.json`。14→48 轮 strict 从 0 到 19，说明跨档案题的主要瓶颈是轮次预算，其次才是证据覆盖与上下文绑定。
 - 已知边界：U 题缺证按"包含实体简称的档案全文 + 独立原始表解析"证明；同年任意期间形式（含 `YYYYE`）的披露一律排除；
   不含简称、只用全称提及同一公司的档案理论上仍可能漏检（抽检选中实体未发现这种档案），未做别名/曾用名扩展。
 - 判卷协议：判 INSUFFICIENT 时 `corrected_value=null`、`corrected_unit=null`、`evidence=[]`；这条要求已写进题面 prompt
