@@ -1,85 +1,308 @@
 {
-  "version": "aca_v3",
+  "version": "aca_v3.2-hard65",
   "parent": "D:\\jike\\agent_llm_bench\\agora_lite\\data\\aca_full_run",
-  "n_claims": 195,
-  "n_families": 65,
-  "templates": {
-    "X1": 21,
-    "X2": 42,
-    "X3": 18,
-    "X4": 21,
-    "X5": 51,
-    "X7": 42
+  "seed": "aca-v3.2-hard65-20261222",
+  "n_questions": 65,
+  "n_cross": 47,
+  "n_insufficient": 18,
+  "by_verdict": {
+    "INSUFFICIENT": 18,
+    "REFUTED": 25,
+    "SUPPORTED": 22
   },
-  "aliases_applied": {
-    "unit_phrase": 81,
-    "YYYYE": 78
+  "by_claim_type": {
+    "U": 18,
+    "E2": 12,
+    "E1": 13,
+    "T": 22
   },
+  "by_template": {
+    "U": 18,
+    "X7": 5,
+    "X8": 5,
+    "X6": 3,
+    "X3": 2,
+    "X10": 5,
+    "X11": 4,
+    "X4": 3,
+    "X5": 7,
+    "X9": 5,
+    "X2": 5,
+    "X1": 3
+  },
+  "by_domain": {
+    "Finance & Economics": 49,
+    "Healthcare & Medicine": 5,
+    "Agriculture, Resources & Energy": 3,
+    "Architecture, Construction, Real Estate & Facilities": 4,
+    "Business, Management, Marketing & Sales": 3,
+    "Technology, Software & Manufacturing": 1
+  },
+  "by_lang": {
+    "zh": 63,
+    "en": 2
+  },
+  "template_quotas": {
+    "X1": 3,
+    "X2": 5,
+    "X3": 2,
+    "X4": 3,
+    "X5": 7,
+    "X6": 3,
+    "X7": 5,
+    "X8": 5,
+    "X9": 5,
+    "X10": 5,
+    "X11": 4
+  },
+  "nonfinance_domain_quotas": {
+    "Business, Management, Marketing & Sales": 3,
+    "Healthcare & Medicine": 5,
+    "Agriculture, Resources & Energy": 3,
+    "Architecture, Construction, Real Estate & Facilities": 4,
+    "Technology, Software & Manufacturing": 2
+  },
+  "candidate_pools": {
+    "X1": 8,
+    "X2": 110,
+    "X3": 5,
+    "X4": 8,
+    "X5": 61,
+    "X6": 11,
+    "X7": 86,
+    "X8": 55,
+    "X9": 71,
+    "X10": 70,
+    "X11": 20
+  },
+  "u_candidates": 476,
   "skipped": {
-    "sensitive_metric": 15
+    "sensitive_metric": 593,
+    "exc": 624,
+    "true value 27.44 printed in doc": 1,
+    "true value 1.52 printed in doc": 1,
+    "true value 1.93 printed in doc": 1,
+    "true value 4.74 printed in doc": 1,
+    "label_not_in_doc": 4,
+    "true value 47.72 printed in doc": 1,
+    "implausible magnitude 1984787495.87": 1,
+    "implausible magnitude 5435958690.6": 1,
+    "implausible magnitude 2399213959.76": 1,
+    "implausible magnitude 4390696008.04": 1,
+    "implausible magnitude 3225529812.49": 1,
+    "implausible magnitude 2782810318.88": 1,
+    "implausible magnitude 1566225101.17": 1,
+    "implausible magnitude 2576928786.01": 1,
+    "implausible magnitude 2589764280.32": 1,
+    "implausible magnitude 1549361778.48": 1,
+    "raw_scope_ambiguous": 1
   },
   "skipped_detail": [
     {
-      "family": "X1|EBIT|2028E|2029E|百万元",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|主营业务利润|股东权益合计|2024E",
+      "reason": "exc:ValueError:duplicate ('doc_R03208', 3, '股东权益合计', '2024E') in ratio scan"
     },
     {
-      "family": "X1|EBIT|2029E|2030E|百万元",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|主营业务利润|资产总计|2022",
+      "reason": "exc:ValueError:duplicate ('doc_R04210', 25, '资产总计', '2022') in ratio scan"
     },
     {
-      "family": "X1|EBIT|2030E|2031E|百万元",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|主营业务利润|资产总计|2023",
+      "reason": "exc:ValueError:duplicate ('doc_R05713', 2, '资产总计', '2023') in ratio scan"
     },
     {
-      "family": "X1|EBIT|2031E|2032E|百万元",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|主营业务利润|资产总计|2024E",
+      "reason": "exc:ValueError:duplicate ('doc_R03468', 2, '资产总计', '2024E') in ratio scan"
     },
     {
-      "family": "X1|EBIT|2032E|2033E|百万元",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|主营业务利润|资产总计|2025E",
+      "reason": "exc:ValueError:duplicate ('doc_R04210', 25, '资产总计', '2025E') in ratio scan"
     },
     {
-      "family": "X2|P/S|2025E|倍",
-      "reason": "sensitive_metric:P/S"
+      "template": "X5",
+      "key": "X5|交易性金融资产|利润总额|2021",
+      "reason": "exc:ValueError:non-positive ratio operand"
     },
     {
-      "family": "X2|市盈率 P/E|2025E|倍",
-      "reason": "sensitive_metric:市盈率 P/E"
+      "template": "X5",
+      "key": "X5|交易性金融资产|股东权益合计|2021",
+      "reason": "exc:ValueError:non-positive ratio operand"
     },
     {
-      "family": "X4|EBIT|2027E|2028E|营业收入",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|交易性金融资产|股东权益合计|2022",
+      "reason": "exc:ValueError:non-positive ratio operand"
     },
     {
-      "family": "X4|EBIT|2031E|2032E|营业收入",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|交易性金融资产|股东权益合计|2023",
+      "reason": "exc:ValueError:duplicate ('doc_R05713', 2, '股东权益合计', '2023') in ratio scan"
     },
     {
-      "family": "X4|EBIT|2032E|2033E|自由现金流",
-      "reason": "sensitive_metric:EBIT"
+      "template": "X5",
+      "key": "X5|交易性金融资产|营业收入|2021",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 11, '营业收入', '2021') in ratio scan"
     },
     {
-      "family": "X4|归属于母公司股东权益|2023|2024E|经营成本",
-      "reason": "sensitive_metric:归属于母公司股东权益"
+      "template": "X5",
+      "key": "X5|交易性金融资产|营业收入|2022",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 12, '营业收入', '2022') in ratio scan"
     },
     {
-      "family": "X4|归属于母公司股东权益|2023|2024E|营业收入",
-      "reason": "sensitive_metric:归属于母公司股东权益"
+      "template": "X5",
+      "key": "X5|交易性金融资产|营业收入|2023",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 11, '营业收入', '2023') in ratio scan"
     },
     {
-      "family": "X4|归属于母公司股东的净利润|2024E|2025E|总保费及管理费收入减；分出保费净保费收入",
-      "reason": "sensitive_metric:归属于母公司股东的净利润"
+      "template": "X5",
+      "key": "X5|交易性金融资产|资产总计|2021",
+      "reason": "exc:ValueError:non-positive ratio operand"
     },
     {
-      "family": "X4|归属于母公司股东的净利润|2024E|2025E|投资收益",
-      "reason": "sensitive_metric:归属于母公司股东的净利润"
+      "template": "X5",
+      "key": "X5|交易性金融资产|资产总计|2022",
+      "reason": "exc:ValueError:duplicate ('doc_R04210', 25, '资产总计', '2022') in ratio scan"
     },
     {
-      "family": "X5|营业收入|总资产|2024",
-      "reason": "sensitive_metric:总资产"
+      "template": "X5",
+      "key": "X5|交易性金融资产|资产总计|2023",
+      "reason": "exc:ValueError:duplicate ('doc_R05713', 2, '资产总计', '2023') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|企业自由现金流|利润总额|2022",
+      "reason": "exc:ValueError:non-positive ratio operand"
+    },
+    {
+      "template": "X5",
+      "key": "X5|企业自由现金流|营业成本|2022",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 12, '营业成本', '2022') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|企业自由现金流|营业收入|2022",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 12, '营业收入', '2022') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|使用权资产折旧|经营活动产生的现金流量净额|2022",
+      "reason": "true value 27.44 printed in doc"
+    },
+    {
+      "template": "X5",
+      "key": "X5|保险服务收入|营业收入|2024E",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 11, '营业收入', '2024E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|其它投资现金流|净利润|2025E",
+      "reason": "exc:ValueError:duplicate ('doc_R04669', 21, '净利润', '2025E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|其它投资现金流|净利润|2026E",
+      "reason": "exc:ValueError:duplicate ('doc_R04669', 21, '净利润', '2026E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|其它投资现金流|利润总额|2024E",
+      "reason": "exc:ValueError:duplicate ('doc_R03208', 3, '利润总额', '2024E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|其它融资现金流|利润总额|2025E",
+      "reason": "exc:ValueError:duplicate ('doc_R03208', 3, '利润总额', '2025E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|其它融资现金流|利润总额|2026E",
+      "reason": "exc:ValueError:duplicate ('doc_R03208', 3, '利润总额', '2026E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|其它融资现金流|营业成本|2025E",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 11, '营业成本', '2025E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|其它融资现金流|营业成本|2026E",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 11, '营业成本', '2026E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|毛利|2024E",
+      "reason": "exc:ValueError:duplicate ('doc_R04669', 21, '净利润', '2024E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|毛利|2025E",
+      "reason": "exc:ValueError:duplicate ('doc_R04669', 21, '净利润', '2025E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|股东权益合计|2021",
+      "reason": "exc:ValueError:non-positive ratio operand"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|股东权益合计|2022",
+      "reason": "exc:ValueError:non-positive ratio operand"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|股东权益合计|2023",
+      "reason": "exc:ValueError:duplicate ('doc_R05713', 2, '股东权益合计', '2023') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|股东权益合计|2026E",
+      "reason": "exc:ValueError:duplicate ('doc_R04669', 21, '净利润', '2026E') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|营业成本|2021",
+      "reason": "exc:ValueError:duplicate ('doc_R07374', 11, '营业成本', '2021') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|营业收入|2019",
+      "reason": "exc:ValueError:duplicate ('doc_R02689', 7, '营业收入', '2019') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|营业收入|2020",
+      "reason": "exc:ValueError:duplicate ('doc_R02689', 7, '营业收入', '2020') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|资产总计|2021",
+      "reason": "exc:ValueError:non-positive ratio operand"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|资产总计|2022",
+      "reason": "exc:ValueError:duplicate ('doc_R04210', 25, '资产总计', '2022') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|净利润|资产总计|2023",
+      "reason": "exc:ValueError:duplicate ('doc_R05713', 2, '资产总计', '2023') in ratio scan"
+    },
+    {
+      "template": "X5",
+      "key": "X5|利息净收入|净利润|2024E",
+      "reason": "exc:ValueError:duplicate ('doc_R04669', 21, '净利润', '2024E') in ratio scan"
     }
   ],
   "max_quote": 700,
-  "docs_sha256": "2f1768a69da80194639c7195477dda4d115ea38418383163d036bdcfba3b3462"
+  "binding_spec": "essential: row_label+numeric anchor per gold fact; context: each distinct period/unit once",
+  "docs_sha256": "2f1768a69da80194639c7195477dda4d115ea38418383163d036bdcfba3b3462",
+  "claims_sha256": "3465d62c639717c8ebf8b9415b8054b985aa06033365963d8f2f651514354b4d",
+  "gold_sha256": "e4177a0b9686f797a017a9092653a5ed2649e3cea0509cc07f801a7e1a58a385",
+  "questions_sha256": "bf72be27cc14405e30b2d148837ee47ade52294acc45517a17476ea70450dec0"
 }

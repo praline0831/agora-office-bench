@@ -12,13 +12,19 @@ Templates:
   X2  cross-doc single-period max vs min -> relative gap
   X3  cross-doc extreme of D at p1 -> in-doc N/D ratio change p0->p1
   X4  cross-doc max-growth doc of M -> in-doc growth gap N vs M
-  X5  cross-doc single-period ratio N/D across docs -> highest ratio
+  X5  cross-doc single-period ratio N/D within the SAME <table> -> highest ratio
   X6  cross-doc two-period ratio N/D across docs -> mean ratio change
   X7  cross-doc extremes of M -> ratio of partner N between the two extreme docs
+  X8  cross-doc single-period group -> highest value's share of group sum
+  X9  cross-doc single-period group -> max minus min (same unit as metric)
+  X10 cross-doc single-period group -> arithmetic mean
+  X11 cross-doc paired group -> number of docs whose metric increased
 """
 from __future__ import annotations
 
 from collections import defaultdict
+
+import re
 
 from .chain_utils import (
     CORE_METRIC_RE, MONEY_UNITS, RATIO_DEN_RE, X3_DEN_RE, disp_period, display_unit,
@@ -237,11 +243,12 @@ def gen_x1(ctx):
         ]
         ul = _unit_label(g["unit"], lang)
         if lang == "en":
-            text = (f"Among the archives reporting {g['metric']} in {ul} for both {d0} and {d1}, the "
-                    f"archive with the highest {d1} {g['metric']} grew by about {{v}} from {d0} to {d1}.")
+            text = (f"Among the archives reporting {g['metric']} in {ul} for both {d0} and {d1} "
+                    f"in the same table, the archive with the highest {d1} {g['metric']} grew by "
+                    f"about {{v}} from {d0} to {d1}.")
         else:
-            text = (f"在同时以{ul}披露{d0}与{d1}两期{g['metric']}的档案中，{d1}{g['metric']}最高的档案，"
-                    f"其{g['metric']}较{d0}增长约{{v}}。")
+            text = (f"在同一张表格中同时以{ul}披露{d0}与{d1}两期{g['metric']}的档案中，"
+                    f"{d1}{g['metric']}最高的档案，其{g['metric']}较{d0}增长约{{v}}。")
         fam = make_family(doc, "X1", "%", f"跨档案{g['metric']}最高者增速", f"{g['p0']}→{g['p1']}",
                           text, program, {"op": "ratio_pct", "num": "wval", "den": "prev"},
                           uses_entity=False, check_doc_ids=list(g["docs"]))
@@ -383,11 +390,11 @@ def gen_x3(ctx):
             ]
             ul = _unit_label(g["unit"], lang)
             if lang == "en":
-                text = (f"Among the archives reporting {D} in {ul} for both {d0} and {d1}, for the "
-                        f"archive with the highest {d1} {D}, the change in {N} as a share of {D} "
-                        f"from {d0} to {d1} is about {{v}}.")
+                text = (f"Among the archives reporting {D} in {ul} for both {d0} and {d1} in the "
+                        f"same table, for the archive with the highest {d1} {D}, the change in "
+                        f"{N} as a share of {D} from {d0} to {d1} is about {{v}}.")
             else:
-                text = (f"在同时以{ul}披露{d0}与{d1}两期{D}的档案中，{d1}{D}最高的档案，"
+                text = (f"在同一张表格中同时以{ul}披露{d0}与{d1}两期{D}的档案中，{d1}{D}最高的档案，"
                         f"其{N}占{D}的比重与{d0}相比的差约为{{v}}。")
             fam = make_family(doc, "X3", "个百分点", f"跨档案{D}最高者的{N}占比变化",
                               f"{g['p0']}→{g['p1']}", text, program,
@@ -466,11 +473,11 @@ def gen_x4(ctx):
             ]
             ul = _unit_label(g["unit"], lang)
             if lang == "en":
-                text = (f"Among the archives reporting {M} in {ul} for both {d0} and {d1}, for the "
-                        f"archive with the highest {M} growth, its {N} growth minus its {M} "
-                        f"growth is about {{v}}.")
+                text = (f"Among the archives reporting {M} in {ul} for both {d0} and {d1} in the "
+                        f"same table, for the archive with the highest {M} growth, its {N} "
+                        f"growth minus its {M} growth is about {{v}}.")
             else:
-                text = (f"在同时以{ul}披露{d0}与{d1}两期{M}的档案中，{M}增速最高的档案，"
+                text = (f"在同一张表格中同时以{ul}披露{d0}与{d1}两期{M}的档案中，{M}增速最高的档案，"
                         f"其{N}增速与{M}增速之差约为{{v}}。")
             fam = make_family(doc, "X4", "个百分点", f"跨档案{M}增速最高者的{N}增速差",
                               f"{g['p0']}→{g['p1']}", text, program,
@@ -506,12 +513,17 @@ def gen_x5(ctx):
                       "min_docs": 3, "max_docs": 6}},
             {"op": "arith", "out": "ans", "expr": {"op": "var", "var": "x_rmax"}},
         ]
+        # fix 2026-12-22: "same report" was ambiguous (a report has many tables);
+        # the scope is one and the same <table>, in which N and D share one money unit.
+        # The unit may differ between archives (the ratio is unit-invariant), so no single
+        # unit label is named in the claim.
         if lang == "en":
-            text = (f"Among the archives that report positive {N} and {D} in the same table and in the "
-                    f"same RMB money unit for {dp}, the highest {N} as a share of {D} is about {{v}}.")
+            text = (f"Among the archives that, within one and the same table, report positive {N} "
+                    f"and {D} in the same money unit for {dp}, the highest {N} as a share of {D} "
+                    f"is about {{v}}.")
         else:
-            text = (f"在同一报表中以相同人民币金额单位同时给出{dp}为正值的{N}与{D}的档案中，"
-                    f"各档案{N}占{D}比重最高约为{{v}}。")
+            text = (f"在同一张表格内以相同金额单位同时给出{dp}为正值的{N}与{D}的档案中，"
+                    f"各档案{N}占{D}的比重最高约为{{v}}。")
         fam = make_family(doc, "X5", "%", f"跨档案{N}占{D}最高比重", g["period"],
                           text, program, {"op": "var", "var": "x_rmean1"},
                           uses_entity=False, check_doc_ids=list(g["docs"]))
@@ -552,12 +564,12 @@ def gen_x6(ctx):
             {"op": "arith", "out": "ans", "expr": {"op": "var", "var": "x_rmeandiff"}},
         ]
         if lang == "en":
-            text = (f"Among the archives that report positive {N} and {D} in the same table and in the "
-                    f"same RMB money unit for both {d0s} and {d1s}, the average change in {N} as a "
-                    f"share of {D} from {d0s} to {d1s} is about {{v}}.")
+            text = (f"Among the archives that, in one and the same table and in the same money "
+                    f"unit, report positive {N} and {D} for both {d0s} and {d1s}, the average "
+                    f"change in {N} as a share of {D} from {d0s} to {d1s} is about {{v}}.")
         else:
-            text = (f"在{d0s}与{d1s}两期均在同一报表中以相同人民币金额单位同时给出为正值的{N}与{D}的档案中，"
-                    f"各档案{N}占{D}比重的平均值与{d0s}相比的差约为{{v}}。")
+            text = (f"在{d0s}与{d1s}两期均在同一张表格内以相同金额单位同时给出为正值{N}与{D}的档案中，"
+                    f"各档案(d1s减d0s的){N}占{D}比重之差的平均值约为{{v}}。").replace("(d1s减d0s的)", f"{d1s}减{d0s}")
         fam = make_family(doc, "X6", "个百分点", f"跨档案{N}占{D}平均占比变化", f"{g['p0']}→{g['p1']}",
                           text, program, {"op": "var", "var": "x_rweighted_diff"},
                           uses_entity=False, check_doc_ids=list(g["docs"]))
@@ -632,7 +644,176 @@ def gen_x7(ctx):
     return out
 
 
+def _stats_metric_ok(m: str) -> bool:
+    if not metric_ok_generic(m) or not (2 <= len(m) <= 20):
+        return False
+    return len(re.findall(r"[A-Za-z]", m)) <= 6
+
+
+def _stats_group_ok(g) -> bool:
+    if g["unit"] not in MONEY_UNITS or not (3 <= len(g["docs"]) <= 6):
+        return False
+    if not _stats_metric_ok(g["metric"]):
+        return False
+    vals = [float(g["by_doc"][d]["value"]) for d in g["docs"]]
+    return not any(v <= 0 for v in vals) and len(set(vals)) == len(vals)
+
+
+def gen_x8(ctx):
+    """Cross-doc single-period group: the highest value's share of the group sum."""
+    docs, xi = ctx["docs"], ctx["xi"]
+    out = []
+    for g in xi.single:
+        if not _stats_group_ok(g):
+            continue
+        vals = [float(g["by_doc"][d]["value"]) for d in g["docs"]]
+        top_doc = max(g["docs"], key=lambda d: float(g["by_doc"][d]["value"]))
+        top, total = max(vals), sum(vals)
+        share = top / total * 100.0
+        alt_share = top / (total - top) * 100.0
+        if not (1.0 < share < 85.0) or alt_share > 500.0:
+            continue
+        if abs(alt_share - share) < max(0.5, share * 0.005):
+            continue
+        doc = docs[top_doc]
+        lang = doc["language"]
+        m, P, U = g["metric"], g["period"], g["unit"]
+        dp = disp_period(P, lang)
+        ul = _unit_label(U, lang)
+        key = f"X8|{m}|{P}|{U}"
+        program = [
+            {"op": "sel_cross_doc_stats", "out": "x",
+             "args": {"metric": m, "period": P, "unit": U, "min_docs": 3, "max_docs": 6}},
+            {"op": "arith", "out": "ans", "expr": {"op": "ratio_pct", "num": "x_max", "den": "x_sum"}},
+        ]
+        if lang == "en":
+            text = (f"Among the archives whose tables report positive {m} in {ul} for {dp}, the "
+                    f"highest {m} accounts for about {{v}} of the sum of {m} across these archives.")
+        else:
+            text = (f"在档案的表格中以{ul}为单位给出{dp}「{m}」正值的档案中，"
+                    f"数值最高的档案占这些档案「{m}」合计的约{{v}}。")
+        fam = make_family(doc, "X8", "%", f"跨档案{m}最高者占合计比重", P, text, program,
+                          {"op": "ratio_pct", "num": "x_max", "den": "x_sum_minus_max"},
+                          uses_entity=False, check_doc_ids=list(g["docs"]))
+        fam["key"] = key
+        out.append(fam)
+    return out
+
+
+def gen_x9(ctx):
+    """Cross-doc single-period group: max minus min in the metric's unit."""
+    docs, xi = ctx["docs"], ctx["xi"]
+    out = []
+    for g in xi.single:
+        if not _stats_group_ok(g):
+            continue
+        vals = [float(g["by_doc"][d]["value"]) for d in g["docs"]]
+        top_doc = max(g["docs"], key=lambda d: float(g["by_doc"][d]["value"]))
+        doc = docs[top_doc]
+        if doc["language"] != "zh":
+            continue  # money units are only rendered cleanly in Chinese claims
+        rng = max(vals) - min(vals)
+        alt_rng = max(vals) - sum(vals) / len(vals)
+        if f"{alt_rng:,.2f}" == f"{rng:,.2f}":
+            continue
+        m, P, U = g["metric"], g["period"], g["unit"]
+        dp = disp_period(P, "zh")
+        key = f"X9|{m}|{P}|{U}"
+        program = [
+            {"op": "sel_cross_doc_stats", "out": "x",
+             "args": {"metric": m, "period": P, "unit": U, "min_docs": 3, "max_docs": 6}},
+            {"op": "arith", "out": "ans", "expr": {"op": "sub", "a": "x_max", "b": "x_min"}},
+        ]
+        text = (f"在档案的表格中以{U}为单位给出{dp}「{m}」正值的档案中，"
+                f"最高值比最低值多约{{v}}。")
+        fam = make_family(doc, "X9", U, f"跨档案{m}极差", P, text, program,
+                          {"op": "sub", "a": "x_max", "b": "x_mean"},
+                          uses_entity=False, check_doc_ids=list(g["docs"]))
+        fam["key"] = key
+        out.append(fam)
+    return out
+
+
+def gen_x10(ctx):
+    """Cross-doc single-period group: arithmetic mean in the metric's unit."""
+    docs, xi = ctx["docs"], ctx["xi"]
+    out = []
+    for g in xi.single:
+        if not _stats_group_ok(g):
+            continue
+        vals = [float(g["by_doc"][d]["value"]) for d in g["docs"]]
+        top_doc = max(g["docs"], key=lambda d: float(g["by_doc"][d]["value"]))
+        doc = docs[top_doc]
+        if doc["language"] != "zh":
+            continue
+        mean = sum(vals) / len(vals)
+        mid = (max(vals) + min(vals)) / 2.0
+        if abs(mid - mean) < max(0.05, abs(mean) * 0.005):
+            continue
+        m, P, U = g["metric"], g["period"], g["unit"]
+        dp = disp_period(P, "zh")
+        key = f"X10|{m}|{P}|{U}"
+        program = [
+            {"op": "sel_cross_doc_stats", "out": "x",
+             "args": {"metric": m, "period": P, "unit": U, "min_docs": 3, "max_docs": 6}},
+            {"op": "arith", "out": "ans", "expr": {"op": "var", "var": "x_mean"}},
+        ]
+        text = (f"在档案的表格中以{U}为单位给出{dp}「{m}」正值的档案中，"
+                f"这些档案「{m}」的算术平均值约为{{v}}。")
+        fam = make_family(doc, "X10", U, f"跨档案{m}平均值", P, text, program,
+                          {"op": "var", "var": "x_midrange"},
+                          uses_entity=False, check_doc_ids=list(g["docs"]))
+        fam["key"] = key
+        out.append(fam)
+    return out
+
+
+def gen_x11(ctx):
+    """Cross-doc paired group: how many archives increased from p0 to p1."""
+    docs, xi = ctx["docs"], ctx["xi"]
+    out = []
+    for g in xi.paired:
+        if g["unit"] not in MONEY_UNITS or not (3 <= len(g["docs"]) <= 6):
+            continue
+        m = g["metric"]
+        if not _stats_metric_ok(m):
+            continue
+        items = [g["by_doc"][d] for d in g["docs"]]
+        vs = [(float(it["f0"]["value"]), float(it["f1"]["value"])) for it in items]
+        if any(a <= 0 or b <= 0 for a, b in vs):
+            continue
+        up = sum(1 for a, b in vs if b > a)
+        if not (1 <= up <= len(vs) - 1):
+            continue
+        best = max(g["docs"], key=lambda d: (float(g["by_doc"][d]["f1"]["value"])
+                                             - float(g["by_doc"][d]["f0"]["value"]))
+                                       / float(g["by_doc"][d]["f0"]["value"]))
+        doc = docs[best]
+        if doc["language"] != "zh":
+            continue
+        U = g["unit"]
+        d0, d1 = disp_period(g["p0"], "zh"), disp_period(g["p1"], "zh")
+        key = f"X11|{m}|{g['p0']}|{g['p1']}|{U}"
+        program = [
+            {"op": "sel_cross_doc_growth_stats", "out": "x",
+             "args": {"metric": m, "p0": g["p0"], "p1": g["p1"], "unit": U,
+                      "min_docs": 3, "max_docs": 6}},
+            {"op": "arith", "out": "ans", "expr": {"op": "var", "var": "x_n_up"}},
+        ]
+        text = (f"在同一张表格中以{U}为单位同时给出{d0}与{d1}两期「{m}」正值的档案中，"
+                f"{d1}「{m}」高于{d0}「{m}」的档案共有{{v}}。")
+        fam = make_family(doc, "X11", "份", f"跨档案{m}上升档案数",
+                          f"{g['p0']}→{g['p1']}", text, program,
+                          {"op": "var", "var": "x_n"},
+                          uses_entity=False, check_doc_ids=list(g["docs"]))
+        fam["decimals"] = 0
+        fam["key"] = key
+        out.append(fam)
+    return out
+
+
 CROSS_TEMPLATES = {
     "X1": gen_x1, "X2": gen_x2, "X3": gen_x3, "X4": gen_x4,
     "X5": gen_x5, "X6": gen_x6, "X7": gen_x7,
+    "X8": gen_x8, "X9": gen_x9, "X10": gen_x10, "X11": gen_x11,
 }

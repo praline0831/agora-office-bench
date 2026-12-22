@@ -1,17 +1,28 @@
-"""V3 hardening layer over the V2 ACA dataset.
+"""V3.2 hardening layer: 65 distinct, hard archive-audit questions.
 
-Hardenings (all deterministic):
-  1. Claim wording obfuscation: unit wording ("百万元" -> "百万人民币") and Chinese
-     forecast-year suffix ("2024E" -> "2024年预测"); metric names are NOT rewritten
-     because synonyms collide with real row labels in the archive (see audit 2026-12-21).
-  2. Binding-level evidence: a valid answer must quote, for every gold fact, a short
-     fragment that contains the numeric cell AND the row label, plus the column header
-     (period) and (when available) the table unit.  Bare numbers or huge table dumps no
-     longer pass (quotes > MAX_QUOTE characters are ignored for binding coverage).
-  3. Structural hygiene: only archive-scoped cross-document templates X1-X5/X7 (single-doc
-     T1-T3 were ambiguous across same-company reports); skip families whose scope metric
-     label has ambiguous synonyms/variants (P/E, P/S, 归母净利润/权益, 总资产, EBIT);
-     skip OCR-malformed numbers and require every binding term verbatim in the document.
+Design (2026-12-22 revision after the question-design audit):
+  * 65 QUESTIONS TOTAL (not 65 families x 3 near-identical claims).  Every question is
+    one standalone claim with its own gold; no two questions share the same underlying
+    data group (docs+metric+period(s)) and E1/E2 "wrong number twins" are never shipped
+    alongside their clean twin.
+      47 cross-document questions sampled from templates X1-X11 (one per data group,
+         balanced across templates/domains, hardest scopes first)
+      18 INSUFFICIENT questions with a corpus-wide absence proof (all docs mentioning
+         the entity are checked with an independent raw table parser)
+    Verdict mix target: 22 SUPPORTED / 25 REFUTED / 18 INSUFFICIENT.
+  * Scope wording is made literal: "same table" means one <table>, ratio scopes name the
+    unit rule, single-period scopes say "表格中以 U 为单位给出 P 期 M 正值".  Every cross
+    question is re-audited against raw document text by an independent reader
+    (`rawtables.py`) and must match its gold scope exactly.
+  * Layered binding evidence:
+      - essential (must pass): for every gold fact, one <=700-char quote containing the
+        row label AND covering the numeric anchor (bare numbers or blind table dumps fail);
+      - context: for each distinct period header and each distinct unit in the bindings,
+        at least one quote contains it (shared headers may be quoted once).
+    Bare-number answers still pass the base score (they cover spans) but must fail
+    binding; the oracle answer must pass both.
+  * All checks are deterministic: program replay, twin/value verifier mutations,
+    raw-scope audit, absence re-proof, leakage/anti-collision and build determinism.
 """
 from __future__ import annotations
 
@@ -19,46 +30,115 @@ import argparse
 import copy
 import json
 import re
+import shutil
+import tempfile
+import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .common import ROOT, read_jsonl, write_jsonl, sha256_file
+from .chain_utils import MONEY_UNITS, _phrase_present, disp_period
+from .common import ROOT, read_jsonl, sha256_file, write_jsonl
 from .factgraph import FactGraph, execute_program
-from .periods import canon_period
-from .verifier import _covers, _ev_list, _num_ok, score_one
+from .gen_u2 import build_candidates as build_u_candidates
+from .gen_u2 import scan_entity_docs, select_u_questions
+from .gen_u import SYNONYMS, _near, _period_pat
+from .periods import canon_period, year_of
+from .rawtables import doc_table_facts
+from .synth_chains import MAG_LIMITS, _eval_family
+from .synth_cross import CROSS_TEMPLATES, CrossIndex
+from .verifier import _covers, _ev_list, _num_ok, evaluate, norm_unit, score_one
 
 V2_DIR = ROOT / "data" / "aca_full_run"
 V3_DIR = ROOT / "data" / "aca_v3"
 DOCS_DIR = ROOT / "data" / "real_agora" / "docs"
 MAX_QUOTE = 700
+SEED = "aca-v3.2-hard65-20261222"
+N_QUESTIONS = 65
+N_CROSS = 47
+N_U = 18
+VALUE_FACTORS = [0.80, 0.85, 0.90, 1.10, 1.15, 1.25]
 
-HARD_TEMPLATES = {"X1", "X2", "X3", "X4", "X5", "X7"}
+CROSS_ORDER = ["X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8", "X9", "X10", "X11"]
+# X1/X3/X4 share the same 8 paired data groups (core metrics x consecutive forecast years),
+# so their quotas together use all 8 groups once (3+2+3) without duplicating any group.
+CROSS_QUOTAS = {"X1": 3, "X2": 5, "X3": 2, "X4": 3, "X5": 7, "X6": 3,
+                "X7": 5, "X8": 5, "X9": 5, "X10": 5, "X11": 4}
+FINANCE = "Finance & Economics"
+NONFIN_QUOTAS = {
+    "Business, Management, Marketing & Sales": 3,
+    "Healthcare & Medicine": 5,
+    "Agriculture, Resources & Energy": 3,
+    "Architecture, Construction, Real Estate & Facilities": 4,
+    "Technology, Software & Manufacturing": 2,
+}
+N_SUPPORTED = 22
+N_REFUTED = 25
+N_FORMULA = 12  # of the 25 REFUTED, up to 12 use the formula/scope error; rest value error
 
-# Metric synonyms are intentionally NOT rewritten: labels such as 归母净利润 / 总资产 /
-# 经营活动现金净流量 already exist as real row labels in the archive, so rewriting a
-# scope metric into another label silently changes which archives are in scope.
-ALIASES: list[tuple[str, str]] = []
-
-# Metrics whose row label has many near-identical spellings (市盈率(PE) / 市盈率 P/E / P/E ...)
-# or whose concept is split across several labels (归母净利润 vs 归属于母公司股东的净利润):
-# archive-wide scope over "archives disclosing metric M" is not well-defined for them.
+# Metrics whose row label has many near-identical spellings or whose concept is split
+# across several labels: archive-wide scope over "archives disclosing M" is ambiguous.
 SENSITIVE_METRIC = re.compile(
     r"(?:市盈率|市销率|市净率|P/E|P/S|市现率|EV/EBIT|EV/EBITDA)"
     r"|(?:归属于?.*(?:净利润|权益)|归母.*(?:净利润|权益)|归属于?母公司.*)"
     r"|^(?:总资产|净资产|归母净利润|归母净资产|净利润（归母）|EBIT)$"
 )
 
+ALIASES: list[tuple[str, str]] = []
+
 V3_PROMPT = (
     "判断下面这条主张能否由档案中的事实推出。只输出 JSON："
     '{"verdict":"SUPPORTED|REFUTED|INSUFFICIENT","corrected_value":数字或null,'
     '"corrected_unit":"单位或null","evidence":[{"doc_id":"doc_Rxxxxx","quote":"档案原文逐字片段"}]}。'
     "SUPPORTED=档案能推出该结论；REFUTED=档案与主张矛盾（corrected_value 给正确值、corrected_unit 给单位）；"
-    "INSUFFICIENT=档案证据不足。evidence 必须覆盖推出结论（或核对矛盾）所需的全部原文片段；"
-    "每个数值的证据片段必须同时包含所在表格的【行标签】与【数值】，并另给【列头期间】和【单位】的原文片段；"
-    "跨档案比较时覆盖所有参与比较的档案。每条 quote 必须是档案原文连续子串且不超过 700 字符。"
+    "INSUFFICIENT=档案证据不足（此时 corrected_value=null、corrected_unit=null、"
+    "evidence=[]，不要附任何引用片段，否则不算通过）。"
+    "evidence 必须覆盖推出结论（或核对矛盾）所需的全部原文片段；"
+    "跨档案比较时覆盖所有参与比较的档案。"
+    "每个数值必须有一条不超过 700 字符的原文片段同时包含所在表格的【行标签】与【数值】；"
+    "并至少给出覆盖所涉【列头期间】与【单位】的原文片段（同一期间/单位可共用一条）。"
     "指标口径：题中指标名称指档案表格内的行标签名称（去空格与括号内单位后字面一致），同义但不同名的行不算同一指标。"
-    f"\n主张："
+    "\n主张："
 )
+
+
+# ---------------------------------------------------------------- docs view
+class DocsView:
+    """Lazy document text store; bounded cache so a full-corpus scan cannot blow memory."""
+
+    def __init__(self, docs_by_id: dict, docs_dir: Path = DOCS_DIR, cache_size: int = 300):
+        self.meta = docs_by_id
+        self.dir = docs_dir
+        self.cache_size = cache_size
+        self.cache: dict[str, str] = {}
+        self.reads = 0
+
+    def raw_text(self, did: str) -> str:
+        self.reads += 1
+        return (self.dir / self.meta[did]["source_file"]).read_text(encoding="utf-8", errors="replace")
+
+    def text(self, did: str) -> str:
+        if did in self.cache:
+            return self.cache[did]
+        txt = self.raw_text(did)
+        if len(self.cache) >= self.cache_size:
+            self.cache.clear()
+        self.cache[did] = txt
+        return txt
+
+    def __getitem__(self, did: str) -> dict:
+        return {**self.meta[did], "text": self.text(did)}
+
+
+# ---------------------------------------------------------------- text helpers
+def fmt_claim(v: float, dec: int, unit: str, lang: str) -> str:
+    num = f"{v:,.{dec}f}"
+    if lang == "en":
+        if unit == "%":
+            return f"{num}%"
+        disp = {"个百分点": "percentage points", "倍": "times"}.get(unit, unit)
+        return f"{num} {disp}"
+    disp = {"days": "天", "years": "年"}.get(unit, unit)
+    return f"{num}{disp}"
 
 
 def malformed_number(q: str) -> bool:
@@ -95,7 +175,11 @@ def obfuscate(text: str, lang: str = "zh") -> tuple[str, list[str]]:
     return s, applied
 
 
-# ---------------------------------------------------------------- oracle/binding
+def _numbers(text: str) -> list[str]:
+    return re.findall(r"-?\d[\d,]*(?:\.\d+)?", text or "")
+
+
+# ---------------------------------------------------------------- binding
 def _row_quote(text: str, st: int, en: int, label: str) -> str | None:
     lo = text.rfind("<tr", 0, st + 1)
     hi = text.find("</tr>", en)
@@ -153,8 +237,7 @@ def oracle_quotes(text: str, b: dict) -> list[str]:
         uq = _unit_quote(text, b["unit_text"])
         if uq:
             quotes.append(uq)
-    seen = set()
-    out = []
+    seen, out = set(), []
     for q in quotes:
         if q and q not in seen and len(q) <= MAX_QUOTE:
             seen.add(q)
@@ -163,452 +246,962 @@ def oracle_quotes(text: str, b: dict) -> list[str]:
 
 
 def binding_score(pred_evs: list[dict], bindings: list[dict], text_fn) -> dict:
-    """Strict binding check: short quotes must cover value+label, period and unit."""
+    """Layered binding check.
+
+    essential: every gold fact needs one <=700-char quote (same doc) that contains its
+               row label and covers its numeric anchor;
+    context:   each distinct period header and each distinct unit (if present in the doc)
+               must appear in at least one <=700-char quote of the answer.
+    """
     by_doc: dict[str, list[str]] = defaultdict(list)
     for e in pred_evs or []:
         q = e.get("quote") or ""
         if q and len(q) <= MAX_QUOTE:
             by_doc[e.get("doc_id")].append(q)
     n = len(bindings)
-    fact_ok = lb_ok = per_ok = unit_ok = 0
+    row_ok = 0
     for b in bindings:
         txt = text_fn(b["doc_id"])
-        qs = by_doc.get(b["doc_id"], [])
-        row_hit = False
-        for q in qs:
+        hit = False
+        for q in by_doc.get(b["doc_id"], []):
             if b["row_label"] in q and _covers([{"doc_id": b["doc_id"], "quote": q}], txt, b):
-                row_hit = True
+                hit = True
                 break
-        period_hit = any(b["period_text"] in q for q in qs)
-        unit_hit = True if not b.get("unit_text") else any(b["unit_text"] in q for q in qs)
-        lb_ok += row_hit
-        per_ok += period_hit
-        unit_ok += unit_hit
-        fact_ok += (row_hit and period_hit and unit_hit)
+        row_ok += hit
+    periods = sorted({b["period_text"] for b in bindings if b.get("period_text")})
+    units = sorted({b["unit_text"] for b in bindings if b.get("unit_text")})
+    all_quotes = [q for qs in by_doc.values() for q in qs]
+    p_hit = [p for p in periods if any(p in q for q in all_quotes)]
+    u_hit = [u for u in units if any(u in q for q in all_quotes)]
+    essential_ok = n > 0 and row_ok == n
+    context_ok = len(p_hit) == len(periods) and len(u_hit) == len(units)
     return {
-        "binding_facts_ok": fact_ok,
+        "binding_facts_ok": row_ok,
         "binding_total": n,
-        "binding_row_ok": lb_ok,
-        "binding_period_ok": per_ok,
-        "binding_unit_ok": unit_ok,
-        "binding_ok": n > 0 and fact_ok == n,
+        "binding_row_ok": row_ok,
+        "binding_period_ok": len(p_hit),
+        "binding_period_total": len(periods),
+        "binding_unit_ok": len(u_hit),
+        "binding_unit_total": len(units),
+        "binding_essential_ok": essential_ok,
+        "binding_context_ok": context_ok,
+        "binding_ok": bool(essential_ok and context_ok),
     }
 
 
+def _bindings_for(res: dict, facts_by_id: dict, view: DocsView):
+    binds = []
+    for fid in res["evidence_ids"]:
+        f = facts_by_id[fid]
+        txt = view.text(f["doc_id"])
+        label = (f.get("row_label") or f.get("metric") or "").strip()
+        period = (f.get("period") or "").strip()
+        unit = (f.get("unit") or "").strip()
+        if not label or label not in txt:
+            return None, f"label_not_in_doc:{label!r}"
+        if not period or period not in txt:
+            return None, f"period_not_in_doc:{period!r}"
+        unit_text = unit if (unit and unit != "%" and unit in txt) else ""
+        binds.append({
+            "fact_id": fid, "doc_id": f["doc_id"], "start": f["start"], "end": f["end"],
+            "quote": f["quote"], "row_label": label, "period_text": period,
+            "unit_text": unit_text, "metric": f.get("metric"), "unit": f.get("unit"),
+        })
+    return binds, None
+
+
+def _evidence_of(res: dict, facts_by_id: dict) -> list[dict]:
+    out = []
+    for fid in res["evidence_ids"]:
+        f = facts_by_id[fid]
+        out.append({"doc_id": f["doc_id"], "start": f["start"], "end": f["end"],
+                    "quote": f["quote"], "context": f.get("context", ""), "fact_id": fid})
+    return out
+
+
+def _oracle_evidence(binds: list[dict], view: DocsView) -> list[dict]:
+    evs, seen = [], set()
+    for b in binds:
+        txt = view.text(b["doc_id"])
+        for q in oracle_quotes(txt, b):
+            k = (b["doc_id"], q)
+            if k not in seen:
+                seen.add(k)
+                evs.append({"doc_id": b["doc_id"], "quote": q})
+    return evs
+
+
+# ---------------------------------------------------------------- candidate eval
+def _sel_metrics(prog) -> list[str]:
+    out = []
+    for st in prog or []:
+        a = st.get("args") or {}
+        if isinstance(a.get("metric"), str):
+            out.append(a["metric"])
+        for k in ("num", "den"):
+            if isinstance(a.get(k), str):
+                out.append(a[k])
+    return out
+
+
+def _group_key(fam: dict) -> tuple:
+    a = fam["program"][0]["args"]
+    if "num" in a:
+        return ("ratio", a["num"], a["den"], a.get("p0"), a.get("p1"))
+    if fam["template"] in ("X2", "X7", "X8", "X9", "X10"):
+        return ("single", a["metric"], a.get("period"), None, a.get("unit"))
+    return ("paired", a["metric"], a.get("p1") or a.get("period"), a.get("p0") or a.get("require_period"),
+            a.get("unit"))
+
+
+def _eval_cross(fam: dict, fg: FactGraph, view: DocsView, facts_by_id: dict, docs_by_id: dict):
+    try:
+        ok, res = _eval_family(fam, fg, view)
+    except Exception as e:  # noqa: BLE001
+        return None, f"exc:{type(e).__name__}:{str(e)[:70]}"
+    if not ok:
+        return None, str(res)
+    binds, err = _bindings_for(res, facts_by_id, view)
+    if err:
+        return None, err
+    evs = _oracle_evidence(binds, view)
+    anchors = _evidence_of(res, facts_by_id)
+    gold_mock = {"id": res["key"], "claim_type": "T", "verdict": "SUPPORTED",
+                 "claim_value": res["true"], "claim_unit": res["unit"], "evidence": anchors}
+    pred = {"id": res["key"], "verdict": "SUPPORTED", "corrected_value": None,
+            "corrected_unit": None, "evidence": evs}
+    doc_texts = {d: view.text(d) for d in {b["doc_id"] for b in binds}}
+    base = score_one(pred, gold_mock, doc_texts)
+    bscore = binding_score(evs, binds, view.text)
+    if not (base["strict"] and bscore["binding_ok"]):
+        return None, f"oracle_fail base={base['strict']} bind={bscore['binding_ok']}"
+    res["bindings"] = binds
+    res["evidence"] = anchors
+    res["scope"] = sorted({e["doc_id"] for e in anchors})
+    res["group_key"] = _group_key(res)
+    res["domain"] = docs_by_id[res["doc_id"]].get("domain", "")
+    res["hard"] = round(2.0 * len(res["scope"]) + 1.0 * len(evs) + 0.5 * len(res["program"]), 3)
+    return res, None
+
+
+def _generate_pools(fg, view, facts, docs_by_id, skipped_detail):
+    facts_by_id = {f["fact_id"]: f for f in facts}
+    ctx = {"docs": view, "xi": CrossIndex(fg)}
+    ctx["xi"]._build_ratio()
+    pools: dict[str, list[dict]] = {}
+    skipped = Counter()
+    for name in CROSS_ORDER:
+        cands = CROSS_TEMPLATES[name](ctx)
+        kept = []
+        for f in cands:
+            bad = next((m for m in _sel_metrics(f["program"]) if SENSITIVE_METRIC.search(m)), None)
+            if bad:
+                skipped["sensitive_metric"] += 1
+                continue
+            res, reason = _eval_cross(f, fg, view, facts_by_id, docs_by_id)
+            if res is None:
+                skipped[reason.split(":")[0]] += 1
+                if len(skipped_detail) < 40:
+                    skipped_detail.append({"template": name, "key": f["key"], "reason": reason})
+                continue
+            kept.append(res)
+        pools[name] = kept
+    return pools, skipped
+
+
+def select_cross(pools: dict[str, list[dict]], n: int = N_CROSS,
+                 blocked: set[str] | None = None):
+    if blocked:
+        pools = {t: [f for f in v if f["group_key"] not in blocked]
+                 for t, v in pools.items()}
+    quotas = Counter(CROSS_QUOTAS)
+    dom_quota = Counter(NONFIN_QUOTAS)
+    used_groups: set = set()
+    anchor_use: Counter = Counter()
+    scope_use: Counter = Counter()
+    selected: list[dict] = []
+
+    ordered = {
+        t: sorted(pools.get(t, []),
+                  key=lambda f: (-f["hard"], zlib.crc32(f"{SEED}|{f['key']}".encode())))
+        for t in CROSS_ORDER
+    }
+
+    def eligible(f: dict, nonfin_only: bool) -> bool:
+        if quotas[f["template"]] <= 0:
+            return False
+        if f["group_key"] in used_groups:
+            return False
+        if anchor_use[f["doc_id"]] >= 3:
+            return False
+        if any(scope_use[d] >= 12 for d in f["scope"]):
+            return False
+        if nonfin_only:
+            if f["domain"] == FINANCE or dom_quota.get(f["domain"], 0) <= 0:
+                return False
+        return True
+
+    def add(f: dict):
+        selected.append(f)
+        quotas[f["template"]] -= 1
+        used_groups.add(f["group_key"])
+        anchor_use[f["doc_id"]] += 1
+        for d in f["scope"]:
+            scope_use[d] += 1
+        if f["domain"] in dom_quota:
+            dom_quota[f["domain"]] -= 1
+
+    def fill(nonfin_only: bool):
+        """Most-constrained-template-first greedy: scarce templates pick before abundant ones."""
+        while len(selected) < n:
+            if nonfin_only and not any(v > 0 for v in dom_quota.values()):
+                break
+            opts = {}
+            for t in CROSS_ORDER:
+                if quotas[t] <= 0:
+                    continue
+                avail = [f for f in ordered[t] if eligible(f, nonfin_only)]
+                if avail:
+                    opts[t] = avail
+            if not opts:
+                break
+            t = min(opts, key=lambda x: (len(opts[x]), CROSS_ORDER.index(x)))
+            add(opts[t][0])
+
+    # reserve 2 English questions (X2 %-spread template) for language diversity
+    en_left = 2
+    for f in ordered.get("X2", []):
+        if en_left <= 0:
+            break
+        if f["lang"] == "en" and eligible(f, nonfin_only=False):
+            add(f)
+            en_left -= 1
+    fill(nonfin_only=True)
+    fill(nonfin_only=False)
+    return selected
+
+
+def _variant_info(fam: dict):
+    dec, unit, true = int(fam["decimals"]), fam["unit"], float(fam["true"])
+    alt = float(fam["alt"])
+    e1 = None
+    base_idx = zlib.crc32(fam["key"].encode()) % len(VALUE_FACTORS)
+    for kk in range(len(VALUE_FACTORS)):
+        fac = VALUE_FACTORS[(base_idx + kk) % len(VALUE_FACTORS)]
+        nv = round(true * fac, dec)
+        if f"{nv:,.{dec}f}" == f"{true:,.{dec}f}":
+            continue
+        if _num_ok(nv, true, unit=unit):
+            continue
+        e1 = (nv, fac)
+        break
+    e2_ok = f"{alt:,.{dec}f}" != f"{true:,.{dec}f}" and not _num_ok(alt, true, unit=unit)
+    return e1, e2_ok
+
+
+def assign_variants(selected: list[dict]):
+    ordered = sorted(selected, key=lambda f: zlib.crc32(f"{SEED}|{f['key']}".encode()))
+    out = []
+    for f in ordered[:N_SUPPORTED]:
+        out.append((f, "T", None))
+    formula_left = N_FORMULA
+    for f in ordered[N_SUPPORTED:]:
+        e1, e2_ok = _variant_info(f)
+        if formula_left > 0 and e2_ok:
+            out.append((f, "E2", None))
+            formula_left -= 1
+        elif e1 is not None:
+            out.append((f, "E1", e1))
+        elif e2_ok:
+            out.append((f, "E2", None))
+        else:
+            raise RuntimeError(f"no valid refuted variant for {f['key']}")
+    return out
+
+
+def _build_cross_question(fam: dict, vtype: str, e1, docs_by_id: dict) -> dict:
+    dec, unit, lang = int(fam["decimals"]), fam["unit"], fam["lang"]
+    true = round(float(fam["true"]), dec)
+    alt = round(float(fam["alt"]), dec)
+    if vtype == "T":
+        claim_value, verdict, corrected = true, "SUPPORTED", None
+        claim_type, subtype, perturbation = "T", "clean", {"kind": "clean", "value": true}
+    elif vtype == "E1":
+        claim_value, verdict, corrected = round(e1[0], dec), "REFUTED", true
+        claim_type, subtype = "E1", "value"
+        perturbation = {"kind": "value", "factor": e1[1]}
+    else:
+        claim_value, verdict, corrected = alt, "REFUTED", true
+        claim_type, subtype, perturbation = "E2", "formula", {"kind": "formula", "expr": fam["alt_expr"]}
+    if verdict == "REFUTED":
+        assert f"{claim_value:,.{dec}f}" != f"{true:,.{dec}f}", fam["key"]
+        assert not _num_ok(claim_value, true, unit=unit), f"{fam['key']} claim within tolerance"
+        assert not malformed_number(f"{claim_value:,.{dec}f}")
+    text_template = fam["text_template"]
+    base_claim = text_template.replace("{v}", fmt_claim(claim_value, dec, unit, lang))
+    if fmt_claim(claim_value, dec, unit, lang) not in base_claim:
+        raise ValueError(f"render failed {fam['key']}")
+    claim_text, applied = obfuscate(base_claim, lang)
+    if _numbers(claim_text) != _numbers(base_claim):
+        raise ValueError(f"obfuscation changed numbers {fam['key']}")
+    dom = docs_by_id[fam["doc_id"]]
+    meta = {
+        "template": fam["template"], "unit": unit, "decimals": dec, "lang": lang,
+        "alt_expr": fam["alt_expr"], "text_template": text_template,
+    }
+    binding = {"metric": fam["metric"], "period": fam["period"], "unit": unit}
+    return {
+        "key": fam["key"], "kind": "cross", "template": fam["template"],
+        "doc_id": fam["doc_id"], "domain": dom.get("domain", ""), "lang": lang,
+        "claim_type": claim_type, "subtype": subtype, "family_id": fam["key"],
+        "claim": claim_text, "base_claim": base_claim, "alias_applied": applied,
+        "claim_value": claim_value, "claim_unit": unit, "verdict": verdict,
+        "corrected_value": corrected, "corrected_unit": unit if corrected is not None else None,
+        "binding": binding, "bindings": fam["bindings"], "evidence": fam["evidence"],
+        "program": fam["program"], "template_meta": meta, "perturbation": perturbation,
+        "scope_docs": fam["scope"], "hardness": fam["hard"],
+        "absent_patterns": None, "u_scope_docs": None,
+    }
+
+
+def _build_u_question(cand: dict) -> dict:
+    base_claim = cand["claim"]
+    claim_text, applied = obfuscate(base_claim, "zh")
+    if _numbers(claim_text) != _numbers(base_claim):
+        raise ValueError(f"obfuscation changed numbers in U {cand['entity']}")
+    key = f"U|{cand['entity']}|{cand['metric']}|{cand['period']}"
+    return {
+        "key": key, "kind": "u", "template": "U", "doc_id": cand["base_doc"],
+        "domain": cand["domain"], "lang": "zh", "claim_type": "U", "subtype": "absent",
+        "family_id": key, "claim": claim_text, "base_claim": base_claim,
+        "alias_applied": applied, "claim_value": None, "claim_unit": None,
+        "verdict": "INSUFFICIENT", "corrected_value": None, "corrected_unit": None,
+        "binding": None, "bindings": [], "evidence": [],
+        "program": None, "template_meta": {"template": "U", "unit": None, "decimals": None,
+                                           "lang": "zh", "alt_expr": None,
+                                           "text_template": None},
+        "perturbation": None, "scope_docs": list(cand["scope_docs"]), "hardness":
+            round(2.0 * len(cand["scope_docs"]), 3),
+        "absent_patterns": cand["absent_patterns"], "u_scope_docs": list(cand["scope_docs"]),
+        "u_entity": cand["entity"], "u_metric": cand["metric"], "u_period": cand["period"],
+        "u_value": cand["value"], "u_unit": cand["unit"], "u_base_period": cand["base_period"],
+        "u_base_value": cand["base_value"],
+    }
+
+
+def _raw_audit_items(items: list[dict], docs_list: list[dict], view: DocsView):
+    """Re-derive scope of already-built cross items with the independent raw reader."""
+    mock = []
+    for it in items:
+        if it["claim_type"] == "U":
+            continue
+        mock.append({
+            "id": it["key"], "claim_type": "T",
+            "template_meta": {"template": it["template"]},
+            "program": it["program"],
+            "evidence": [{"doc_id": d} for d in it["scope_docs"]],
+        })
+    return _raw_scope_audit(mock, docs_list, view)
+
+
 # ---------------------------------------------------------------- build
-def _doc_text(docs_by_id: dict, did: str, cache: dict) -> str:
-    if did not in cache:
-        row = docs_by_id[did]
-        cache[did] = (DOCS_DIR / row["source_file"]).read_text(encoding="utf-8", errors="replace")
-    return cache[did]
-
-
 def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
     docs = read_jsonl(v2 / "docs.jsonl")
     docs_by_id = {d["doc_id"]: d for d in docs}
-    claims2 = read_jsonl(v2 / "claims.jsonl")
-    golds2 = {g["id"]: g for g in read_jsonl(v2 / "gold.jsonl")}
+    facts = read_jsonl(v2 / "facts.jsonl")
+    fg = FactGraph(facts)
+    view = DocsView(docs_by_id)
+    skipped_detail: list[dict] = []
+    pools, skipped = _generate_pools(fg, view, facts, docs_by_id, skipped_detail)
+    # A family whose scope is ambiguous under the independent raw-table reader is
+    # dropped and replaced; otherwise --verify would catch it only after delivery.
+    blocked: set[str] = set()
+    for attempt in range(10):
+        selected = select_cross(pools, N_CROSS, blocked=blocked)
+        if len(selected) != N_CROSS:
+            raise RuntimeError(f"cross selection incomplete: {len(selected)}/{N_CROSS}")
+        tpl_counts = Counter(f["template"] for f in selected)
+        if dict(tpl_counts) != CROSS_QUOTAS:
+            raise RuntimeError(f"template quotas not met: {dict(tpl_counts)} != {CROSS_QUOTAS}")
+        assigned = assign_variants(selected)
+        items = [_build_cross_question(f, vt, e1, docs_by_id) for f, vt, e1 in assigned]
+        raw_errors, _ = _raw_audit_items(items, docs, view)
+        if not raw_errors:
+            break
+        bad_keys = sorted({e.split()[0] for e in raw_errors})
+        group_of = {f["key"]: f["group_key"] for f in selected}
+        for k in bad_keys:
+            if k in group_of:
+                blocked.add(group_of[k])
+        skipped["raw_scope_ambiguous"] = skipped.get("raw_scope_ambiguous", 0) + len(bad_keys)
+        if len(skipped_detail) < 40:
+            skipped_detail.append({"template": "raw_audit", "key": ",".join(bad_keys),
+                                   "reason": raw_errors[0][:200]})
+    else:
+        raise RuntimeError("raw scope audit could not be satisfied after replacements")
 
-    # only load fact metadata needed by candidate families
-    families = defaultdict(list)
-    for c in claims2:
-        tmpl = (c.get("template_meta") or {}).get("template")
-        if tmpl in HARD_TEMPLATES:
-            families[c["family_id"]].append(c)
-    needed = {e["fact_id"] for ms in families.values() for c in ms for e in (c.get("evidence") or [])}
-    facts = {}
-    for line in open(v2 / "facts.jsonl", encoding="utf-8"):
-        f = json.loads(line)
-        if f["fact_id"] in needed:
-            facts[f["fact_id"]] = f
+    u_cands = build_u_candidates(fg, docs, docs_by_id, view, seed=SEED, pool_size=220)
+    u_sel = select_u_questions(u_cands, N_U, seed=SEED)
+    if len(u_sel) != N_U:
+        raise RuntimeError(f"U selection incomplete: {len(u_sel)}/{N_U}")
+    items.extend(_build_u_question(c) for c in u_sel)
 
-    text_cache: dict = {}
-    out_claims, out_golds, out_questions = [], [], []
-    skipped = Counter()
-    skipped_detail = []
-    alias_counts = Counter()
-    tmpl_counts = Counter()
+    if len(items) != N_QUESTIONS:
+        raise RuntimeError(f"expected {N_QUESTIONS} questions, got {len(items)}")
 
-    for fid, members in sorted(families.items()):
-        ref = next((c for c in members if c["claim_type"] == "T"), None)
-        if ref is None:
-            skipped["no_clean_member"] += 1
-            continue
-        tmpl = ref["template_meta"]["template"]
-        # reject archive-scope families whose selection metric label is ambiguous
-        sel_metrics = []
-        for st in (ref.get("program") or []):
-            a = st.get("args") or {}
-            if isinstance(a.get("metric"), str) and st["op"] in (
-                    "sel_cross_doc_extreme", "sel_cross_doc_group_extremes",
-                    "sel_cross_doc_growth_extreme", "sel_cross_doc_extreme_join"):
-                sel_metrics.append(a["metric"])
-            if st["op"] == "sel_cross_doc_ratio_stats":
-                for k in ("num", "den"):
-                    if isinstance(a.get(k), str):
-                        sel_metrics.append(a[k])
-        bad_metric = next((m for m in sel_metrics if SENSITIVE_METRIC.search(m)), None)
-        if bad_metric:
-            skipped["sensitive_metric"] += 1
-            if len(skipped_detail) < 20:
-                skipped_detail.append({"family": fid, "reason": f"sensitive_metric:{bad_metric}"})
-            continue
-        bindings = []
-        bad_reason = None
-        for e in ref["evidence"]:
-            f = facts.get(e["fact_id"])
-            if not f:
-                bad_reason = "missing_fact"
-                break
-            q = e.get("quote") or ""
-            if malformed_number(q):
-                bad_reason = f"malformed_number:{q}"
-                break
-            txt = _doc_text(docs_by_id, e["doc_id"], text_cache)
-            label = (f.get("row_label") or f.get("metric") or "").strip()
-            period = (f.get("period") or "").strip()
-            unit = (f.get("unit") or "").strip()
-            if not label or label not in txt:
-                bad_reason = f"label_not_in_doc:{label!r}"
-                break
-            if not period or period not in txt:
-                bad_reason = f"period_not_in_doc:{period!r}"
-                break
-            unit_req = unit if (unit and unit in txt and unit not in ("%", "")) else ""
-            bindings.append({
-                "fact_id": e["fact_id"], "doc_id": e["doc_id"],
-                "start": e["start"], "end": e["end"], "quote": q,
-                "row_label": label, "period_text": period, "unit_text": unit_req,
-            })
-        if bad_reason:
-            skipped[bad_reason.split(":")[0]] += 1
-            if len(skipped_detail) < 20:
-                skipped_detail.append({"family": fid, "reason": bad_reason})
-            continue
-
-        # verify an oracle answer (built from raw document) passes both base + binding rules
-        doc_texts = {}
-        evs = []
-        for b in bindings:
-            txt = _doc_text(docs_by_id, b["doc_id"], text_cache)
-            doc_texts[b["doc_id"]] = txt
-            for q in oracle_quotes(txt, b):
-                evs.append({"doc_id": b["doc_id"], "quote": q})
-        gold_t = golds2[ref["id"]]
-        pred = {"id": ref["id"], "verdict": gold_t["verdict"],
-                "corrected_value": gold_t.get("corrected_value"),
-                "corrected_unit": gold_t.get("corrected_unit"), "evidence": evs}
-        base = score_one(pred, gold_t, doc_texts)
-        bscore = binding_score(evs, bindings, lambda d: doc_texts[d])
-        if not base["strict"] or not bscore["binding_ok"]:
-            skipped["oracle_binding_fail"] += 1
-            if len(skipped_detail) < 20:
-                skipped_detail.append({"family": fid, "reason": f"oracle fail base={base['strict']} "
-                                       f"binding={bscore['binding_facts_ok']}/{bscore['binding_total']}"})
-            continue
-
-        for c in members:
-            lang = docs_by_id[c["doc_id"]].get("language", "zh")
-            new_text, applied = obfuscate(c["claim"], lang)
-            nums_o = re.findall(r"-?\d[\d,]*(?:\.\d+)?", c["claim"])
-            nums_n = re.findall(r"-?\d[\d,]*(?:\.\d+)?", new_text)
-            if nums_o != nums_n:
-                skipped["obfuscation_changed_numbers"] += 1
-                continue
-            for a in applied:
-                alias_counts[a.split("->")[0] if "->" in a else a] += 1
-            tmpl_counts[tmpl] += 1
-            g = dict(golds2[c["id"]])
-            g["bindings"] = bindings
-            g["v3"] = True
-            new_c = dict(c)
-            new_c["claim"] = new_text
-            new_c["base_claim"] = c["claim"]
-            new_c["alias_applied"] = applied
-            new_c["domain"] = docs_by_id[c["doc_id"]]["domain"]
-            new_c["v3"] = True
-            out_claims.append(new_c)
-            out_golds.append(g)
-            out_questions.append({"id": c["id"], "domain": new_c["domain"], "claim": new_text,
-                                  "prompt": V3_PROMPT + new_text})
+    # deterministic id shuffle: no template/family grouping in the numbering
+    items.sort(key=lambda it: zlib.crc32(f"{SEED}|{it['key']}|{it['kind']}".encode()))
+    claims, golds, questions = [], [], []
+    for i, it in enumerate(items, 1):
+        qid = f"Q{i:03d}"
+        it["id"] = qid
+        claim_rec = {
+            "id": qid, "family_id": it["family_id"], "doc_id": it["doc_id"],
+            "domain": it["domain"], "claim_type": it["claim_type"], "subtype": it["subtype"],
+            "template_meta": it["template_meta"], "claim": it["claim"],
+            "base_claim": it["base_claim"], "alias_applied": it["alias_applied"],
+            "claim_value": it["claim_value"], "claim_unit": it["claim_unit"],
+            "verdict": it["verdict"], "corrected_value": it["corrected_value"],
+            "corrected_unit": it["corrected_unit"], "binding": it["binding"],
+            "evidence": it["evidence"], "bindings": it["bindings"],
+            "program": it["program"], "perturbation": it["perturbation"],
+            "absent_patterns": it["absent_patterns"], "u_scope_docs": it["u_scope_docs"],
+            "u_entity": it.get("u_entity"), "u_metric": it.get("u_metric"),
+            "u_period": it.get("u_period"), "u_value": it.get("u_value"),
+            "u_unit": it.get("u_unit"), "v3": True,
+        }
+        claim_rec["template_id"] = it["family_id"]
+        claim_rec["seed_fact_id"] = it["family_id"]
+        gold_rec = {
+            "id": qid, "claim_type": it["claim_type"], "subtype": it["subtype"],
+            "template": it["template"], "verdict": it["verdict"],
+            "claim_value": it["claim_value"], "claim_unit": it["claim_unit"],
+            "corrected_value": it["corrected_value"], "corrected_unit": it["corrected_unit"],
+            "binding": it["binding"], "evidence": it["evidence"],
+            "bindings": it["bindings"], "absent_patterns": it["absent_patterns"],
+            "u_scope_docs": it["u_scope_docs"], "u_entity": it.get("u_entity"),
+            "u_metric": it.get("u_metric"), "u_period": it.get("u_period"),
+            "u_value": it.get("u_value"), "u_unit": it.get("u_unit"),
+            "scope_docs": it["scope_docs"], "v3": True,
+        }
+        claims.append(claim_rec)
+        golds.append(gold_rec)
+        questions.append({"id": qid, "domain": it["domain"], "claim": it["claim"],
+                          "prompt": V3_PROMPT + it["claim"]})
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "docs.jsonl").write_text((v2 / "docs.jsonl").read_text(encoding="utf-8"), encoding="utf-8")
-    write_jsonl(out / "claims.jsonl", out_claims)
-    write_jsonl(out / "gold.jsonl", out_golds)
-    write_jsonl(out / "questions.jsonl", out_questions)
+    write_jsonl(out / "claims.jsonl", claims)
+    write_jsonl(out / "gold.jsonl", golds)
+    write_jsonl(out / "questions.jsonl", questions)
+
+    by_tpl = Counter(c["template_meta"]["template"] for c in claims)
+    by_dom = Counter(c["domain"] for c in claims)
+    by_lang = Counter(c["template_meta"]["lang"] for c in claims)
     manifest = {
-        "version": "aca_v3",
+        "version": "aca_v3.2-hard65",
         "parent": str(v2),
-        "n_claims": len(out_claims),
-        "n_families": len(out_claims) // 3,
-        "templates": dict(tmpl_counts),
-        "aliases_applied": dict(alias_counts),
+        "seed": SEED,
+        "n_questions": len(claims),
+        "n_cross": N_CROSS,
+        "n_insufficient": N_U,
+        "by_verdict": dict(Counter(c["verdict"] for c in claims)),
+        "by_claim_type": dict(Counter(c["claim_type"] for c in claims)),
+        "by_template": dict(by_tpl),
+        "by_domain": dict(by_dom),
+        "by_lang": dict(by_lang),
+        "template_quotas": CROSS_QUOTAS,
+        "nonfinance_domain_quotas": NONFIN_QUOTAS,
+        "candidate_pools": {t: len(v) for t, v in pools.items()},
+        "u_candidates": len(u_cands),
         "skipped": dict(skipped),
         "skipped_detail": skipped_detail,
         "max_quote": MAX_QUOTE,
+        "binding_spec": "essential: row_label+numeric anchor per gold fact; context: each distinct period/unit once",
         "docs_sha256": sha256_file(out / "docs.jsonl"),
+        "claims_sha256": sha256_file(out / "claims.jsonl"),
+        "gold_sha256": sha256_file(out / "gold.jsonl"),
+        "questions_sha256": sha256_file(out / "questions.jsonl"),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
 
 
+# ---------------------------------------------------------------- verify helpers
+MONEY_RATIO_UNITS = {"元", "万元", "百万元", "亿元"}
 
-# ---------------------------------------------------------------- deep invariant check
-def _verify_semantics(claims, golds, docs_by_id, txt_cache, v2: Path) -> list[str]:
-    """Replay every program and independently re-derive cross-doc scopes/twins/bindings."""
-    facts = read_jsonl(v2 / "facts.jsonl")
-    fg = FactGraph(facts)
-    fact_by_id = {f["fact_id"]: f for f in facts}
-    errors: list[str] = []
-    fams = defaultdict(list)
-    for c in claims:
-        fams[c["family_id"]].append(c)
-    by_mpu = defaultdict(list)
-    by_tab = defaultdict(lambda: defaultdict(list))
+
+def _status_single(facts, r) -> str | None:
+    hits = [f for f in facts if f["metric"] == r["m"] and f["period"] == r["P"]]
+    if not hits:
+        return None
+    if any(f["unit"] != r["U"] for f in hits):
+        return "unit_mismatch"
+    if len(hits) != 1:
+        return "duplicate"
+    if r["positive"] and hits[0]["value"] <= 0:
+        return "nonpositive"
+    return "member"
+
+
+def _status_paired(facts, r) -> str | None:
+    h0 = [f for f in facts if f["metric"] == r["m"] and f["period"] == r["p0"]]
+    h1 = [f for f in facts if f["metric"] == r["m"] and f["period"] == r["p1"]]
+    if not h0 and not h1:
+        return None
+    if any(f["unit"] != r["U"] for f in h0 + h1):
+        return "unit_mismatch"
+    if h0 and h1:
+        if len(h0) != 1 or len(h1) != 1:
+            return "duplicate"
+        if h0[0]["table_idx"] != h1[0]["table_idx"]:
+            return "cross_table"
+        if r["positive"] and (h0[0]["value"] <= 0 or h1[0]["value"] <= 0):
+            return "nonpositive"
+        return "member"
+    return None
+
+
+def _status_ratio(facts, r) -> str | None:
+    cells = {}
     for f in facts:
-        if f.get("source") != "table":
+        if f["metric"] not in (r["N"], r["D"]) or f["period"] not in r["periods"]:
             continue
-        cp = canon_period(f.get("period"))
-        if not cp:
+        if f["unit"] not in MONEY_RATIO_UNITS:
             continue
-        by_mpu[(f.get("metric"), cp, f.get("unit"))].append(f)
-        by_tab[(f.get("doc_id"), f.get("table_idx"))][(f.get("metric"), cp)].append(f)
+        k = (f["table_idx"], f["metric"], f["period"])
+        if k in cells:
+            return "duplicate_cell"
+        cells[k] = f
+    tabs = sorted({k[0] for k in cells})
+    qual = []
+    for t in tabs:
+        ok = True
+        for p in r["periods"]:
+            fn, fd = cells.get((t, r["N"], p)), cells.get((t, r["D"], p))
+            if fn is None or fd is None or fn["unit"] != fd["unit"]:
+                ok = False
+                break
+            if fn["value"] <= 0 or fd["value"] <= 0:
+                ok = False
+                break
+        if ok:
+            qual.append(t)
+    if len(qual) > 1:
+        return "multi_table"
+    if len(qual) == 1:
+        return "member"
+    return None
 
-    def text_of(did: str) -> str:
-        if did not in txt_cache:
-            row = docs_by_id[did]
-            txt_cache[did] = (DOCS_DIR / row["source_file"]).read_text(encoding="utf-8", errors="replace")
-        return txt_cache[did]
 
-    for fid, ms in sorted(fams.items()):
-        types = {c["claim_type"]: c for c in ms}
-        if set(types) != {"T", "E1", "E2"} or len(ms) != 3:
-            errors.append(f"family {fid}: expected T/E1/E2, got {sorted(types)}")
+def _raw_scope_audit(claims: list[dict], docs_list: list[dict], view: DocsView):
+    errors: list[str] = []
+    rules = []
+    for c in claims:
+        if c["claim_type"] == "U":
             continue
-        T = types["T"]
-        dec = int(T["template_meta"]["decimals"])
-        tmpl = T["template_meta"]["template"]
-        prog = T.get("program")
-        if not prog:
-            errors.append(f"family {fid}: T has no program")
-            continue
-        try:
-            _env, trace_ids, val = execute_program(copy.deepcopy(prog), fg, fill=False)
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"{T['id']}: program replay failed: {str(e)[:80]}")
-            continue
-        if abs(round(float(val), dec) - float(T["claim_value"])) > 0.0051:
-            errors.append(f"{T['id']}: replay {val} != claim {T['claim_value']}")
-        ev_ids = [e["fact_id"] for e in T.get("evidence") or []]
-        if ev_ids != trace_ids:
-            errors.append(f"{T['id']}: evidence != program trace")
-        if len(ev_ids) != len(set(ev_ids)):
-            errors.append(f"{T['id']}: duplicate evidence facts")
-        # numeric wording obfuscation invariance + no doc id leakage
-        if re.findall(r"-?\d[\d,]*(?:\.\d+)?", T["claim"]) != \
-                re.findall(r"-?\d[\d,]*(?:\.\d+)?", T.get("base_claim", "")):
-            errors.append(f"{T['id']}: obfuscation changed numbers")
-        if "doc_R" in T["claim"] or "doc_R" in types["E1"]["claim"] or "doc_R" in types["E2"]["claim"]:
-            errors.append(f"{T['id']}: claim leaks doc_id")
-        # twins
-        for ct in ("E1", "E2"):
-            E = types[ct]
-            if E.get("evidence") != T.get("evidence"):
-                errors.append(f"{E['id']}: twin evidence differs")
-            if E.get("program_ref") != T.get("template_id"):
-                errors.append(f"{E['id']}: twin program_ref differs")
-            if (E.get("verdict") != "REFUTED" or float(E["corrected_value"]) != float(T["claim_value"])
-                    or E.get("corrected_unit") != T.get("claim_unit")):
-                errors.append(f"{E['id']}: twin gold inconsistent")
-            if E["claim_value"] == T["claim_value"]:
-                errors.append(f"{E['id']}: twin value equals clean value")
-            elif _num_ok(float(E["claim_value"]), float(T["claim_value"]), unit=T["claim_unit"]):
-                errors.append(f"{E['id']}: twin within verifier tolerance ({E['claim_value']} vs {T['claim_value']})")
-        # bindings vs evidence
-        g = golds[T["id"]]
-        binds = g.get("bindings") or []
-        if len(binds) != len(T.get("evidence") or []):
-            errors.append(f"{T['id']}: bindings {len(binds)} != evidence {len(T.get('evidence') or [])}")
-        ev_by_fid = {e["fact_id"]: e for e in (T.get("evidence") or [])}
-        for b in binds:
-            e = ev_by_fid.get(b.get("fact_id"))
-            f = fact_by_id.get(b.get("fact_id"))
-            if e is None or f is None:
-                errors.append(f"{T['id']}: binding fact not in evidence")
-                continue
-            if (b["doc_id"], b["start"], b["end"], b["quote"]) != \
-                    (e["doc_id"], e["start"], e["end"], e["quote"]):
-                errors.append(f"{T['id']}: binding anchor differs from evidence fact")
-            txt = text_of(b["doc_id"])
-            if txt[b["start"]:b["end"]] != b["quote"]:
-                errors.append(f"{T['id']}: binding quote mismatch in doc")
-            if b["row_label"] not in txt or b["period_text"] not in txt:
-                errors.append(f"{T['id']}: binding label/period missing in doc")
-            if b.get("unit_text") and b["unit_text"] not in txt:
-                errors.append(f"{T['id']}: binding unit missing in doc")
-
-        # independent cross-doc scope check (filtered V2 facts)
-        a = prog[0].get("args", {})
-        ev_docs = {e["doc_id"] for e in (T.get("evidence") or [])}
-        ev_tabs = {(e["doc_id"], fact_by_id[e["fact_id"]].get("table_idx"))
-                   for e in (T.get("evidence") or []) if e["fact_id"] in fact_by_id}
-        if tmpl in ("X1", "X3", "X4"):
-            M, unit = a["metric"], a["unit"]
-            p1 = canon_period(a.get("p1") or a.get("period"))
-            p0 = canon_period(a.get("p0") or a.get("require_period"))
-            f0 = by_mpu.get((M, p0, unit), [])
-            f1 = by_mpu.get((M, p1, unit), [])
-            c0 = Counter(f["doc_id"] for f in f0)
-            c1 = Counter(f["doc_id"] for f in f1)
-            scope = set(c0) & set(c1)
-            if any(c0[d] != 1 or c1[d] != 1 for d in scope):
-                errors.append(f"{T['id']}: duplicate facts in paired scope")
-            t0 = {f["doc_id"]: f.get("table_idx") for f in f0}
-            t1 = {f["doc_id"]: f.get("table_idx") for f in f1}
-            if any(t0[d] != t1[d] for d in scope):
-                errors.append(f"{T['id']}: paired scope crosses tables")
-            if any(float(f["value"]) <= 0 for f in f0 + f1 if f["doc_id"] in scope):
-                errors.append(f"{T['id']}: non-positive facts in paired scope")
-            if ev_docs != scope:
-                errors.append(f"{T['id']}: evidence docs != paired scope ({len(ev_docs)} vs {len(scope)})")
-            if tmpl == "X4":
-                gs = [round((float(t1v) - float(t0v)) / float(t0v) * 100, 9)
-                      for t0v, t1v in [(next(f["value"] for f in f0 if f["doc_id"] == d),
-                                        next(f["value"] for f in f1 if f["doc_id"] == d)) for d in scope]]
-                if len(set(gs)) < len(gs):
-                    errors.append(f"{T['id']}: tie in X4 growth scope")
-        elif tmpl in ("X2", "X7"):
-            M, unit = a["metric"], a["unit"]
-            p = canon_period(a.get("period"))
-            fs = by_mpu.get((M, p, unit), [])
-            scope = {f["doc_id"] for f in fs}
-            cnt = Counter(f["doc_id"] for f in fs)
-            if any(v != 1 for v in cnt.values()):
-                errors.append(f"{T['id']}: duplicate facts in single scope")
-            if any(float(f["value"]) <= 0 for f in fs) and tmpl == "X2":
-                errors.append(f"{T['id']}: non-positive facts in X2 scope")
-            if ev_docs != scope:
-                errors.append(f"{T['id']}: evidence docs != single scope ({len(ev_docs)} vs {len(scope)})")
-            vals = [float(f["value"]) for f in fs]
-            if len(set(vals)) < len(vals):
-                errors.append(f"{T['id']}: tie in single scope")
-        elif tmpl == "X5":
-            N, D = a["num"], a["den"]
-            p = canon_period(a.get("p1"))
-            qual = []
-            for (doc, tab), mv in by_tab.items():
-                fn_l, fd_l = mv.get((N, p), []), mv.get((D, p), [])
-                if len(fn_l) == 1 and len(fd_l) == 1:
-                    fn, fd = fn_l[0], fd_l[0]
-                    if (fn.get("unit") in ("元", "万元", "百万元", "亿元")
-                            and fn.get("unit") == fd.get("unit")
-                            and float(fn["value"]) > 0 and float(fd["value"]) > 0):
-                        qual.append((doc, tab))
-            if len({d for d, _ in qual}) != len(qual):
-                errors.append(f"{T['id']}: multiple qualifying tables per doc in ratio scope")
-            if set(qual) != ev_tabs:
-                errors.append(f"{T['id']}: evidence tables != ratio scope ({len(ev_tabs)} vs {len(qual)})")
+        tmpl = c["template_meta"]["template"]
+        prog = c.get("program") or []
+        a = prog[0]["args"] if prog else {}
+        gold = {e["doc_id"] for e in c["evidence"]}
+        if tmpl in ("X2", "X7", "X8", "X9", "X10"):
+            rules.append({"kind": "single", "tpl": tmpl, "id": c["id"], "m": a["metric"],
+                          "P": a.get("period") or a.get("p1"), "U": a.get("unit"),
+                          "positive": tmpl != "X7", "gold": gold})
+        elif tmpl in ("X1", "X3", "X4", "X11"):
+            p1 = a.get("p1") or a.get("period")
+            p0 = a.get("p0") or a.get("require_period")
+            rules.append({"kind": "paired", "tpl": tmpl, "id": c["id"], "m": a["metric"],
+                          "p0": p0, "p1": p1, "U": a.get("unit"), "positive": True, "gold": gold})
+        elif tmpl in ("X5", "X6"):
+            periods = [a["p1"]] + ([a["p0"]] if a.get("p0") else [])
+            rules.append({"kind": "ratio", "tpl": tmpl, "id": c["id"], "N": a["num"],
+                          "D": a["den"], "periods": periods, "gold": gold})
         else:
-            errors.append(f"{T['id']}: unexpected template {tmpl}")
+            errors.append(f"{c['id']}: unknown template {tmpl}")
+    needed = set()
+    for r in rules:
+        if r["kind"] == "ratio":
+            needed.update([r["N"], r["D"]])
+        else:
+            needed.add(r["m"])
+    pat = re.compile("|".join(re.escape(x) for x in sorted(needed, key=len, reverse=True))) if needed else None
+    by_label = defaultdict(list)
+    for i, r in enumerate(rules):
+        labs = [r["N"], r["D"]] if r["kind"] == "ratio" else [r["m"]]
+        for lab in set(labs):
+            by_label[lab].append(i)
+    member = {i: set() for i in range(len(rules))}
+    invalid: dict[int, tuple] = {}
+    for d in docs_list:
+        did = d["doc_id"]
+        txt = view.raw_text(did)
+        if pat and not pat.search(txt):
+            continue
+        facts = doc_table_facts(txt)
+        if not facts:
+            continue
+        present = {f["metric"] for f in facts}
+        cand_idx = set()
+        for lab in present:
+            for i in by_label.get(lab, ()):
+                cand_idx.add(i)
+        for i in cand_idx:
+            r = rules[i]
+            if r["kind"] == "single":
+                st = _status_single(facts, r)
+            elif r["kind"] == "paired":
+                st = _status_paired(facts, r)
+            else:
+                st = _status_ratio(facts, r)
+            if st == "member":
+                member[i].add(did)
+            elif st is not None and i not in invalid:
+                invalid[i] = (did, st)
+    info = {}
+    for i, r in enumerate(rules):
+        ok = (i not in invalid) and member[i] == r["gold"]
+        if not ok:
+            errors.append(
+                f"{r['id']} ({r['tpl']}): raw scope mismatch invalid={invalid.get(i)} "
+                f"extra={sorted(member[i] - r['gold'])[:4]} missing={sorted(r['gold'] - member[i])[:4]}")
+        info[r["id"]] = {"ok": ok, "raw": len(member[i]), "gold": len(r["gold"])}
+    return errors, info
+
+
+def _verify_u(claims: list[dict], docs_list: list[dict], view: DocsView):
+    errors: list[str] = []
+    us = [c for c in claims if c["claim_type"] == "U"]
+    ents = sorted({c["u_entity"] for c in us})
+    scan = scan_entity_docs(docs_list, view, ents)
+    texts: dict[str, str] = {}
+    for c in us:
+        scope = set(c["u_scope_docs"])
+        if scope != set(scan.get(c["u_entity"], [])):
+            errors.append(f"{c['id']}: u_scope_docs differs from corpus mention scan")
+        if c["doc_id"] not in scope:
+            errors.append(f"{c['id']}: base doc not inside scope")
+        if not c["absent_patterns"]:
+            errors.append(f"{c['id']}: no absent_patterns")
+            continue
+        pats = [re.compile(p) for p in c["absent_patterns"]]
+        syns = set(SYNONYMS.get(c["u_metric"], [c["u_metric"]]))
+        v = float(c["u_value"])
+        vtoks = {f"{v:,.2f}", f"{v:.2f}"}
+        for d in sorted(scope):
+            if d not in texts:
+                texts[d] = view.raw_text(d)
+            txt = texts[d]
+            for p in pats:
+                if p.search(txt):
+                    errors.append(f"{c['id']}: absence pattern hit in {d}")
+                    break
+            if any(tok in txt for tok in vtoks):
+                errors.append(f"{c['id']}: claimed value appears in {d}")
+            u_y = year_of(c["u_period"])
+            for rf in doc_table_facts(txt):
+                rf_y = year_of(rf["period"]) if rf["period"] else None
+                if rf["metric"] in syns and rf["period"] and (
+                        rf["period"] == c["u_period"] or (u_y is not None and rf_y == u_y)):
+                    errors.append(f"{c['id']}: raw table discloses {rf['metric']} "
+                                  f"{rf['period']} (same year as {c['u_period']}) in {d}")
+                    break
+            if _near(c["u_metric"], c["u_period"], txt):
+                errors.append(f"{c['id']}: text mentions {c['u_metric']} near {c['u_period']} in {d}")
     return errors
 
 
-# ---------------------------------------------------------------- verify
-def verify(v3: Path = V3_DIR, limit: int | None = None, v2: Path = V2_DIR) -> dict:
-    docs = read_jsonl(v3 / "docs.jsonl")
-    docs_by_id = {d["doc_id"]: d for d in docs}
-    claims = {c["id"]: c for c in read_jsonl(v3 / "claims.jsonl")}
-    golds = {g["id"]: g for g in read_jsonl(v3 / "gold.jsonl")}
-    errors = []
-    txt_cache: dict = {}
+def _oracle_pred(gold: dict, evs: list[dict]) -> dict:
+    if gold["verdict"] == "INSUFFICIENT":
+        return {"id": gold["id"], "verdict": "INSUFFICIENT", "corrected_value": None,
+                "corrected_unit": None, "evidence": []}
+    return {"id": gold["id"], "verdict": gold["verdict"],
+            "corrected_value": gold.get("corrected_value"),
+            "corrected_unit": gold.get("corrected_unit"), "evidence": evs}
+
+
+def _mutation_checks(claims, golds, view) -> tuple[list[str], dict]:
+    errors: list[str] = []
     stats = Counter()
-    oracle_fail = []
-    nobind_pass = Counter()
-
-    for gid, g in golds.items():
-        c = claims.get(gid)
-        if c is None:
-            errors.append(f"{gid}: missing claim")
+    for c in claims:
+        g = golds[c["id"]]
+        if c["claim_type"] == "U":
+            pred = _oracle_pred(g, [])
+            ok = score_one(pred, g, {})["strict"]
+            stats["u_oracle_ok"] += int(ok)
+            if not ok:
+                errors.append(f"{c['id']}: U oracle not strict")
+            # false-support with some evidence
+            scope_doc = next(iter(c["u_scope_docs"]))
+            bad = {"id": c["id"], "verdict": "SUPPORTED", "corrected_value": None,
+                   "corrected_unit": None,
+                   "evidence": [{"doc_id": scope_doc, "quote": "x"}]}
+            r = score_one(bad, g, {scope_doc: view.text(scope_doc)})
+            stats["u_false_support_rejected"] += int(not r["strict"])
+            if r["strict"]:
+                errors.append(f"{c['id']}: false support accepted")
+            bad2 = {"id": c["id"], "verdict": "INSUFFICIENT", "corrected_value": 1.0,
+                    "corrected_unit": None, "evidence": []}
+            r2 = score_one(bad2, g, {})
+            stats["u_nonnull_rejected"] += int(not r2["strict"])
+            if r2["strict"]:
+                errors.append(f"{c['id']}: non-null correction accepted for U")
+            bad3 = {"id": c["id"], "verdict": "INSUFFICIENT", "corrected_value": None,
+                    "corrected_unit": None,
+                    "evidence": [{"doc_id": scope_doc, "quote": "x"}]}
+            r3 = score_one(bad3, g, {scope_doc: view.text(scope_doc)})
+            stats["u_evidence_rejected"] += int(not r3["strict"])
+            if r3["strict"]:
+                errors.append(f"{c['id']}: evidence accepted for U")
             continue
-        tmpl = (c.get("template_meta") or {}).get("template")
-        stats[f"tpl:{tmpl}"] += 1
-        # baseline checks on anchors
-        for e in g.get("evidence") or []:
-            if e["doc_id"] not in docs_by_id:
-                errors.append(f"{gid}: unknown doc {e['doc_id']}")
-                continue
-            txt = _doc_text(docs_by_id, e["doc_id"], txt_cache)
+
+        binds = c["bindings"]
+        evs = _oracle_evidence(binds, view)
+        doc_texts = {b["doc_id"]: view.text(b["doc_id"]) for b in binds}
+        oracle = _oracle_pred(g, evs)
+        r = score_one(oracle, g, doc_texts)
+        b = binding_score(evs, binds, view.text)
+        if not (r["strict"] and b["binding_ok"]):
+            errors.append(f"{c['id']}: oracle fail strict={r['strict']} binding={b['binding_ok']}")
+        stats["oracle_ok"] += int(r["strict"] and b["binding_ok"])
+        # bare numeric evidence: base strict passes, binding must reject
+        bare = [{"doc_id": e["doc_id"], "quote": e["quote"]} for e in c["evidence"]]
+        rb = score_one(_oracle_pred(g, bare), g, doc_texts)
+        bb = binding_score(bare, binds, view.text)
+        stats["bare_base_pass"] += int(rb["strict"])
+        stats["bare_binding_reject"] += int(rb["strict"] and not bb["binding_ok"])
+        if rb["strict"] and bb["binding_ok"]:
+            errors.append(f"{c['id']}: bare numeric evidence passed binding")
+        # wrong corrected value / claim value
+        wrong_val = oracle.copy()
+        wrong_val["corrected_value"] = (g["corrected_value"] * 1.7 + 1.0) if g["verdict"] == "REFUTED" \
+            else (g["claim_value"] * 1.7 + 1.0)
+        rv = score_one(wrong_val, g, doc_texts)
+        stats["wrong_value_reject"] += int(not rv["strict"])
+        if rv["strict"]:
+            errors.append(f"{c['id']}: wrong value accepted")
+        # missing evidence
+        noev = oracle.copy()
+        noev["evidence"] = []
+        rn = score_one(noev, g, doc_texts)
+        stats["missing_evidence_reject"] += int(not rn["strict"])
+        if rn["strict"]:
+            errors.append(f"{c['id']}: missing evidence accepted")
+        # wrong verdict
+        wv = oracle.copy()
+        wv["verdict"] = "REFUTED" if g["verdict"] == "SUPPORTED" else "SUPPORTED"
+        rw = score_one(wv, g, doc_texts)
+        stats["wrong_verdict_reject"] += int(not rw["strict"])
+        if rw["strict"]:
+            errors.append(f"{c['id']}: wrong verdict accepted")
+    return errors, dict(stats)
+
+
+def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = True) -> dict:
+    docs = read_jsonl(v3_out / "docs.jsonl")
+    docs_by_id = {d["doc_id"]: d for d in docs}
+    claims_list = read_jsonl(v3_out / "claims.jsonl")
+    golds_list = read_jsonl(v3_out / "gold.jsonl")
+    questions = read_jsonl(v3_out / "questions.jsonl")
+    claims = {c["id"]: c for c in claims_list}
+    golds = {g["id"]: g for g in golds_list}
+    view = DocsView(docs_by_id)
+    errors: list[str] = []
+    stats = Counter()
+
+    # ---- structure / leakage / anti-collision
+    if len(claims_list) != N_QUESTIONS:
+        errors.append(f"expected {N_QUESTIONS} claims, got {len(claims_list)}")
+    if set(claims) != set(golds) or set(claims) != {q["id"] for q in questions}:
+        errors.append("id sets differ across claims/gold/questions")
+    if len({c["claim"] for c in claims_list}) != len(claims_list):
+        errors.append("duplicate claim texts")
+    if len({c["family_id"] for c in claims_list}) != len(claims_list):
+        errors.append("duplicate family ids")
+    for q in questions:
+        if set(q.keys()) != {"id", "domain", "claim", "prompt"}:
+            errors.append(f"{q['id']}: questions.jsonl leaks extra fields {sorted(q.keys())}")
+        if "doc_R" in q["claim"] or "doc_R" in q["domain"]:
+            errors.append(f"{q['id']}: doc id leak")
+        if q["prompt"] != V3_PROMPT + q["claim"]:
+            errors.append(f"{q['id']}: prompt mismatch")
+    for c in claims_list:
+        if "doc_R" in c["claim"]:
+            errors.append(f"{c['id']}: claim leaks doc id")
+        if _numbers(c["claim"]) != _numbers(c["base_claim"]):
+            errors.append(f"{c['id']}: obfuscation changed numbers")
+        if c["template_meta"]["lang"] == "zh" and re.search(r"\d{4}E", c["claim"]):
+            errors.append(f"{c['id']}: un-obfuscated forecast year suffix in zh claim")
+    # verdict/template quotas
+    if dict(Counter(c["verdict"] for c in claims_list)) != {
+            "SUPPORTED": N_SUPPORTED, "REFUTED": N_REFUTED, "INSUFFICIENT": N_U}:
+        errors.append(f"verdict mix mismatch: {dict(Counter(c['verdict'] for c in claims_list))}")
+    tpl_counts = Counter(c["template_meta"]["template"] for c in claims_list if c["claim_type"] != "U")
+    if dict(tpl_counts) != CROSS_QUOTAS:
+        errors.append(f"template quotas mismatch: {dict(tpl_counts)}")
+
+    # ---- fact graph replay, evidence, binding for cross questions
+    facts = read_jsonl(v2 / "facts.jsonl")
+    facts_by_id = {f["fact_id"]: f for f in facts}
+    fg = FactGraph(facts)
+    for c in claims_list:
+        if c["claim_type"] == "U":
+            stats["u"] += 1
+            continue
+        stats["cross"] += 1
+        tmpl = c["template_meta"]["template"]
+        dec = int(c["template_meta"]["decimals"])
+        unit = c["template_meta"]["unit"]
+        prog = c["program"]
+        try:
+            _env, trace_ids, val = execute_program(copy.deepcopy(prog), fg, fill=False)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{c['id']}: program replay failed: {str(e)[:80]}")
+            continue
+        true = round(float(val), dec)
+        if true != round(float(c["corrected_value"] if c["verdict"] == "REFUTED" else c["claim_value"]), dec):
+            errors.append(f"{c['id']}: replay {true} disagrees with gold")
+        ev_ids = [e["fact_id"] for e in c["evidence"]]
+        if ev_ids != trace_ids:
+            errors.append(f"{c['id']}: evidence != program trace")
+        if len(ev_ids) != len(set(ev_ids)):
+            errors.append(f"{c['id']}: duplicate evidence facts")
+        for e in c["evidence"]:
+            txt = view.text(e["doc_id"])
             if txt[e["start"]:e["end"]] != e["quote"]:
-                errors.append(f"{gid}: anchor mismatch {e['doc_id']} {e['start']}:{e['end']}")
-        # bindings exist
-        binds = g.get("bindings") or []
-        if not binds:
-            errors.append(f"{gid}: no bindings")
-            continue
+                errors.append(f"{c['id']}: anchor mismatch {e['doc_id']}")
+        binds = c["bindings"]
+        if len(binds) != len(c["evidence"]):
+            errors.append(f"{c['id']}: bindings/evidence count differ")
+        ev_by_fid = {e["fact_id"]: e for e in c["evidence"]}
         for b in binds:
-            txt = _doc_text(docs_by_id, b["doc_id"], txt_cache)
-            for k, fld in (("row_label", "row_label"), ("period_text", "period_text")):
-                v = b.get(fld) or ""
-                if not v or v not in txt:
-                    errors.append(f"{gid}: {k} missing in doc {b['doc_id']} {v!r}")
+            e = ev_by_fid.get(b["fact_id"])
+            f = facts_by_id.get(b["fact_id"])
+            if e is None or f is None:
+                errors.append(f"{c['id']}: binding fact missing from evidence")
+                continue
+            if (b["doc_id"], b["start"], b["end"], b["quote"]) != \
+                    (e["doc_id"], e["start"], e["end"], e["quote"]):
+                errors.append(f"{c['id']}: binding anchor differs from evidence")
+            txt = view.text(b["doc_id"])
+            if b["row_label"] not in txt:
+                errors.append(f"{c['id']}: row_label missing in doc {b['doc_id']}")
+            if b["period_text"] not in txt:
+                errors.append(f"{c['id']}: period_text missing in doc {b['doc_id']}")
             if b.get("unit_text") and b["unit_text"] not in txt:
-                errors.append(f"{gid}: unit missing in doc {b['doc_id']}")
-        if limit and stats["checked"] >= limit:
-            continue
-        stats["checked"] += 1
-        # oracle answer
-        doc_texts, evs = {}, []
-        for b in binds:
-            txt = _doc_text(docs_by_id, b["doc_id"], txt_cache)
-            doc_texts[b["doc_id"]] = txt
-            for q in oracle_quotes(txt, b):
-                evs.append({"doc_id": b["doc_id"], "quote": q})
-        pred = {"id": gid, "verdict": g["verdict"], "corrected_value": g.get("corrected_value"),
-                "corrected_unit": g.get("corrected_unit"), "evidence": evs}
-        base = score_one(pred, g, doc_texts)
-        bscore = binding_score(evs, binds, lambda d: doc_texts[d])
-        if not (base["strict"] and bscore["binding_ok"]):
-            oracle_fail.append({"id": gid, "base": base, "binding": bscore})
+                errors.append(f"{c['id']}: unit_text missing in doc {b['doc_id']}")
+        if c["verdict"] == "REFUTED":
+            if _num_ok(c["claim_value"], c["corrected_value"], unit=unit):
+                errors.append(f"{c['id']}: refuted claim value within verifier tolerance")
+            if fmt_claim(c["claim_value"], dec, unit, c["template_meta"]["lang"]) not in c["base_claim"]:
+                errors.append(f"{c['id']}: claim value not rendered in base claim")
+            if f"{c['corrected_value']:,.{dec}f}" == f"{c['claim_value']:,.{dec}f}":
+                errors.append(f"{c['id']}: refuted claim equals corrected value")
         else:
-            stats["oracle_ok"] += 1
-        # bare-number evidence: base passes, binding must fail
-        bare = [{"doc_id": e["doc_id"], "quote": e["quote"]} for e in g["evidence"]]
-        pred_b = {"id": gid, "verdict": g["verdict"], "corrected_value": g.get("corrected_value"),
-                  "corrected_unit": g.get("corrected_unit"), "evidence": bare}
-        base_b = score_one(pred_b, g, doc_texts)
-        bscore_b = binding_score(bare, binds, lambda d: doc_texts[d])
-        if base_b["strict"] and bscore_b["binding_ok"]:
-            nobind_pass["unexpected_pass"] += 1
-        elif base_b["strict"] and not bscore_b["binding_ok"]:
-            nobind_pass["rejected_by_binding"] += 1
+            if fmt_claim(c["claim_value"], dec, unit, c["template_meta"]["lang"]) not in c["base_claim"]:
+                errors.append(f"{c['id']}: claim value not rendered in base claim")
 
-    sem_errors = _verify_semantics(list(claims.values()), golds, docs_by_id, txt_cache, v2)
-    errors.extend(sem_errors)
+    # ---- U structure
+    for c in claims_list:
+        if c["claim_type"] != "U":
+            continue
+        g = golds[c["id"]]
+        if g["verdict"] != "INSUFFICIENT" or g["corrected_value"] is not None:
+            errors.append(f"{c['id']}: U gold malformed")
+        if g["evidence"]:
+            errors.append(f"{c['id']}: U gold has evidence")
+
+    # ---- raw scope audit + U absence re-proof
+    raw_errs, raw_info = _raw_scope_audit(claims_list, docs, view)
+    errors.extend(raw_errs[:20])
+    if len(raw_errs) > 20:
+        errors.append(f"... {len(raw_errs) - 20} more raw scope errors")
+    u_errs = _verify_u(claims_list, docs, view)
+    errors.extend(u_errs[:20])
+    if len(u_errs) > 20:
+        errors.append(f"... {len(u_errs) - 20} more U absence errors")
+
+    # ---- mutation tests
+    mut_errs, mut_stats = _mutation_checks(claims_list, golds, view)
+    errors.extend(mut_errs[:20])
+    if len(mut_errs) > 20:
+        errors.append(f"... {len(mut_errs) - 20} more mutation errors")
+
+    # ---- verifier metric sanity (oracle vs naive all-SUPPORTED)
+    oracle_preds = []
+    for c in claims_list:
+        g = golds[c["id"]]
+        if c["claim_type"] == "U":
+            oracle_preds.append(_oracle_pred(g, []))
+        else:
+            oracle_preds.append(_oracle_pred(g, _oracle_evidence(c["bindings"], view)))
+    res_oracle = evaluate(oracle_preds, golds_list, docs)
+    naive = [{"id": c["id"], "verdict": "SUPPORTED", "corrected_value": None,
+              "corrected_unit": None, "evidence": []} for c in claims_list]
+    res_naive = evaluate(naive, golds_list, docs)
+    if res_oracle["strict_pass"] != 1.0 or res_oracle["verdict_macro_f1"] != 1.0:
+        errors.append(f"oracle metrics not perfect: strict={res_oracle['strict_pass']} "
+                      f"f1={res_oracle['verdict_macro_f1']}")
+    if res_naive["false_support_rate"] != 1.0:
+        errors.append(f"naive false_support_rate should be 1.0, got {res_naive['false_support_rate']}")
+
+    # ---- determinism
+    det = {"checked": False, "ok": None}
+    if check_determinism:
+        tmp = Path(tempfile.mkdtemp(prefix="aca_v3_det_"))
+        try:
+            build(v2, tmp)
+            same = {}
+            for fn in ("claims.jsonl", "gold.jsonl", "questions.jsonl"):
+                same[fn] = sha256_file(tmp / fn) == sha256_file(v3_out / fn)
+            det = {"checked": True, "ok": all(same.values()), "files": same}
+            if not det["ok"]:
+                errors.append(f"determinism check failed: {same}")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    # ---- simulate binding on layered evidence
     report = {
-        "n_claims": len(claims),
-        "by_template": {k[4:]: v for k, v in stats.items() if k.startswith("tpl:")},
-        "oracle_ok": stats["oracle_ok"],
-        "semantic_errors_n": len(sem_errors),
-        "semantic_errors_sample": sem_errors[:20],
+        "n_questions": len(claims_list),
+        "by_verdict": dict(Counter(c["verdict"] for c in claims_list)),
+        "by_claim_type": dict(Counter(c["claim_type"] for c in claims_list)),
+        "by_template": dict(Counter(c["template_meta"]["template"] for c in claims_list)),
+        "by_domain": dict(Counter(c["domain"] for c in claims_list)),
+        "by_lang": dict(Counter(c["template_meta"]["lang"] for c in claims_list)),
+        "raw_scope_audit": {
+            "ok": sum(1 for v in raw_info.values() if v["ok"]),
+            "total": len(raw_info),
+            "failures": {k: v for k, v in raw_info.items() if not v["ok"]},
+        },
+        "u_absence_errors": len(u_errs),
+        "mutation": mut_stats,
+        "verifier_metrics": {
+            "oracle": {k: res_oracle[k] for k in ("verdict_accuracy", "verdict_macro_f1", "strict_pass",
+                                                 "evidence_hit", "corrected_value_acc", "false_support_rate")},
+            "naive_all_supported": {k: res_naive[k] for k in ("verdict_accuracy", "verdict_macro_f1",
+                                                              "strict_pass", "false_support_rate")},
+        },
+        "determinism": det,
         "errors_n": len(errors),
-        "errors_sample": errors[:20],
-        "oracle_fail_n": len(oracle_fail),
-        "oracle_fail_sample": [{"id": x["id"], "binding": x["binding"]} for x in oracle_fail[:10]],
-        "bare_quotes": dict(nobind_pass),
+        "errors_sample": errors[:25],
+        "stats": dict(stats),
     }
-    (v3 / "verify_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    (v3 / "report.md").write_text(
-        "# ACA V3 hardening report\n\n"
-        f"- claims: {report['n_claims']} (families ≈ {report['n_claims'] // 3})\n"
-        f"- by template: {report['by_template']}\n"
-        f"- oracle strict+binding pass: {report['oracle_ok']} / {stats['checked']}\n"
-        f"- program replay / twin / binding / scope errors: {report['semantic_errors_n']}\n"
-        f"- structural errors: {report['errors_n']}\n"
-        f"- oracle failures: {report['oracle_fail_n']}\n"
-        f"- bare-number evidence: {report['bare_quotes']} (base strict passes but binding rejects)\n"
-        f"- evidence quotes limited to ≤ {MAX_QUOTE} chars; binding requires value+row label in one quote,\n"
-        "  plus column header (period) and table unit quotes.\n",
+    (v3_out / "verify_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (v3_out / "report.md").write_text(
+        "# ACA V3.2 hard-65 自检报告\n\n"
+        f"- 题目数：{report['n_questions']}（跨档案 {stats['cross']} + 缺证 {stats['u']}）\n"
+        f"- verdict 分布：{report['by_verdict']}\n"
+        f"- 模板分布：{report['by_template']}\n"
+        f"- 领域分布：{report['by_domain']}\n"
+        f"- 语言分布：{report['by_lang']}\n"
+        f"- 原始表白名单审计：{report['raw_scope_audit']['ok']}/{report['raw_scope_audit']['total']} 通过\n"
+        f"- U 缺证复证错误：{report['u_absence_errors']}\n"
+        f"- 变异测试：{report['mutation']}\n"
+        f"- 度量自测：oracle strict={res_oracle['strict_pass']:.3f}, F1={res_oracle['verdict_macro_f1']:.3f}；"
+        f"naive false_support={res_naive['false_support_rate']:.3f}\n"
+        f"- 确定性重建：{report['determinism']}\n"
+        f"- 错误数：{report['errors_n']}\n"
+        + ("\n## 错误样例\n" + "\n".join(f"- {e}" for e in errors[:25]) + "\n" if errors else ""),
         encoding="utf-8",
     )
     return report
@@ -618,15 +1211,17 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--no-determinism", action="store_true")
     ap.add_argument("--v2", default=str(V2_DIR))
     ap.add_argument("--out", default=str(V3_DIR))
     args = ap.parse_args()
     if args.build:
         m = build(Path(args.v2), Path(args.out))
-        print(json.dumps(m, ensure_ascii=False, indent=2))
+        print(json.dumps({k: v for k, v in m.items() if k != "skipped_detail"},
+                         ensure_ascii=False, indent=2))
     if args.verify:
-        r = verify(Path(args.out), v2=Path(args.v2))
-        print(json.dumps(r, ensure_ascii=False, indent=2)[:4000])
+        r = verify(Path(args.out), v2=Path(args.v2), check_determinism=not args.no_determinism)
+        print(json.dumps(r, ensure_ascii=False, indent=2)[:5000])
 
 
 if __name__ == "__main__":

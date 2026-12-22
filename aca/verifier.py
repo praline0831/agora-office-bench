@@ -28,6 +28,7 @@ from .common import OUT_DIR, ROOT, read_jsonl, write_jsonl
 
 UNIT_ALIASES = {
     "亿": "亿元", "亿元": "亿元", "万元": "万元", "百万元": "百万元", "百万": "百万元",
+    "百万人民币": "百万元", "百万元人民币": "百万元",
     "元": "元", "GW": "GW", "MW": "MW", "%": "%", "％": "%",
     "day": "days", "days": "days", "天": "days", "week": "weeks", "weeks": "weeks",
     "year": "years", "years": "years", "年": "years",
@@ -117,7 +118,9 @@ def score_one(pred: dict, gold: dict, doc_texts: dict[str, str]) -> dict:
 
 
 def macro_f1(rows: list[dict]) -> float:
-    labels = ["SUPPORTED", "REFUTED", "INSUFFICIENT"]
+    """Macro-F1 over the verdict classes that actually occur as gold labels."""
+    all_labels = ["SUPPORTED", "REFUTED", "INSUFFICIENT"]
+    labels = [lab for lab in all_labels if any(r["gold"] == lab for r in rows)] or all_labels
     f1s = []
     for lab in labels:
         tp = sum(1 for r in rows if r["gold"] == lab and r["pred"] == lab)
@@ -155,6 +158,7 @@ def evaluate(preds: list[dict], golds: list[dict], docs) -> dict:
     ref = [r for r in rows if r["claim_type"] != "U"]
     refuted = [r for r in rows if r["gold"] == "REFUTED"]
     insuff = [r for r in rows if r["gold"] == "INSUFFICIENT"]
+    false_support = [r for r in insuff if r["pred"] != "INSUFFICIENT"]
     return {
         "n": n,
         "verdict_accuracy": sum(r["verdict_ok"] for r in rows) / n,
@@ -162,7 +166,10 @@ def evaluate(preds: list[dict], golds: list[dict], docs) -> dict:
         "strict_pass": sum(r["strict"] for r in rows) / n,
         "evidence_hit": sum(r["evidence_ok"] for r in ref) / max(1, len(ref)),
         "corrected_value_acc": sum(r["value_ok"] for r in refuted) / max(1, len(refuted)),
-        "false_support_rate": sum(not r["evidence_ok"] for r in insuff) / max(1, len(insuff)),
+        # share of truly INSUFFICIENT claims on which the model committed to a verdict anyway
+        "false_support_rate": len(false_support) / max(1, len(insuff)),
+        "insufficient_n": len(insuff),
+        "false_support_n": len(false_support),
         "per_type": {t: {"n": sum(1 for r in rows if r["claim_type"] == t),
                          "strict": sum(r["strict"] for r in rows if r["claim_type"] == t)}
                      for t in sorted(set(r["claim_type"] for r in rows))},

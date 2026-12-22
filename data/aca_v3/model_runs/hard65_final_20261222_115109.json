@@ -1,0 +1,790 @@
+{
+  "model": "Qwen/Qwen3.8-27B",
+  "llm": "modelscope",
+  "base_url": "https://api-inference.modelscope.cn/v1",
+  "data_dir": "data\\aca_v3",
+  "max_turns": 14,
+  "max_tokens": 3072,
+  "binding_evidence": true,
+  "no_think": true,
+  "timestamp": "2026-12-22T11:55:56",
+  "ids": [
+    "Q001",
+    "Q039",
+    "Q015",
+    "Q017",
+    "Q049",
+    "Q008"
+  ],
+  "results": [
+    {
+      "qid": "Q001",
+      "template": "U",
+      "claim": "凯立新材2021年货币资金为520.16百万人民币。",
+      "turns": 6,
+      "seconds": 21.3,
+      "answer": {
+        "verdict": "INSUFFICIENT",
+        "corrected_value": null,
+        "corrected_unit": null,
+        "evidence": []
+      },
+      "error": null,
+      "trace": [
+        {
+          "turn": 1,
+          "action": "search",
+          "args": "q='凯立新材 货币资金 2021' page=1",
+          "obs_len": 142,
+          "elapsed": 2.1,
+          "obs_preview": "[search] q='凯立新材 货币资金 2021' terms=['凯立新材', '货币资金', '2021']: no document contains all terms. Try fewer keywords / shorter partial metric names.",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"凯立新材 货币资金 2021\"}"
+        },
+        {
+          "turn": 2,
+          "action": "search",
+          "args": "q='凯立新材 货币资金' page=1",
+          "obs_len": 582,
+          "elapsed": 2.1,
+          "obs_preview": "[search] q='凯立新材 货币资金' terms=['凯立新材', '货币资金'] matched=1 docs | page 1/1 (showing 1; ranked by same-table co-occurrence then keyword proximity)\ndoc_R03774 | 凯立新材(688269) 收入下滑利润同比修复, 投资 HNBR 进军新材料领域 | Finance & Economics | zh | 14719 chars | ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"凯立新材 货币资金\"}"
+        },
+        {
+          "turn": 3,
+          "action": "read",
+          "args": "doc=doc_R03774 offset=3500 limit=1500",
+          "obs_len": 1573,
+          "elapsed": 0.8,
+          "obs_preview": "》 2023-05-05\n\n## 财务预测摘要\n\n<table><tr><td>资产负债表(百万元)</td><td>2022</td><td>2023</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>货币资金</td><td>460.32</td><td>316.25</td><td>519.90</td><td>605.53</td><td>731.52</td></tr><tr><td>应收票据及应收",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R03774\",\"offset\":3500,\"limit\":1500}"
+        },
+        {
+          "turn": 4,
+          "action": "search",
+          "args": "q='凯立新材 货币资金 520' page=1",
+          "obs_len": 140,
+          "elapsed": 1.1,
+          "obs_preview": "[search] q='凯立新材 货币资金 520' terms=['凯立新材', '货币资金', '520']: no document contains all terms. Try fewer keywords / shorter partial metric names.",
+          "resp_preview": "The table only has 2022-2026E, no 2021. Let me search for other documents with 2021 data.\n\n{\"action\":\"search\",\"q\":\"凯立新材 货币资金 520\"}"
+        },
+        {
+          "turn": 5,
+          "action": "search",
+          "args": "q='凯立新材 2021' page=1",
+          "obs_len": 630,
+          "elapsed": 0.9,
+          "obs_preview": "[search] q='凯立新材 2021' terms=['凯立新材', '2021'] matched=1 docs | page 1/1 (showing 1; ranked by same-table co-occurrence then keyword proximity)\ndoc_R07015 | 赋能制造业,把握国产替代和自主创新 机会 | Finance & Economics | zh | 43361 chars | counts=[5, 10] | tab",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"凯立新材 2021\"}"
+        },
+        {
+          "turn": 6,
+          "action": "answer",
+          "args": "answer",
+          "obs_len": 0,
+          "elapsed": 1.8,
+          "resp_preview": "The only document with 凯立新材 financial data (doc_R03774) has a balance sheet table covering 2022-2026E, not 2021. The claim's value 520.16 doesn't appear anywhere. There is no 2021 货币资金 figure in the archive.\n\n{\"action\":\"answer\",\"answer\":{\"verdict\":\"INSUFFICIENT\",\"corrected_value\":null,\"corrected_unit\":null,\"evidence\":[]}}"
+        }
+      ],
+      "score": {
+        "id": "Q001",
+        "gold": "INSUFFICIENT",
+        "pred": "INSUFFICIENT",
+        "claim_type": "U",
+        "verdict_ok": true,
+        "value_ok": true,
+        "unit_ok": true,
+        "evidence_ok": true,
+        "strict": true,
+        "evidence_covered": 0,
+        "evidence_total": 0,
+        "evidence_quote_repaired": 0,
+        "pred_evidence_size": 0
+      }
+    },
+    {
+      "qid": "Q039",
+      "template": "U",
+      "claim": "五矿新能2020年营业收入为5,183.46百万人民币。",
+      "turns": 14,
+      "seconds": 75.3,
+      "answer": null,
+      "error": "max_turns_exhausted",
+      "trace": [
+        {
+          "turn": 1,
+          "action": "search",
+          "args": "q='五矿新能 营业收入 2020' page=1",
+          "obs_len": 640,
+          "elapsed": 0.6,
+          "obs_preview": "[search] q='五矿新能 营业收入 2020' terms=['五矿新能', '营业收入', '2020'] matched=1 docs | page 1/1 (showing 1; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02886 | 相关报告 | Finance & Economics | zh | 36612 chars | counts=[1, 15, 9] | tab",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 营业收入 2020\"}"
+        },
+        {
+          "turn": 2,
+          "action": "find",
+          "args": "doc=doc_R02886 q='营业收入 2020'",
+          "obs_len": 3139,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R02886 q='营业收入 2020': 24 occurrences; showing first 8\n@11064 [2020] ,其中宁德时代以 25.32GWh 稳居行业第一,比亚迪和中创新航分别位居第二和第三。2024 年以来,排名前 3 家、 前 5 家、前 10 家动力电池企业动力电池装车量分别为 311.5GWh、342.6GWh 和 388.6GWh 占总装车量比分别为 76.8%、84.4%和 95.8%。 ### 2.3. 产业链",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02886\",\"q\":\"营业收入 2020\"}"
+        },
+        {
+          "turn": 3,
+          "action": "read",
+          "args": "doc=doc_R02886 offset=23900 limit=1500",
+          "obs_len": 1576,
+          "elapsed": 1.2,
+          "obs_preview": "新一期财务数据。\n\n表 4:多氟多近年主要财务与经营情况\n\n<table><tr><td/><td>2021A</td><td>2022A</td><td>2023A</td><td>24AQ1-3</td></tr><tr><td>营业收入 (百万元)</td><td>7808.86</td><td>12358.01</td><td>11936.64</td><td>6876.34</td></tr><tr><td>归母净利润 (百万元)</td><td>1259.71</",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02886\",\"offset\":23900,\"limit\":1500}"
+        },
+        {
+          "turn": 4,
+          "action": "search",
+          "args": "q='五矿新能 营业收入 5183' page=1",
+          "obs_len": 142,
+          "elapsed": 1.5,
+          "obs_preview": "[search] q='五矿新能 营业收入 5183' terms=['五矿新能', '营业收入', '5183']: no document contains all terms. Try fewer keywords / shorter partial metric names.",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 营业收入 5183\"}"
+        },
+        {
+          "turn": 5,
+          "action": "search",
+          "args": "q='五矿新能 营业收入' page=1",
+          "obs_len": 1861,
+          "elapsed": 1.8,
+          "obs_preview": "[search] q='五矿新能 营业收入' terms=['五矿新能', '营业收入'] matched=4 docs | page 1/1 (showing 4; ranked by same-table co-occurrence then keyword proximity)\ndoc_R03481 | 新能源产业月报:风光行业反内卷共识已达成,盈利能力改善可 | Finance & Economics | zh | 41255 chars | counts=[1, 3",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 营业收入\"}"
+        },
+        {
+          "turn": 6,
+          "action": "search",
+          "args": "q='五矿新能 2020 营业收入' page=1",
+          "obs_len": 637,
+          "elapsed": 1.8,
+          "obs_preview": "[search] q='五矿新能 2020 营业收入' terms=['五矿新能', '2020', '营业收入'] matched=1 docs | page 1/1 (showing 1; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02886 | 相关报告 | Finance & Economics | zh | 36612 chars | counts=[1, 9, 15] | tab",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 2020 营业收入\"}"
+        },
+        {
+          "turn": 7,
+          "action": "search",
+          "args": "q='5183.46 营业收入' page=1",
+          "obs_len": 1114,
+          "elapsed": 1.4,
+          "obs_preview": "[search] q='5183.46 营业收入' terms=['5183.46', '营业收入'] matched=2 docs | page 1/1 (showing 2; ranked by same-table co-occurrence then keyword proximity)\ndoc_R07057 | 股票投资评级 | Finance & Economics | zh | 10652 chars | counts=[1, 3] | tables_with_",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"5183.46 营业收入\"}"
+        },
+        {
+          "turn": 8,
+          "action": "search",
+          "args": "q='五矿新能 2020A 营业收入' page=1",
+          "obs_len": 144,
+          "elapsed": 2.2,
+          "obs_preview": "[search] q='五矿新能 2020A 营业收入' terms=['五矿新能', '2020A', '营业收入']: no document contains all terms. Try fewer keywords / shorter partial metric names.",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 2020A 营业收入\"}"
+        },
+        {
+          "turn": 9,
+          "action": "search",
+          "args": "q='五矿新能 688779 营业收入' page=1",
+          "obs_len": 915,
+          "elapsed": 1.2,
+          "obs_preview": "[search] q='五矿新能 688779 营业收入' terms=['五矿新能', '688779', '营业收入'] matched=2 docs | page 1/1 (showing 2; ranked by same-table co-occurrence then keyword proximity)\ndoc_R03481 | 新能源产业月报:风光行业反内卷共识已达成,盈利能力改善可 | Finance & Economics | zh | 41255 cha",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 688779 营业收入\"}"
+        },
+        {
+          "turn": 10,
+          "action": "search",
+          "args": "q='长远锂科 营业收入 2020' page=1",
+          "obs_len": 1136,
+          "elapsed": 0.9,
+          "obs_preview": "[search] q='长远锂科 营业收入 2020' terms=['长远锂科', '营业收入', '2020'] matched=2 docs | page 1/1 (showing 2; ranked by same-table co-occurrence then keyword proximity)\ndoc_R05585 | 筑底完成,龙头率先复苏 --电动车24Q3财报总结 | Finance & Economics | zh | 134779 chars | c",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"长远锂科 营业收入 2020\"}"
+        },
+        {
+          "turn": 11,
+          "action": "search",
+          "args": "q='五矿新能 2019A 2020A' page=1",
+          "obs_len": 146,
+          "elapsed": 1.1,
+          "obs_preview": "[search] q='五矿新能 2019A 2020A' terms=['五矿新能', '2019A', '2020A']: no document contains all terms. Try fewer keywords / shorter partial metric names.",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 2019A 2020A\"}"
+        },
+        {
+          "turn": 12,
+          "action": "search",
+          "args": "q='五矿新能 营业收入 2019' page=1",
+          "obs_len": 1139,
+          "elapsed": 1.0,
+          "obs_preview": "[search] q='五矿新能 营业收入 2019' terms=['五矿新能', '营业收入', '2019'] matched=2 docs | page 1/1 (showing 2; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02886 | 相关报告 | Finance & Economics | zh | 36612 chars | counts=[1, 15, 2] | tab",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 营业收入 2019\"}"
+        },
+        {
+          "turn": 13,
+          "action": "search",
+          "args": "q='五矿新能 营业收入 2021A' page=1",
+          "obs_len": 640,
+          "elapsed": 4.6,
+          "obs_preview": "[search] q='五矿新能 营业收入 2021A' terms=['五矿新能', '营业收入', '2021A'] matched=1 docs | page 1/1 (showing 1; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02886 | 相关报告 | Finance & Economics | zh | 36612 chars | counts=[1, 15, 3] | t",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 营业收入 2021A\"}"
+        },
+        {
+          "turn": 14,
+          "action": "search",
+          "args": "q='五矿新能 营业收入' page=1",
+          "obs_len": 1861,
+          "elapsed": 1.0,
+          "obs_preview": "[search] q='五矿新能 营业收入' terms=['五矿新能', '营业收入'] matched=4 docs | page 1/1 (showing 4; ranked by same-table co-occurrence then keyword proximity)\ndoc_R03481 | 新能源产业月报:风光行业反内卷共识已达成,盈利能力改善可 | Finance & Economics | zh | 41255 chars | counts=[1, 3",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"五矿新能 营业收入\"}"
+        }
+      ]
+    },
+    {
+      "qid": "Q015",
+      "template": "X8",
+      "claim": "在档案的表格中以元为单位给出2024年「期末现金及现金等价物余额」正值的档案中，数值最高的档案占这些档案「期末现金及现金等价物余额」合计的约61.62%。",
+      "turns": 14,
+      "seconds": 39.3,
+      "answer": null,
+      "error": "max_turns_exhausted",
+      "trace": [
+        {
+          "turn": 1,
+          "action": "search",
+          "args": "q='期末现金及现金等价物余额 元' page=1",
+          "obs_len": 6207,
+          "elapsed": 0.7,
+          "obs_preview": "[search] q='期末现金及现金等价物余额 元' terms=['期末现金及现金等价物余额', '元'] matched=37 docs | page 1/4 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R03460 | 股票投资评级 | Finance & Economics | zh | 11178 chars | counts=[1, 20] | table",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"期末现金及现金等价物余额 元\",\"page\":1}"
+        },
+        {
+          "turn": 2,
+          "action": "search",
+          "args": "q='期末现金及现金等价物余额 元' page=2",
+          "obs_len": 6265,
+          "elapsed": 1.4,
+          "obs_preview": "[search] q='期末现金及现金等价物余额 元' terms=['期末现金及现金等价物余额', '元'] matched=37 docs | page 2/4 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02147 | 美的集团股份有限公司 2018 年半年度报告 | Business, Management, Mark | zh | 235066 chars ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"期末现金及现金等价物余额 元\",\"page\":2}"
+        },
+        {
+          "turn": 3,
+          "action": "search",
+          "args": "q='期末现金及现金等价物余额 元' page=3",
+          "obs_len": 6205,
+          "elapsed": 5.4,
+          "obs_preview": "[search] q='期末现金及现金等价物余额 元' terms=['期末现金及现金等价物余额', '元'] matched=37 docs | page 3/4 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R07291 | 锦江酒店(600754.CH): 3Q24 业绩低于预期, 境内业务承压,但开店目标 | Finance & Economics | zh | ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"期末现金及现金等价物余额 元\",\"page\":3}"
+        },
+        {
+          "turn": 4,
+          "action": "search",
+          "args": "q='期末现金及现金等价物余额 元' page=4",
+          "obs_len": 648,
+          "elapsed": 1.8,
+          "obs_preview": "[search] q='期末现金及现金等价物余额 元' terms=['期末现金及现金等价物余额', '元'] matched=37 docs | page 4/4 (showing 1; ranked by same-table co-occurrence then keyword proximity)\ndoc_R07896 | 关于未来穿戴健康科技股份有限公司 | Finance & Economics | zh | 439735 chars | counts=[1, 8",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"期末现金及现金等价物余额 元\",\"page\":4}"
+        },
+        {
+          "turn": 5,
+          "action": "search",
+          "args": "q='期末现金及现金等价物余额 2024年' page=1",
+          "obs_len": 6135,
+          "elapsed": 0.9,
+          "obs_preview": "[search] q='期末现金及现金等价物余额 2024年' terms=['期末现金及现金等价物余额', '2024年'] matched=26 docs | page 1/3 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R01087 | 重大风险提示 | Architecture, Construction | zh | 517692 chars | counts",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"期末现金及现金等价物余额 2024年\",\"page\":1}"
+        },
+        {
+          "turn": 6,
+          "action": "find",
+          "args": "doc=doc_R04655 q='期末现金及现金等价物余额 单位'",
+          "obs_len": 1865,
+          "elapsed": 3.3,
+          "obs_preview": "[find] doc_R04655 q='期末现金及现金等价物余额 单位': 7 occurrences; showing first 5\n@2699 [单位] ,第一上海预测 股价表现 ![019401b7-879c-705e-a43e-e4941cc1b92d_0_1095_1733_456_367_0.jpg](images/019401b7-879c-705e-a43e-e4941cc1b92d_0_1095_1733_456_367_0.jpg) 来源:彭博 ## ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04655\",\"q\":\"期末现金及现金等价物余额 单位\"}"
+        },
+        {
+          "turn": 7,
+          "action": "find",
+          "args": "doc=doc_R01962 q='单位 元 期末现金及现金等价物余额'",
+          "obs_len": 3075,
+          "elapsed": 3.6,
+          "obs_preview": "[find] doc_R01962 q='单位 元 期末现金及现金等价物余额': 772 occurrences; showing first 8\n@444 [元] 构成公司对投资者的实质承诺，投资者及相关人士均应对此保持足够的风险认识，并且应当理解计划、预测与承诺之间的差异。 公司已在本报告“第三节 管理层讨论与分析”之“十一、公司未来发展的展望”部分，对可能面临的风险进行详细描述，敬请投资者注意投资风险。 公司经本次董事会审议通过的利润分配预案为：以107,398,200",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R01962\",\"q\":\"单位 元 期末现金及现金等价物余额\"}"
+        },
+        {
+          "turn": 8,
+          "action": "read",
+          "args": "doc=doc_R01962 offset=159700 limit=1200",
+          "obs_len": 1280,
+          "elapsed": 1.0,
+          "obs_preview": "d></tr><tr><td>偿还债务支付的现金</td><td></td><td></td></tr><tr><td>分配股利、利润或偿付利息支付的现金</td><td>64, 855, 910.79</td><td>53, 333, 350.00</td></tr><tr><td>其中:子公司支付给少数股东的股利、利润</td><td></td><td></td></tr><tr><td>支付其他与筹资活动有关的现金</td><td>22, 436, 420.44</td",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R01962\",\"offset\":159700,\"limit\":1200}"
+        },
+        {
+          "turn": 9,
+          "action": "find",
+          "args": "doc=doc_R01962 q='单位:元 合并现金流量表'",
+          "obs_len": 3121,
+          "elapsed": 0.9,
+          "obs_preview": "[find] doc_R01962 q='单位:元 合并现金流量表': 12 occurrences; showing first 8\n@19898 [单位:元] 得相应的产品性能得到进一步的提升。 ### (三) 现金流量情况 15 --- 浙江亿田智能厨电股份有限公司 2022 年年度报告全文 2022年度,公司经营活动产生的现金流量净额为16,438.25万元,同比减少41.25%,主要系本期支付的货款及广告费用等增加所致。 ## 2、收入与成本 ### (1) 营业收",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R01962\",\"q\":\"单位:元 合并现金流量表\"}"
+        },
+        {
+          "turn": 10,
+          "action": "find",
+          "args": "doc=doc_R01962 q='合并现金流量表 单位：元'",
+          "obs_len": 3106,
+          "elapsed": 1.1,
+          "obs_preview": "[find] doc_R01962 q='合并现金流量表 单位：元': 223 occurrences; showing first 8\n@6540 [单位：元] /td><td>0.00</td></tr><tr><td>支付的永续债利息(元)</td><td>0.00</td></tr><tr><td>用最新股本计算的全面摊薄每股收益(元/股)</td><td>1.9527</td></tr></table> 7 --- 浙江亿田智能厨电股份有限公司 2022 年年度报告",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R01962\",\"q\":\"合并现金流量表 单位：元\"}"
+        },
+        {
+          "turn": 11,
+          "action": "search",
+          "args": "q='期末现金及现金等价物余额 2024年 元' page=2",
+          "obs_len": 6200,
+          "elapsed": 1.1,
+          "obs_preview": "[search] q='期末现金及现金等价物余额 2024年 元' terms=['期末现金及现金等价物余额', '2024年', '元'] matched=26 docs | page 2/3 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R04655 | 宁德时代(300750.SZ) | Finance & Economics | zh | 11193 chars ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"期末现金及现金等价物余额 2024年 元\",\"page\":2}"
+        },
+        {
+          "turn": 12,
+          "action": "find",
+          "args": "doc=doc_R02192 q='合并现金流量表 单位：元'",
+          "obs_len": 3101,
+          "elapsed": 1.4,
+          "obs_preview": "[find] doc_R02192 q='合并现金流量表 单位：元': 146 occurrences; showing first 8\n@9068 [单位：元] 北京市朝阳区景辉街16号院1号楼泰康集团大厦11层</td></tr><tr><td>签字的保荐代表人姓名</td><td>张帅、李立波</td></tr><tr><td>持续督导的期间</td><td>2023年11月20日至2024年12月31日</td></tr></table> # 七、近三年主要会计数据和",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02192\",\"q\":\"合并现金流量表 单位：元\"}"
+        },
+        {
+          "turn": 13,
+          "action": "read",
+          "args": "doc=doc_R02192 offset=162800 limit=700",
+          "obs_len": 780,
+          "elapsed": 5.4,
+          "obs_preview": "流出小计</td><td></td><td>9,480,262,369.81</td><td>5,697,568,845.91</td></tr><tr><td>筹资活动产生的现金流量净额</td><td></td><td>-880,786,979.22</td><td>6,592,318,000.01</td></tr><tr><td>四、汇率变动对现金及现金等价物的影响</td><td></td><td>1,863,855.22</td><td>5,206,311.45<",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02192\",\"offset\":162800,\"limit\":700}"
+        },
+        {
+          "turn": 14,
+          "action": "read",
+          "args": "doc=doc_R02192 offset=162400 limit=500",
+          "obs_len": 580,
+          "elapsed": 1.1,
+          "obs_preview": "12,289,886,845.92</td></tr><tr><td>偿还债务支付的现金</td><td></td><td>8,121,333,694.61</td><td>3,650,248,253.23</td></tr><tr><td>分配股利、利润或偿付利息支付的现金</td><td></td><td>624,792,049.92</td><td>786,201,747.14</td></tr><tr><td>其中:子公司支付给少数股东的股利、利润</td><td><",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02192\",\"offset\":162400,\"limit\":500}"
+        }
+      ]
+    },
+    {
+      "qid": "Q017",
+      "template": "X5",
+      "claim": "在同一张表格内以相同金额单位同时给出2022年为正值的分配股利、利润或偿付利息支付的现金与经营活动产生的现金流量净额的档案中，各档案分配股利、利润或偿付利息支付的现金占经营活动产生的现金流量净额的比重最高约为40.55%。",
+      "turns": 14,
+      "seconds": 36.4,
+      "answer": null,
+      "error": "max_turns_exhausted",
+      "trace": [
+        {
+          "turn": 1,
+          "action": "search",
+          "args": "q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额' page=1",
+          "obs_len": 6469,
+          "elapsed": 1.1,
+          "obs_preview": "[search] q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额' terms=['分配股利、利润或偿付利息支付的现金', '经营活动产生的现金流量净额'] matched=31 docs | page 1/3 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02056 | 本公司声明 | Business, Management, Mark | z",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额\",\"page\":1}"
+        },
+        {
+          "turn": 2,
+          "action": "search",
+          "args": "q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额' page=2",
+          "obs_len": 6480,
+          "elapsed": 4.3,
+          "obs_preview": "[search] q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额' terms=['分配股利、利润或偿付利息支付的现金', '经营活动产生的现金流量净额'] matched=31 docs | page 2/3 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R00923 | 2024年年度报告 | Agriculture, Resources & E",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额\",\"page\":2}"
+        },
+        {
+          "turn": 3,
+          "action": "search",
+          "args": "q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额' page=3",
+          "obs_len": 3826,
+          "elapsed": 1.9,
+          "obs_preview": "[search] q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额' terms=['分配股利、利润或偿付利息支付的现金', '经营活动产生的现金流量净额'] matched=31 docs | page 3/3 (showing 7; ranked by same-table co-occurrence then keyword proximity)\ndoc_R01964 | 2023年半年度报告 | Business, Management, Mark",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额\",\"page\":3}"
+        },
+        {
+          "turn": 4,
+          "action": "find",
+          "args": "doc=doc_R01441 q='分配股利、利润或偿付利息支付的现金'",
+          "obs_len": 945,
+          "elapsed": 1.5,
+          "obs_preview": "[find] doc_R01441 q='分配股利、利润或偿付利息支付的现金': 2 occurrences; showing first 2\n@289881 [分配股利、利润或偿付利息支付的现金] d></td></tr><tr><td>吸收投资收到的现金</td><td>126,100.00</td><td>-</td></tr><tr><td>筹资活动现金流入小计</td><td>126,100.00</td><td>-</td></tr><tr><td>偿还债务支付的",
+          "resp_preview": "This is a complex claim requiring me to find all documents where both items appear in the same table with 2022 positive values, then compute ratios. Let me examine the candidate documents.\n\n{\"action\":\"find\",\"doc_id\":\"doc_R01441\",\"q\":\"分配股利、利润或偿付利息支付的现金\"}"
+        },
+        {
+          "turn": 5,
+          "action": "read",
+          "args": "doc=doc_R01441 offset=327800 limit=2500",
+          "obs_len": 2580,
+          "elapsed": 3.0,
+          "obs_preview": "td><td><strong>9,218.57</strong></td><td><strong>17,094.46</strong></td><td><strong>1,381.39</strong></td></tr><tr><td><strong>投资活动产生的现金流量净额</strong></td><td><strong>-3,607.98</strong></td><td><strong>-17,081.32</strong></td><td><strong>-1,",
+          "resp_preview": "Let me look at the second occurrence in doc_R01441 which has 3 years of data, to find the table header.\n\n{\"action\":\"read\",\"doc_id\":\"doc_R01441\",\"offset\":327800,\"limit\":2500}"
+        },
+        {
+          "turn": 6,
+          "action": "find",
+          "args": "doc=doc_R01441 q='经营活动产生的现金流量净额'",
+          "obs_len": 1714,
+          "elapsed": 1.2,
+          "obs_preview": "[find] doc_R01441 q='经营活动产生的现金流量净额': 4 occurrences; showing first 4\n@289185 [经营活动产生的现金流量净额] >支付的各项税费</td><td>298.39</td><td>306.82</td></tr><tr><td>支付其他与经营活动有关的现金</td><td>100.00</td><td>334.81</td></tr><tr><td>经营活动现金流出小计</td><td>1,913.89</t",
+          "resp_preview": "I need to find the 经营活动产生的现金流量净额 in this same table. Let me search within doc_R01441.\n\n{\"action\":\"find\",\"doc_id\":\"doc_R01441\",\"q\":\"经营活动产生的现金流量净额\"}"
+        },
+        {
+          "turn": 7,
+          "action": "read",
+          "args": "doc=doc_R01441 offset=326750 limit=400",
+          "obs_len": 480,
+          "elapsed": 3.2,
+          "obs_preview": "/td><td>247.95</td><td>286.97</td><td>761.79</td></tr><tr><td>支付其他与经营活动有关的现金</td><td>11,317.67</td><td>12,519.33</td><td>84,522.02</td></tr><tr><td><strong>经营活动现金流出小计</strong></td><td><strong>18,193.44</strong></td><td><strong>20,307.08</st",
+          "resp_preview": "Let me find the table header for the 3-year cash flow table in doc_R01441 to confirm which column is 2022.\n\n{\"action\":\"read\",\"doc_id\":\"doc_R01441\",\"offset\":326750,\"limit\":400}"
+        },
+        {
+          "turn": 8,
+          "action": "read",
+          "args": "doc=doc_R01441 offset=326900 limit=1800",
+          "obs_len": 1880,
+          "elapsed": 4.3,
+          "obs_preview": "trong>经营活动现金流出小计</strong></td><td><strong>18,193.44</strong></td><td><strong>20,307.08</strong></td><td><strong>92,810.61</strong></td></tr><tr><td><strong>经营活动产生的现金流量净额</strong></td><td><strong>15,275.50</strong></td><td><strong>9,701.48</",
+          "resp_preview": "The table at @327056 has 经营活动产生的现金流量净额 and the one at @328573 has 分配股利... Let me verify they're in the same table by reading between them.\n\n{\"action\":\"read\",\"doc_id\":\"doc_R01441\",\"offset\":326900,\"limit\":1800}"
+        },
+        {
+          "turn": 9,
+          "action": "read",
+          "args": "doc=doc_R06802 offset=332900 limit=2400",
+          "obs_len": 2480,
+          "elapsed": 1.4,
+          "obs_preview": "d>311,591,432.15</td><td>296,888,774.37</td><td>271,111,158.44</td><td>442,065,583.35</td></tr><tr><td>经营活动产生的现金流量净额</td><td>5,010,865.41</td><td>104,177,682.97</td><td>109,689,851.31</td><td>32,613,086.84</td></tr></tbody></table>\n\n268\n\n--",
+          "resp_preview": "This is a complex multi-document computation. Let me examine the candidate documents that have both items in the same table. Let me check doc_R06802 first.\n\n{\"action\":\"read\",\"doc_id\":\"doc_R06802\",\"offset\":332900,\"limit\":2400}"
+        },
+        {
+          "turn": 10,
+          "action": "find",
+          "args": "doc=doc_R01087 q='分配股利、利润或偿付利息支付的现金'",
+          "obs_len": 1351,
+          "elapsed": 1.2,
+          "obs_preview": "[find] doc_R01087 q='分配股利、利润或偿付利息支付的现金': 3 occurrences; showing first 3\n@241942 [分配股利、利润或偿付利息支付的现金] ong></td><td><strong>55,947.14</strong></td><td><strong>55,161.45</strong></td></tr><tr><td>偿还债务支付的现金</td><td>-</td><td>500.00</td><td>14,04",
+          "resp_preview": "Let me check doc_R01087 which is in the Architecture, Construction domain.\n\n{\"action\":\"find\",\"doc_id\":\"doc_R01087\",\"q\":\"分配股利、利润或偿付利息支付的现金\"}"
+        },
+        {
+          "turn": 11,
+          "action": "read",
+          "args": "doc=doc_R01087 offset=240500 limit=2200",
+          "obs_len": 2280,
+          "elapsed": 3.7,
+          "obs_preview": "活动现金流出小计</td><td>1,321.19</td><td>625.60</td><td>291.03</td><td>192.44</td></tr><tr><td>经营活动产生的现金流量净额</td><td>6,364.95</td><td>212.24</td><td>-286.53</td><td>3,745.92</td></tr><tr><td>二、投资活动产生的现金流量:</td><td></td><td></td><td></td><td></td><",
+          "resp_preview": "Let me look at the table around @241942 in doc_R01087 to find 经营活动产生的现金流量净额 and headers.\n\n{\"action\":\"read\",\"doc_id\":\"doc_R01087\",\"offset\":240500,\"limit\":2200}"
+        },
+        {
+          "turn": 12,
+          "action": "find",
+          "args": "doc=doc_R02141 q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额'",
+          "obs_len": 2516,
+          "elapsed": 1.6,
+          "obs_preview": "[find] doc_R02141 q='分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额': 6 occurrences; showing first 6\n@163 [经营活动产生的现金流量净额] <!-- pages 1-5 --> 上海璞泰来新能源科技股份有限公司2025年第一季度报告 <table><tr><td>归属于上市公司股东的扣除非经常性损益的净利润</td><td>474,019,334.54</td><td>418,751,274.86</t",
+          "resp_preview": "This is a large multi-document computation. Let me check the remaining candidate documents that have both items in the same table. Let me look at doc_R02141, doc_R00923, and doc_R06412.\n\n{\"action\":\"find\",\"doc_id\":\"doc_R02141\",\"q\":\"分配股利、利润或偿付利息支付的现金 经营活动产生的现金流量净额\"}"
+        },
+        {
+          "turn": 13,
+          "action": "read",
+          "args": "doc=doc_R06412 offset=153400 limit=900",
+          "obs_len": 980,
+          "elapsed": 1.7,
+          "obs_preview": "金流量分析\n\n报告期内，公司的现金流量情况如下：\n\n单位：万元\n\n<table><thead><tr><td>项目</td><td>2022年度</td><td>2021年度</td><td>2020年度</td></tr></thead><tbody><tr><td>经营活动产生的现金流量净额</td><td>12,373.33</td><td>17,837.60</td><td>22,472.01</td></tr><tr><td>投资活动产生的现金流量净额</td><t",
+          "resp_preview": "This is a complex multi-document computation. Let me check doc_R06412 which has 2022年度 in the same table as both items.\n\n{\"action\":\"read\",\"doc_id\":\"doc_R06412\",\"offset\":153400,\"limit\":900}"
+        },
+        {
+          "turn": 14,
+          "action": "find",
+          "args": "doc=doc_R00923 q='分配股利、利润或偿付利息支付的现金'",
+          "obs_len": 945,
+          "elapsed": 1.3,
+          "obs_preview": "[find] doc_R00923 q='分配股利、利润或偿付利息支付的现金': 2 occurrences; showing first 2\n@198455 [分配股利、利润或偿付利息支付的现金] 94.08</td></tr><tr><td>筹资活动现金流入小计</td><td>17,276,106,492.82</td><td>12,075,899,363.40</td></tr><tr><td>偿还债务支付的现金</td><td>9,911,234,205.31</t",
+          "resp_preview": "doc_R06412's 经营活动 table and 分配股利 are in different tables, so it doesn't qualify. Let me check doc_R00923 which had both items with tables_with_all=2.\n\n{\"action\":\"find\",\"doc_id\":\"doc_R00923\",\"q\":\"分配股利、利润或偿付利息支付的现金\"}"
+        }
+      ]
+    },
+    {
+      "qid": "Q049",
+      "template": "X2",
+      "claim": "Among the archives reporting Gross profit margin in % for 2024E, the highest and lowest values differ by about 39.00 percentage points.",
+      "turns": 14,
+      "seconds": 49.3,
+      "answer": null,
+      "error": "max_turns_exhausted",
+      "trace": [
+        {
+          "turn": 1,
+          "action": "search",
+          "args": "q='Gross profit margin 2024E %' page=1",
+          "obs_len": 6504,
+          "elapsed": 0.8,
+          "obs_preview": "[search] q='Gross profit margin 2024E %' terms=['Gross', 'profit', 'margin', '2024E', '%'] matched=17 docs | page 1/2 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R05081 | Maxscend (300782 CH) | Finance & Econ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"Gross profit margin 2024E %\",\"page\":1}"
+        },
+        {
+          "turn": 2,
+          "action": "search",
+          "args": "q='Gross profit margin 2024E %' page=2",
+          "obs_len": 2706,
+          "elapsed": 1.2,
+          "obs_preview": "[search] q='Gross profit margin 2024E %' terms=['Gross', 'profit', 'margin', '2024E', '%'] matched=17 docs | page 2/2 (showing 5; ranked by same-table co-occurrence then keyword proximity)\ndoc_R06071 | Foreword | Finance & Economics | en | ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"Gross profit margin 2024E %\",\"page\":2}"
+        },
+        {
+          "turn": 3,
+          "action": "find",
+          "args": "doc=doc_R05081 q='Gross profit margin 2024E'",
+          "obs_len": 3181,
+          "elapsed": 2.9,
+          "obs_preview": "[find] doc_R05081 q='Gross profit margin 2024E': 47 occurrences; showing first 8\n@860 [profit] impairment loss. Although Maxscend's LT growth prospects remain intact, we downgrade the stock to HOLD on ST pain from business transformation (f",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05081\",\"q\":\"Gross profit margin 2024E\"}"
+        },
+        {
+          "turn": 4,
+          "action": "find",
+          "args": "doc=doc_R03201 q='Gross profit margin 2024E'",
+          "obs_len": 3187,
+          "elapsed": 0.8,
+          "obs_preview": "[find] doc_R03201 q='Gross profit margin 2024E': 45 occurrences; showing first 8\n@437 [profit] MB19.6bn (a record quarterly revenue since 2020), up 28.7% YoY/12.9% QoQ, beating Bloomberg consensus by 16%. GPM was 11% vs. 9.2%/9.7% in 1Q/2Q2",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03201\",\"q\":\"Gross profit margin 2024E\"}"
+        },
+        {
+          "turn": 5,
+          "action": "find",
+          "args": "doc=doc_R06491 q='Gross profit margin 2024E'",
+          "obs_len": 3189,
+          "elapsed": 1.8,
+          "obs_preview": "[find] doc_R06491 q='Gross profit margin 2024E': 51 occurrences; showing first 8\n@454 [profit] . This downturn was primarily due to a challenging domestic market environment, marked by stringent industry regulations and delays in equipment ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R06491\",\"q\":\"Gross profit margin 2024E\"}"
+        },
+        {
+          "turn": 6,
+          "action": "search",
+          "args": "q='Gross profit margin (%) 2024E' page=1",
+          "obs_len": 6438,
+          "elapsed": 1.3,
+          "obs_preview": "[search] q='Gross profit margin (%) 2024E' terms=['Gross', 'profit', 'margin', '(%)', '2024E'] matched=14 docs | page 1/2 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R06491 | United Imaging (688271 CH) | Fina",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"Gross profit margin (%) 2024E\",\"page\":1}"
+        },
+        {
+          "turn": 7,
+          "action": "find",
+          "args": "doc=doc_R05633 q='Gross profit margin 2024E'",
+          "obs_len": 3125,
+          "elapsed": 1.1,
+          "obs_preview": "[find] doc_R05633 q='Gross profit margin 2024E': 34 occurrences; showing first 8\n@137 [profit] 研究报告 Research Report 21 Oct 2024 # 新洋丰 Xinyangfeng Agricultural Technology (000902 CH) 前三季度扣非后净利润同比增长 10.57%,销售毛利率逐步提升 Recurring net profit up 10",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05633\",\"q\":\"Gross profit margin 2024E\"}"
+        },
+        {
+          "turn": 8,
+          "action": "find",
+          "args": "doc=doc_R05633 q='Gross profit margin'",
+          "obs_len": 3132,
+          "elapsed": 1.0,
+          "obs_preview": "[find] doc_R05633 q='Gross profit margin': 28 occurrences; showing first 8\n@137 [profit] 研究报告 Research Report 21 Oct 2024 # 新洋丰 Xinyangfeng Agricultural Technology (000902 CH) 前三季度扣非后净利润同比增长 10.57%,销售毛利率逐步提升 Recurring net profit up 10.57% Y",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05633\",\"q\":\"Gross profit margin\"}"
+        },
+        {
+          "turn": 9,
+          "action": "find",
+          "args": "doc=doc_R05633 q='Gross profit margin (%)'",
+          "obs_len": 3126,
+          "elapsed": 0.9,
+          "obs_preview": "[find] doc_R05633 q='Gross profit margin (%)': 30 occurrences; showing first 8\n@137 [profit] 研究报告 Research Report 21 Oct 2024 # 新洋丰 Xinyangfeng Agricultural Technology (000902 CH) 前三季度扣非后净利润同比增长 10.57%,销售毛利率逐步提升 Recurring net profit up 10.5",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05633\",\"q\":\"Gross profit margin (%)\"}"
+        },
+        {
+          "turn": 10,
+          "action": "find",
+          "args": "doc=doc_R02781 q='Gross profit margin 2024E'",
+          "obs_len": 3168,
+          "elapsed": 0.9,
+          "obs_preview": "[find] doc_R02781 q='Gross profit margin 2024E': 25 occurrences; showing first 8\n@1869 [2024E] 分别为 0.66/0.84/1.03 元,参考同行业公司估值水平, 给予其 2024 年 28 倍 PE,对应目标价 18.48 元,给予“优于大市”评级。 - 风险提示。下游整车销量不及预期; 原材料价格大幅上涨; 新业务开发不及预期。 主要财务数据及预测 <table><tr><td/",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02781\",\"q\":\"Gross profit margin 2024E\"}"
+        },
+        {
+          "turn": 11,
+          "action": "find",
+          "args": "doc=doc_R02781 q='Gross profit margin (%)'",
+          "obs_len": 3147,
+          "elapsed": 1.0,
+          "obs_preview": "[find] doc_R02781 q='Gross profit margin (%)': 28 occurrences; showing first 8\n@2017 [(%)] /><td>2022</td><td>2023</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>营业收入(百万元)</td><td>535</td><td>591</td><td>804</td><td>1041</td><td",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02781\",\"q\":\"Gross profit margin (%)\"}"
+        },
+        {
+          "turn": 12,
+          "action": "find",
+          "args": "doc=doc_R03778 q='Gross profit margin 2024E'",
+          "obs_len": 3171,
+          "elapsed": 21.3,
+          "obs_preview": "[find] doc_R03778 q='Gross profit margin 2024E': 13 occurrences; showing first 8\n@2003 [2024E] .1%。我们选取速冻、烘焙类食品企业作可比公司, PE 估值方法:给予 2024 年 22 倍 PE (原为 20x),对应目标价 20.0 元(-13%)。维持“优于大市”评级。 风险提示:食品安全风险、市场经营风险、原材料价格上涨风险。 主要财务数据及预测 <table><tr><td",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03778\",\"q\":\"Gross profit margin 2024E\"}"
+        },
+        {
+          "turn": 13,
+          "action": "find",
+          "args": "doc=doc_R03778 q='Gross profit margin (%)'",
+          "obs_len": 3147,
+          "elapsed": 0.9,
+          "obs_preview": "[find] doc_R03778 q='Gross profit margin (%)': 31 occurrences; showing first 8\n@2154 [(%)] td>2022</td><td>2023</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>营业收入(百万元)</td><td>4112</td><td>4901</td><td>5197</td><td>5790</td><td",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03778\",\"q\":\"Gross profit margin (%)\"}"
+        },
+        {
+          "turn": 14,
+          "action": "find",
+          "args": "doc=doc_R02811 q='Gross profit margin 2024E'",
+          "obs_len": 3128,
+          "elapsed": 1.1,
+          "obs_preview": "[find] doc_R02811 q='Gross profit margin 2024E': 25 occurrences; showing first 8\n@141 [profit] 研究报告 Research Report 11 Dec 2024 # 联科科技 Shandong Link Science and Technology (001207 CH) 传统主业盈利提升,导电炭黑有望实现进口替代 Traditional Main Business Profits ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02811\",\"q\":\"Gross profit margin 2024E\"}"
+        }
+      ]
+    },
+    {
+      "qid": "Q008",
+      "template": "X8",
+      "claim": "在档案的表格中以万元为单位给出2019年「利润总额」正值的档案中，数值最高的档案占这些档案「利润总额」合计的约62.90%。",
+      "turns": 14,
+      "seconds": 65.6,
+      "answer": null,
+      "error": "max_turns_exhausted",
+      "trace": [
+        {
+          "turn": 1,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=1",
+          "obs_len": 5981,
+          "elapsed": 0.8,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 1/36 (showing 12)\ndoc_R00081 | 目录22. 关于核心技术及来源33. 关于持续经营能力85. 关于股份代持及相关股权 | Technology, Software & Man | 751795 chars | counts=",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":1}"
+        },
+        {
+          "turn": 2,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=2",
+          "obs_len": 5975,
+          "elapsed": 1.8,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 2/36 (showing 12)\ndoc_R01639 | (1)经济效益分析 | Architecture, Construction | 62252 chars | counts=[1, 26, 4]\n   ...户执行居民供热价格为19元/m²;",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":2}"
+        },
+        {
+          "turn": 3,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=3",
+          "obs_len": 6047,
+          "elapsed": 3.1,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 3/36 (showing 12)\ndoc_R02108 | 问题1. 关于标的资产经营业绩 | Business, Management, Mark | 255178 chars | counts=[10, 245, 26]\n   ...(5)本次收益",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":3}"
+        },
+        {
+          "turn": 4,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=4",
+          "obs_len": 6030,
+          "elapsed": 5.1,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 4/36 (showing 12)\ndoc_R02300 | （1）粮油、食品类 | Business, Management, Mark | 294755 chars | counts=[6, 31, 2]\n   ...计算,不包括补贴收入、营业外收入",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":4}"
+        },
+        {
+          "turn": 5,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=5",
+          "obs_len": 6027,
+          "elapsed": 1.1,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 5/36 (showing 12)\ndoc_R02544 | 中材科技(002080) 现金流显著改善, 多元化投资收购助力公司拓宽市场 | Finance & Economics | 15723 chars | counts=[1, 8, 2]\n   ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":5}"
+        },
+        {
+          "turn": 6,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=6",
+          "obs_len": 6025,
+          "elapsed": 1.9,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 6/36 (showing 12)\ndoc_R02726 | 中银研究产品系列 | Finance & Economics | 28552 chars | counts=[1, 7, 3]\n   ...润损失。在其他条件(如提前还贷比例)不变的情况下, ",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":6}"
+        },
+        {
+          "turn": 7,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=7",
+          "obs_len": 5975,
+          "elapsed": 1.2,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 7/36 (showing 12)\ndoc_R02930 | 证券研究报告 | Finance & Economics | 37370 chars | counts=[1, 16, 4]\n   ...<tr><td>其他非经营损益</td><td>0.0",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":7}"
+        },
+        {
+          "turn": 8,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=8",
+          "obs_len": 5933,
+          "elapsed": 1.3,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 8/36 (showing 12)\ndoc_R03103 | 丽珠集团(000513)医药生物 | Finance & Economics | 78541 chars | counts=[1, 35, 20]\n   ...其他非经营损益</td><td>",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":8}"
+        },
+        {
+          "turn": 9,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=9",
+          "obs_len": 5988,
+          "elapsed": 2.9,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 9/36 (showing 12)\ndoc_R03301 | 长安汽车(000625)公司研究报告 | Finance & Economics | 54905 chars | counts=[1, 33, 17]\n   ...><td>54.39</td",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":9}"
+        },
+        {
+          "turn": 10,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=10",
+          "obs_len": 5953,
+          "elapsed": 5.3,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 10/36 (showing 12)\ndoc_R03564 | 拓荆科技(688072.SH) 薄膜沉积设备领军者,技术创新步伐加快 | Finance & Economics | 34637 chars | counts=[1, 6, 3]\n   ..",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":10}"
+        },
+        {
+          "turn": 11,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=11",
+          "obs_len": 5949,
+          "elapsed": 2.2,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 11/36 (showing 12)\ndoc_R03784 | 业绩略低于预期,依然看好未来成长 | Finance & Economics | 12312 chars | counts=[1, 5, 1]\n   ...r><tr><td>营业外支出</",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":11}"
+        },
+        {
+          "turn": 12,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=12",
+          "obs_len": 5977,
+          "elapsed": 7.9,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 12/36 (showing 12)\ndoc_R03949 | 聚氨酯 CPU 全国单项冠军, 技术+产业链共建竞争优势 | Finance & Economics | 61814 chars | counts=[1, 19, 6]\n   ...tr><",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":12}"
+        },
+        {
+          "turn": 13,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=13",
+          "obs_len": 5834,
+          "elapsed": 6.0,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 13/36 (showing 12)\ndoc_R04169 | 政策持续出台, 煤炭周期弹性与稳健红利双逻辑 | Finance & Economics | 40087 chars | counts=[2, 2, 1]\n   ...务报告进行追溯调整,对",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":13}"
+        },
+        {
+          "turn": 14,
+          "action": "search",
+          "args": "q='利润总额 万元 2019' page=14",
+          "obs_len": 5945,
+          "elapsed": 2.1,
+          "obs_preview": "[search] q='利润总额 万元 2019' terms=['利润总额', '万元', '2019'] matched=424 docs (too broad; showing doc_id order) | page 14/36 (showing 12)\ndoc_R04356 | 汽车电子业务有望成为公司新的增长极 | Finance & Economics | 33246 chars | counts=[1, 20, 1]\n   ...r><tr><td>营业外支出",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"利润总额 万元 2019\",\"page\":14}"
+        }
+      ]
+    }
+  ]
+}

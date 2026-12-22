@@ -501,6 +501,93 @@ def execute_program(program: list[dict], fg: FactGraph, fill: bool = True):
                                   "m_hi": float(hi["value"]), "m_lo": float(lo["value"]),
                                   "n_hi": float(nhi["value"]), "n_lo": float(nlo["value"]),
                                   "n_docs": len(rows)}
+        elif op == "sel_cross_doc_stats":
+            a = step["args"]
+            rows = _facts_at(fg, a["metric"], a["period"])
+            if any(r["unit"] != a["unit"] for r in rows):
+                raise ValueError("unit mismatch across docs at period")
+            by = _strict_doc_rows(rows)
+            if any(len(v) != 1 for v in by.values()):
+                raise ValueError("duplicate facts across docs")
+            if not (a.get("min_docs", 3) <= len(rows) <= a.get("max_docs", 6)):
+                raise ValueError(f"cross-doc stats group size {len(rows)} out of range")
+            vals = [float(r["value"]) for r in rows]
+            if any(v <= 0 for v in vals):
+                raise ValueError("non-positive value in stats group")
+            hi = max(rows, key=lambda r: float(r["value"]))
+            lo = min(rows, key=lambda r: float(r["value"]))
+            total = sum(vals)
+            px = step["out"]
+            env[px + "_n"] = len(rows)
+            env[px + "_sum"] = total
+            env[px + "_mean"] = total / len(rows)
+            env[px + "_max"] = float(hi["value"])
+            env[px + "_min"] = float(lo["value"])
+            env[px + "_range"] = float(hi["value"]) - float(lo["value"])
+            env[px + "_midrange"] = (float(hi["value"]) + float(lo["value"])) / 2.0
+            env[px + "_top_share"] = float(hi["value"]) / total * 100.0
+            env[px + "_sum_minus_max"] = total - float(hi["value"])
+            env[px + "_top_doc"] = hi["doc_id"]
+            env[px + "_top_fact"] = hi["fact_id"]
+            env[px + "_max_fact"] = hi["fact_id"]
+            env[px + "_min_fact"] = lo["fact_id"]
+            evidence += [r["fact_id"] for r in rows]
+            if fill:
+                step["scanned"] = [r["fact_id"] for r in rows]
+                step["result"] = {
+                    "n_docs": len(rows), "sum": total, "mean": total / len(rows),
+                    "max": float(hi["value"]), "min": float(lo["value"]),
+                    "max_fact": hi["fact_id"], "min_fact": lo["fact_id"],
+                    "top_doc": hi["doc_id"], "top_fact": hi["fact_id"],
+                    "top_share": float(hi["value"]) / total * 100.0,
+                    "range": float(hi["value"]) - float(lo["value"]),
+                    "midrange": (float(hi["value"]) + float(lo["value"])) / 2.0,
+                }
+        elif op == "sel_cross_doc_growth_stats":
+            a = step["args"]
+            rows0 = _facts_at(fg, a["metric"], a["p0"])
+            rows1 = _facts_at(fg, a["metric"], a["p1"])
+            if any(r["unit"] != a["unit"] for r in rows0 + rows1):
+                raise ValueError("unit mismatch across docs")
+            by0, by1 = _strict_doc_rows(rows0), _strict_doc_rows(rows1)
+            scope = sorted(set(by0) & set(by1))
+            for d in scope:
+                if len(by0[d]) != 1 or len(by1[d]) != 1:
+                    raise ValueError(f"duplicate facts for {d} in growth stats group")
+                if by0[d][0]["table_idx"] != by1[d][0]["table_idx"]:
+                    raise ValueError(f"period facts from different tables for {d}")
+            if not (a.get("min_docs", 3) <= len(scope) <= a.get("max_docs", 6)):
+                raise ValueError(f"cross-doc growth stats group size {len(scope)} out of range")
+            items = []
+            for d in scope:
+                f0, f1 = by0[d][0], by1[d][0]
+                v0, v1 = float(f0["value"]), float(f1["value"])
+                if v0 <= 0 or v1 <= 0:
+                    raise ValueError("non-positive value in growth stats group")
+                items.append(((v1 - v0) / v0 * 100.0, d, f0, f1))
+            up = sum(1 for it in items if it[0] > 0)
+            down = sum(1 for it in items if it[0] < 0)
+            best = max(items, key=lambda it: it[0])
+            worst = min(items, key=lambda it: it[0])
+            px = step["out"]
+            env[px + "_n"] = len(scope)
+            env[px + "_n_up"] = up
+            env[px + "_n_down"] = down
+            env[px + "_max_growth"] = best[0]
+            env[px + "_min_growth"] = worst[0]
+            env[px + "_max_growth_doc"] = best[1]
+            env[px + "_min_growth_doc"] = worst[1]
+            env[px + "_max_growth_fact"] = best[3]["fact_id"]
+            env[px + "_min_growth_fact"] = worst[3]["fact_id"]
+            ev_rows = [by0[d][0] for d in scope] + [by1[d][0] for d in scope]
+            evidence += [r["fact_id"] for r in ev_rows]
+            if fill:
+                step["scanned"] = [r["fact_id"] for r in ev_rows]
+                step["result"] = {
+                    "n_docs": len(scope), "n_up": up, "n_down": down,
+                    "max_growth": best[0], "min_growth": worst[0],
+                    "max_growth_doc": best[1], "min_growth_doc": worst[1],
+                }
         elif op == "lookup":
             a = step["args"]
             metric = _resolve(a["metric"], env)
