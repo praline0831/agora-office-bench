@@ -634,6 +634,7 @@ def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=3072)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--no-think", action="store_true", help="disable Qwen thinking mode (enable_thinking=false)")
+    ap.add_argument("--chat-template-kwargs", default="", help="JSON object passed as vLLM chat_template_kwargs in request body")
     ap.add_argument("--binding-evidence", action="store_true", help="V3: require row-label + period + unit binding quotes")
     ap.add_argument("--tag", default="")
     ap.add_argument("--out", default="")
@@ -648,8 +649,12 @@ def main() -> None:
 
     archive = Archive(docs_list, workers=args.workers)
     llm = make_llm(args.llm, args.model, base_url=args.base_url, api_key=args.api_key)
-    if args.no_think:
-        llm.cfg.extra_body = {"enable_thinking": False}
+    if args.no_think or args.chat_template_kwargs:
+        llm.cfg.extra_body = {}
+        if args.no_think:
+            llm.cfg.extra_body["enable_thinking"] = False
+        if args.chat_template_kwargs:
+            llm.cfg.extra_body["chat_template_kwargs"] = json.loads(args.chat_template_kwargs)
     run_tag = args.tag or f"{llm.cfg.model.replace('/', '_')}_aca"
     out_dir = data_dir / "model_runs"
     out_dir.mkdir(parents=True, exist_ok=True)
