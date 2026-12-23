@@ -179,7 +179,7 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   - 22 道改动题（16 道 gold 变更 + 6 道仅措辞）在 `a2f9200` 上重跑，43 道未变题沿用 2026-12-22 基线结果（逐字段不变的 43 题）。
   - **14 轮（默认协议）**：strict **1/65（1.5%）**；5 题交卷，60 题 `max_turns_exhausted`（strict 为 Q053）。
   - **48 轮（扩展预算）**：strict **26/65（40.0%）**；55 题交卷，10 题 `max_turns_exhausted`；作答中差一步（判定+数值+单位对、证据/绑定不全）9 题、判错 9 题、判定对但数值/单位错 11 题；evidence_ok 32/55、binding_ok 14/55；平均 31.5 轮 / 50.5s 一题。
-  - 分判定：SUPPORTED 6/22、REFUTED 3/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 9/47（X10 2/5；X11/X3/X4/X7/X8/X9 各 1；X1/X2/X5/X6 为 0）。
+  - 分判定：SUPPORTED 6/22、REFUTED 3/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 9/47（X9/X10 各 2/5；X11/X3/X4/X7/X8 各 1；X1/X2/X5/X6 为 0）。
   - 完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t14_nonthink_20261223.json` / `qwen4-35b-a3b_v32_hard65_t48_nonthink_20261223.json`。2026-12-22 旧题库基线文件 `..._20261222.json` 保留作修订记录，不用于新题库评分。
 - **评审意见修订（2026-12-23）**：① 5 道 X7 题干补明伙伴指标"同一张表格中、同期间"，3 道 X4 写明"增速减增速"；
   ② 消除 8 对"只换数字/年份"的近重复题（替换 11 道跨档案题，另 1 处 X3 因语料仅 1 组合法数据组而不可避免），
