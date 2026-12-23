@@ -67,7 +67,7 @@
     "X2": 110,
     "X3": 5,
     "X4": 8,
-    "X5": 61,
+    "X5": 62,
     "X6": 11,
     "X7": 86,
     "X8": 55,
@@ -77,8 +77,8 @@
   },
   "u_candidates": 474,
   "skipped": {
-    "sensitive_metric": 593,
-    "exc": 624,
+    "sensitive_metric": 595,
+    "exc": 627,
     "true value 27.44 printed in doc": 1,
     "true value 1.52 printed in doc": 1,
     "true value 1.93 printed in doc": 1,
@@ -97,6 +97,16 @@
     "implausible magnitude 1549361778.48": 1
   },
   "skipped_detail": [
+    {
+      "template": "X5",
+      "key": "X5|主营业务利润|净利润|2021",
+      "reason": "exc:ValueError:non-positive ratio operand"
+    },
+    {
+      "template": "X5",
+      "key": "X5|主营业务利润|利润总额|2021",
+      "reason": "exc:ValueError:non-positive ratio operand"
+    },
     {
       "template": "X5",
       "key": "X5|主营业务利润|股东权益合计|2024E",
@@ -286,23 +296,13 @@
       "template": "X5",
       "key": "X5|净利润|资产总计|2022",
       "reason": "exc:ValueError:duplicate ('doc_R04210', 25, '资产总计', '2022') in ratio scan"
-    },
-    {
-      "template": "X5",
-      "key": "X5|净利润|资产总计|2023",
-      "reason": "exc:ValueError:duplicate ('doc_R05713', 2, '资产总计', '2023') in ratio scan"
-    },
-    {
-      "template": "X5",
-      "key": "X5|利息净收入|净利润|2024E",
-      "reason": "exc:ValueError:duplicate ('doc_R04669', 21, '净利润', '2024E') in ratio scan"
     }
   ],
   "max_quote": 700,
   "binding_spec": "essential: row_label+numeric anchor per gold fact; context: each distinct period/unit once",
   "docs_sha256": "2f1768a69da80194639c7195477dda4d115ea38418383163d036bdcfba3b3462",
-  "claims_sha256": "cbbf8adc5ad5660b98ce1cc1205250dda8083e9845f887924fd99a8f36f8460b",
-  "gold_sha256": "d0ef25bf71cbc631536bee1e36241273ea77d25d3f837f8216f9f8a7a7f06f10",
-  "questions_sha256": "747017d66f19082efd1764a9515cce5ff14e5bb062a0475e545e6c308627e18a",
+  "claims_sha256": "abd0bf41d6a4e834eac25ad4a7a217f5e4050f2fe7abab02214925c5b3d4fb5d",
+  "gold_sha256": "c3de639ded51e478428e4954f5b4117f9b63197da929f223472dbdc522902243",
+  "questions_sha256": "1ad948465f0763d2f65118595cde80c46f9b2baa76b773a0be4c4c17ca19649c",
   "qid_pins_sha256": "b740aea6ae4f5cf262000c9afc2baab6778a84f2cd2d5ce14bbe54aad000dd8f"
 }

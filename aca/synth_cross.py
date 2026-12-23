@@ -630,12 +630,17 @@ def gen_x7(ctx):
             {"op": "arith", "out": "ans", "expr": {"op": "ratio", "num": "x_n_hi", "den": "x_n_lo"}},
         ]
         ul = _unit_label(g["unit"], lang)
+        # If M takes negative values (e.g. "支付股利及利息"), "highest/lowest" is ambiguous
+        # unless the comparison is declared to use the signed values printed in the table.
+        signed = any(v < 0 for v in vals.values())
         if lang == "en":
-            text = (f"Among the archives reporting {M} in {ul} for {dp}, the {m} in the same table "
+            lead = "comparing the signed (algebraic) values printed in the table, " if signed else ""
+            text = (f"Among the archives reporting {M} in {ul} for {dp}, {lead}the {m} in the same table "
                     f"for {dp} of the archive with the highest {M} is about {{v}} that in the same "
                     f"table for {dp} of the archive with the lowest {M}.")
         else:
-            text = (f"在以{ul}披露{dp}{M}数值的档案中，{M}最高的档案在同一张表格中{dp}的{m}"
+            lead = "按表内带符号数值（代数值）比较，" if signed else ""
+            text = (f"在以{ul}披露{dp}{M}数值的档案中，{lead}{M}最高的档案在同一张表格中{dp}的{m}"
                     f"约为{M}最低的档案在同一张表格中{dp}的{m}的{{v}}。")
         fam = make_family(doc, "X7", "倍", f"跨档案{M}两端档案的{m}之比", P,
                           text, program, {"op": "ratio", "num": "x_n_lo", "den": "x_n_hi"},

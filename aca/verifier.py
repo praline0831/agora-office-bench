@@ -35,6 +35,7 @@ UNIT_ALIASES = {
     "百分点": "个百分点", "个百分点": "个百分点", "pp": "个百分点",
     "pct point": "个百分点", "pct points": "个百分点", "percentage point": "个百分点",
     "percentage points": "个百分点", "倍": "倍", "times": "倍", "次": "倍",
+    "份": "份", "个": "份", "家": "份",
 }
 
 

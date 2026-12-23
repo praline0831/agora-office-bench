@@ -97,7 +97,16 @@ def parse_number(text: str) -> tuple[float, bool] | None:
     pct = False
     if t.endswith("%"):
         pct, t = True, t[:-1].strip()
-    t = t.lstrip("$￥¥€£").replace(" ", "").replace(",", "")
+    t = t.lstrip("$￥¥€£").replace(" ", "")
+    if "," in t:
+        # OCR sometimes turns the decimal point into a comma ("8,316,37", "30,47").
+        # A thousands separator must have exactly 3 digits after each comma, so a final
+        # group of 1-2 digits can only be a decimal fraction -> treat that comma as '.'.
+        if re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+),\d{1,2}", t):
+            head, frac = t.rsplit(",", 1)
+            t = head.replace(",", "") + "." + frac
+        else:
+            t = t.replace(",", "")
     if not re.fullmatch(r"\d+(?:\.\d+)?", t):
         return None
     v = float(t)
