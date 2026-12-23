@@ -13,10 +13,10 @@
   "max_model_len": 393216,
   "pipeline_parallel_size": 4,
   "gpu_memory_utilization": 0.9,
-  "served_by": "vllm 0.35.0 / Qwen4-35B-A3B-FP8 / TRITON_ATTN / PP=4 on GPUs 0,4,6,7",
-  "dataset_ref": "a2f9200",
+  "served_by": "vllm 0.35.0 / Qwen4-35B-A3B-FP8 / TRITON_ATTN / PP=4 (first pass GPUs 0,4,6,7; second pass GPUs 3,4,5,6)",
+  "dataset_ref": "028cb86",
   "started_at": "2026-12-23T10:59:36",
-  "timestamp": "2026-12-23T11:05:44",
+  "timestamp": "2026-12-23T13:45:57",
   "rerun_qids": [
     "Q004",
     "Q006",
@@ -33,6 +33,7 @@
     "Q042",
     "Q043",
     "Q050",
+    "Q051",
     "Q052",
     "Q053",
     "Q055",
@@ -47,23 +48,24 @@
     "rerun22_qwen4_t48_s1.json",
     "rerun22_qwen4_t48_s2.json",
     "rerun22_qwen4_t48_s3.json",
-    "qwen4-35b-a3b_v32_hard65_t48_nonthink_20261222.json"
+    "qwen4-35b-a3b_v32_hard65_t48_nonthink_20261222.json",
+    "rerun3_qwen4_t48.json"
   ],
-  "note": "hard-65 baseline on hardened dataset a2f9200: 22 changed QIDs rerun 2026-12-23; 43 unchanged QIDs reused from 2026-12-22 baseline",
+  "note": "hard-65 baseline on 028cb86: first pass reran 22 changed QIDs on a2f9200; second pass reran Q004/Q013/Q051 on 028cb86; 43 unchanged QIDs reused from 2026-12-22 baseline",
   "summary": {
     "n": 65,
-    "answered": 55,
-    "no_answer": 10,
+    "answered": 54,
+    "no_answer": 11,
     "strict": 26,
     "strict_rate": 0.4,
     "answered_strict": 26,
     "answered_near_miss": 9,
     "answered_verdict_wrong": 9,
-    "answered_verdict_ok_value_or_unit_bad": 11,
-    "evidence_ok_among_answered": 32,
-    "binding_ok_among_answered": 14,
-    "mean_turns_answered": 31.5,
-    "mean_seconds_answered": 50.5,
+    "answered_verdict_ok_value_or_unit_bad": 10,
+    "evidence_ok_among_answered": 31,
+    "binding_ok_among_answered": 13,
+    "mean_turns_answered": 31.3,
+    "mean_seconds_answered": 44.7,
     "strict_ids": [
       "Q001",
       "Q002",
@@ -167,10 +169,10 @@
       },
       "X6": {
         "n": 3,
-        "answered": 3,
-        "no_answer": 0,
+        "answered": 2,
+        "no_answer": 1,
         "strict": 0,
-        "verdict_ok": 1,
+        "verdict_ok": 0,
         "evidence_ok": 0,
         "binding_ok": 0
       },
@@ -180,8 +182,8 @@
         "no_answer": 1,
         "strict": 1,
         "verdict_ok": 4,
-        "evidence_ok": 2,
-        "binding_ok": 2
+        "evidence_ok": 1,
+        "binding_ok": 1
       },
       "X8": {
         "n": 5,
@@ -210,7 +212,7 @@
       },
       "REFUTED": {
         "n": 25,
-        "answered": 19,
+        "answered": 18,
         "strict": 3
       },
       "INSUFFICIENT": {
@@ -1146,69 +1148,29 @@
     {
       "qid": "Q004",
       "template": "X7",
-      "claim": "在以百万人民币为单位披露2025年预测支付股利及利息数值的档案中，支付股利及利息最高的档案在同一张表格中2025年预测的现金净流量约为支付股利及利息最低的档案在同一张表格中2025年预测的现金净流量的0.38倍。",
-      "turns": 33,
-      "seconds": 71.1,
+      "claim": "在以百万人民币为单位披露2025年预测支付股利及利息数值的档案中，按表内带符号数值（代数值）比较，支付股利及利息最高的档案在同一张表格中2025年预测的现金净流量约为支付股利及利息最低的档案在同一张表格中2025年预测的现金净流量的0.38倍。",
+      "turns": 24,
+      "seconds": 17.2,
       "answer": {
         "verdict": "REFUTED",
-        "corrected_value": 4.46,
+        "corrected_value": 17.33,
         "corrected_unit": "倍",
         "evidence": [
           {
-            "doc_id": "doc_R02521",
-            "quote": "现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>493</td><td>505</td><td>525</td><td>559</td></tr>"
+            "doc_id": "doc_R07530",
+            "quote": "现金流量表</td><td colspan=\"2\"/><td/><td>单位:</td><td>百万元</td></tr><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>1, 187</td><td>1, 752</td><td>1, 792</td><td>2, 243</td><td/></tr>"
           },
           {
-            "doc_id": "doc_R02521",
-            "quote": "支付股利及利息</td><td>-184</td><td>-238</td><td>-332</td><td>-431</td></tr><tr><td>其他</td><td>-58</td><td>-1</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>-236</td><td>-221</td><td>-356</td><td>-455</td></tr><tr><td>现金净流量</td><td>-41</td><td>78</td><td>-141</td><td>-207</td></tr></table>"
-          },
-          {
-            "doc_id": "doc_R07355",
-            "quote": "现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr>"
-          },
-          {
-            "doc_id": "doc_R07355",
-            "quote": "支付股利及利息</td><td>-61</td><td>-353</td><td>-429</td><td>-475</td></tr><tr><td>其他</td><td>2,453</td><td>-507</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>2,362</td><td>-293</td><td>-277</td><td>-131</td></tr><tr><td>现金净流量</td><td>-172</td><td>-841</td><td>20</td><td>379</td></tr></table>"
-          },
-          {
-            "doc_id": "doc_R03435",
-            "quote": "现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr>"
-          },
-          {
-            "doc_id": "doc_R03435",
-            "quote": "支付股利及利息</td><td>-217</td><td>-141</td><td>-149</td><td>-156</td></tr><tr><td>其他</td><td>-84</td><td>0</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>-565</td><td>234</td><td>51</td><td>44</td></tr><tr><td>现金净流量</td><td>-240</td><td>-186</td><td>122</td><td>511</td></tr></table>"
+            "doc_id": "doc_R07530",
+            "quote": "<tr><td>支付股利及利息</td><td>-421</td><td>0</td><td>0</td><td>0</td><td/></tr><tr><td>其他</td><td>-110</td><td>-54</td><td>0</td><td>0</td><td/></tr><tr><td>筹资活动现金流净额</td><td>-573</td><td>-129</td><td>0</td><td>0</td><td/></tr><tr><td>现金净流量</td><td>344</td><td>1, 656</td><td>1,733</td><td>2, 206</td><td/></tr>"
           },
           {
             "doc_id": "doc_R02355",
-            "quote": "支付股利及利息</td><td>-216</td><td>-316</td><td>-408</td><td>-554</td></tr><tr><td>其他</td><td>-48</td><td>119</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>-946</td><td>57</td><td>51</td><td>-671</td></tr><tr><td>现金净流量</td><td>15</td><td>514</td><td>1,070</td><td>556</td></tr></table>"
+            "quote": "现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,557</td><td>809</td><td>1,226</td><td>1,380</td></tr>"
           },
           {
             "doc_id": "doc_R02355",
-            "quote": "现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr>"
-          },
-          {
-            "doc_id": "doc_R02964",
-            "quote": "支付股利及利息</td><td>-126</td><td>-112</td><td>-143</td><td>-176</td></tr><tr><td>其他</td><td>57</td><td>-5</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>547</td><td>1,282</td><td>637</td><td>728</td></tr><tr><td>现金净流量</td><td>-454</td><td>1,181</td><td>53</td><td>-76</td></tr></table>"
-          },
-          {
-            "doc_id": "doc_R02964",
-            "quote": "现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr>"
-          },
-          {
-            "doc_id": "doc_R08270",
-            "quote": "现金流量表 (百万元) <table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr>"
-          },
-          {
-            "doc_id": "doc_R08270",
-            "quote": "支付股利及利息</td><td>-110</td><td>-84</td><td>-90</td><td>-97</td></tr><tr><td>其他</td><td>-721</td><td>-23</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>608</td><td>327</td><td>61</td><td>84</td></tr><tr><td>现金净流量</td><td>21</td><td>342</td><td>544</td><td>775</td></tr></table>"
-          },
-          {
-            "doc_id": "doc_R04486",
-            "quote": "现金流量表 单位:百万元 <table><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr>"
-          },
-          {
-            "doc_id": "doc_R04486",
-            "quote": "支付股利及利息</td><td>-37</td><td>-102</td><td>-160</td><td>-208</td><td/></tr><tr><td>其他</td><td>-18</td><td>-1</td><td>0</td><td>0</td><td/></tr><tr><td>筹资活动现金流净额</td><td>-61</td><td>-109</td><td>-150</td><td>-193</td><td/></tr><tr><td>现金净流量</td><td>-273</td><td>0</td><td>-20</td><td>4</td><td/></tr></table>"
+            "quote": "<tr><td>支付股利及利息</td><td>-216</td><td>-316</td><td>-408</td><td>-554</td></tr><tr><td>其他</td><td>-48</td><td>119</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>-946</td><td>57</td><td>51</td><td>-671</td></tr><tr><td>现金净流量</td><td>15</td><td>514</td><td>1,070</td><td>556</td></tr>"
           }
         ]
       },
@@ -1217,298 +1179,217 @@
         {
           "turn": 1,
           "action": "search",
-          "args": "q='支付股利及利息 2025 百万' page=1",
-          "obs_len": 4573,
-          "elapsed": 0.5,
-          "obs_preview": "[search] q='支付股利及利息 2025 百万' terms=['支付股利及利息', '2025', '百万'] matched=9 docs | page 1/1 (showing 9; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02521 | 相关研究 | Finance & Economics | zh | 10894 chars | counts=[1, 6, 5] | ta",
-          "resp_preview": "<function={\"action\":\"search\",\"q\":\"支付股利及利息 2025 百万\",\"page\":1}\n</parameter>\n</function>"
+          "args": "q='支付股利及利息 2025 百万' page=1 compact",
+          "obs_len": 135,
+          "elapsed": 0.6,
+          "obs_preview": "[search:ids] matched=9 docs: doc_R02355, doc_R02521, doc_R02964, doc_R03435, doc_R04486, doc_R06041, doc_R07355, doc_R07530, doc_R08270",
+          "resp_preview": "<function={\"action\":\"search\",\"compact\":true,\"page\":1,\"q\":\"支付股利及利息 2025 百万\"}\n</parameter>\n</function>"
         },
         {
           "turn": 2,
-          "action": "find",
-          "args": "doc=doc_R02521 q='支付股利及利息 现金净流量'",
-          "obs_len": 890,
-          "elapsed": 3.4,
-          "obs_preview": "[find] doc_R02521 q='支付股利及利息 现金净流量': 2 occurrences; showing first 2\n@7895 [支付股利及利息] >-206</td><td>-310</td><td>-311</td></tr><tr><td>债权融资</td><td>6</td><td>46</td><td>-24</td><td>-24</td></tr><tr><td>股权融资</td><td>0</td><td>-29</td><td>0</td",
-          "resp_preview": "我需要逐一查看每份档案中的表格，确认2025年预测的\"支付股利及利息\"数值以及\"现金净流量\"数值。让我先查看各档案中\"支付股利及利息\"所在表格的详细内容。\n<function={\"action\":\"find\",\"doc_id\":\"doc_R02521\",\"q\":\"支付股利及利息 现金净流量\"}\n</parameter>\n</function>\n\n<function={\"action\":\"find\",\"doc_id\":\"doc_R07355\",\"q\":\"支付股利及利息 现金净流量\"}\n</parameter>\n</function>\n\n<function={\"action\":\"find\",\"do"
+          "action": "search",
+          "args": "q='支付股利及利息 2025 百万' page=1",
+          "obs_len": 4573,
+          "elapsed": 0.3,
+          "obs_preview": "[search] q='支付股利及利息 2025 百万' terms=['支付股利及利息', '2025', '百万'] matched=9 docs | page 1/1 (showing 9; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02521 | 相关研究 | Finance & Economics | zh | 10894 chars | counts=[1, 6, 5] | ta",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"支付股利及利息 2025 百万\",\"page\":1}"
         },
         {
           "turn": 3,
-          "action": "read",
-          "args": "doc=doc_R02521 offset=7700 limit=1000",
-          "obs_len": 1073,
-          "elapsed": 0.7,
-          "obs_preview": "td>-298</td><td>-206</td><td>-310</td><td>-311</td></tr><tr><td>债权融资</td><td>6</td><td>46</td><td>-24</td><td>-24</td></tr><tr><td>股权融资</td><td>0</td><td>-29</td><td>0</td><td>0</td></tr><tr><td>支付股利及利息</td><td>-184</td><td>-238</td><td>-33",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02521\",\"offset\":7700,\"limit\":1000}"
+          "action": "find",
+          "args": "doc=doc_R02355 q='支付股利及利息 现金净流量'",
+          "obs_len": 890,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R02355 q='支付股利及利息 现金净流量': 2 occurrences; showing first 2\n@8079 [支付股利及利息] </td><td>-207</td><td>-154</td></tr><tr><td>债权融资</td><td>-685</td><td>303</td><td>459</td><td>-117</td></tr><tr><td>股权融资</td><td>3</td><td>-48</td><td>0</td",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02355\",\"q\":\"支付股利及利息 现金净流量\"}"
         },
         {
           "turn": 4,
           "action": "read",
-          "args": "doc=doc_R02521 offset=7500 limit=300",
-          "obs_len": 373,
-          "elapsed": 0.7,
-          "obs_preview": "td>-88</td><td>-88</td><td>-88</td></tr><tr><td>资本性支出</td><td>-31</td><td>-113</td><td>-226</td><td>-227</td></tr><tr><td>其他</td><td>-55</td><td>-6</td><td>4</td><td>4</td></tr><tr><td>投资活动现金流净额</td><td>-298</td><td>-206</td><td>-310</td><t",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02521\",\"offset\":7500,\"limit\":300}"
+          "args": "doc=doc_R02355 offset=8000 limit=600",
+          "obs_len": 673,
+          "elapsed": 0.4,
+          "obs_preview": "d></tr><tr><td>股权融资</td><td>3</td><td>-48</td><td>0</td><td>0</td></tr><tr><td>支付股利及利息</td><td>-216</td><td>-316</td><td>-408</td><td>-554</td></tr><tr><td>其他</td><td>-48</td><td>119</td><td>0</td><td>0</td></tr><tr><td>筹资活动现金流净额</td><td>-9",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02355\",\"offset\":8000,\"limit\":600}"
         },
         {
           "turn": 5,
           "action": "find",
-          "args": "doc=doc_R02521 q='百万元 筹资'",
-          "obs_len": 2362,
-          "elapsed": 0.8,
-          "obs_preview": "[find] doc_R02521 q='百万元 筹资': 6 occurrences; showing first 6\n@1915 [百万元] %/12.12%/13.46%,对应P/E为 7.3/6.5/5.7倍,维持“买入”评级。 风险提示:结婚和销售住宅下滑、消费需求疲软、原材料波动等。 盈利预测与估值简表 <table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr>",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02521\",\"q\":\"百万元 筹资\"}\n</parameter>\n</function>"
+          "args": "doc=doc_R02355 q='现金流量表'",
+          "obs_len": 498,
+          "elapsed": 0.3,
+          "obs_preview": "[find] doc_R02355 q='现金流量表': 1 occurrences; showing first 1\n@7471 [现金流量表] /td></tr><tr><td>股东权益</td><td>2,639</td><td>3,069</td><td>3,426</td><td>3,812</td></tr><tr><td>负债及股东权益</td><td>8,938</td><td>9,686</td><td>10,584</td><td>11,003</td><",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02355\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 6,
           "action": "read",
-          "args": "doc=doc_R02521 offset=7327 limit=200",
-          "obs_len": 273,
-          "elapsed": 0.7,
-          "obs_preview": "百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>493</td><td>505</td><td>525</td><td>559</td></tr><tr><td>投资</td><td>-212</td><td>-88</td><td>-88</td><td>\n[read doc_R02521: chars 7327-7527 of 10",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02521\",\"offset\":7327,\"limit\":200}\n</parameter>\n</function>"
+          "args": "doc=doc_R02355 offset=7471 limit=900",
+          "obs_len": 973,
+          "elapsed": 0.4,
+          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,557</td><td>809</td><td>1,226</td><td>1,380</td></tr><tr><td>投资</td><td>2,720</td><td>-52</td><td>-236</td><td>-140</t",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02355\",\"offset\":7471,\"limit\":900}"
         },
         {
           "turn": 7,
-          "action": "read",
-          "args": "doc=doc_R07355 offset=7900 limit=800",
-          "obs_len": 873,
-          "elapsed": 1.8,
-          "obs_preview": "r><td>其他</td><td>0</td><td>-72</td><td>33</td><td>20</td></tr><tr><td>投资活动现金流净额</td><td>133</td><td>43</td><td>145</td><td>85</td></tr><tr><td>债权融资</td><td>-30</td><td>567</td><td>153</td><td>344</td></tr><tr><td>股权融资</td><td>0</td><td>0</t",
-          "resp_preview": "Now I have the structure for doc_R02521. Let me now check the other documents. Let me look at each one systematically.\n\ndoc_R02521: 2025E 支付股利及利息 = -332, 现金净流量 = -141\n\nLet me check the other documents now.\n<br>\n{\"action\":\"read\",\"doc_id\":\"doc_R07355\",\"offset\":7900,\"limit\":800}"
+          "action": "find",
+          "args": "doc=doc_R02521 q='支付股利及利息 现金净流量'",
+          "obs_len": 890,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R02521 q='支付股利及利息 现金净流量': 2 occurrences; showing first 2\n@7895 [支付股利及利息] >-206</td><td>-310</td><td>-311</td></tr><tr><td>债权融资</td><td>6</td><td>46</td><td>-24</td><td>-24</td></tr><tr><td>股权融资</td><td>0</td><td>-29</td><td>0</td",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02521\",\"q\":\"支付股利及利息 现金净流量\"}"
         },
         {
           "turn": 8,
           "action": "find",
-          "args": "doc=doc_R07355 q='单位 百万元 现金流量表'",
-          "obs_len": 1997,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R07355 q='单位 百万元 现金流量表': 9 occurrences; showing first 5\n@1812 [百万元] 风险提示:(1)光伏全球装机波动风险;(2)应收账款坏账风险;(3)上下游价格波动风险。 盈利预测与估值简表 <table><tr><td>A</td><td>2021A</td><td>2022A</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07355\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
+          "args": "doc=doc_R02521 q='现金流量表'",
+          "obs_len": 498,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R02521 q='现金流量表': 1 occurrences; showing first 1\n@7302 [现金流量表] 0</td></tr><tr><td>股东权益</td><td>2,945</td><td>3,089</td><td>3,217</td><td>3,307</td></tr><tr><td>负债及股东权益</td><td>3,647</td><td>3,877</td><td>4,049</td><td>4,198</td><",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02521\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 9,
           "action": "read",
-          "args": "doc=doc_R07355 offset=7584 limit=200",
-          "obs_len": 273,
-          "elapsed": 0.7,
-          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-2,664</td><td>-579</td><td>151</td><td>425</td></tr><tr><td>投资</td><td>234</td>\n[read doc_R07355: chars 7584-7784 of 11",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07355\",\"offset\":7584,\"limit\":200}"
+          "args": "doc=doc_R02521 offset=7302 limit=900",
+          "obs_len": 973,
+          "elapsed": 0.4,
+          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>493</td><td>505</td><td>525</td><td>559</td></tr><tr><td>投资</td><td>-212</td><td>-88</td><td>-88</td><td>-88</td></tr><t",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02521\",\"offset\":7302,\"limit\":900}"
         },
         {
           "turn": 10,
-          "action": "read",
-          "args": "doc=doc_R03435 offset=7800 limit=800",
-          "obs_len": 873,
-          "elapsed": 1.5,
-          "obs_preview": "td><td>-762</td><td>-857</td><td>-715</td><td>-520</td></tr><tr><td>债权融资</td><td>-264</td><td>363</td><td>200</td><td>200</td></tr><tr><td>股权融资</td><td>0</td><td>12</td><td>0</td><td>0</td></tr><tr><td>支付股利及利息</td><td>-217</td><td>-141</td>",
-          "resp_preview": "doc_R07355: 2025E 支付股利及利息 = -429, 现金净流量 = 20. Now let me check the other docs.\n<br>\n{\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7800,\"limit\":800}\n</parameter>\n</function>"
+          "action": "find",
+          "args": "doc=doc_R02964 q='现金流量表'",
+          "obs_len": 498,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R02964 q='现金流量表': 1 occurrences; showing first 1\n@7339 [现金流量表] td></tr><tr><td>股东权益</td><td>3,100</td><td>3,695</td><td>4,635</td><td>5,837</td></tr><tr><td>负债及股东权益</td><td>7,721</td><td>10,010</td><td>12,256</td><td>14,727</td><",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02964\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 11,
-          "action": "find",
-          "args": "doc=doc_R03435 q='单位 百万元 现金流量表'",
-          "obs_len": 1996,
-          "elapsed": 0.8,
-          "obs_preview": "[find] doc_R03435 q='单位 百万元 现金流量表': 9 occurrences; showing first 5\n@1591 [百万元] 《国际医学(000516):西北全科医盈利预测与估值简表疗龙头,发展进入快车道——公司深度报告》 2024.09.25 <table><tr><td/><td>2021A</td><td>2022A</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03435\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
+          "action": "read",
+          "args": "doc=doc_R02964 offset=7339 limit=900",
+          "obs_len": 973,
+          "elapsed": 0.5,
+          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-105</td><td>1,117</td><td>1,521</td><td>2,284</td></tr><tr><td>投资</td><td>2,720</td><td>-52</td><td>-236</td><td>-140</",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02964\",\"offset\":7339,\"limit\":900}"
         },
         {
           "turn": 12,
-          "action": "read",
-          "args": "doc=doc_R03435 offset=7396 limit=200",
-          "obs_len": 273,
-          "elapsed": 0.8,
-          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,087</td><td>438</td><td>786</td><td>986</td></tr><tr><td>投资</td><td>-141</td><\n[read doc_R03435: chars 7396-7596 of 10",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7396,\"limit\":200}\n</parameter>\n</function>"
+          "action": "find",
+          "args": "doc=doc_R03435 q='现金流量表'",
+          "obs_len": 498,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R03435 q='现金流量表': 1 occurrences; showing first 1\n@7396 [现金流量表] d></tr><tr><td>股东权益</td><td>3,816</td><td>3,537</td><td>3,489</td><td>3,592</td></tr><tr><td>负债及股东权益</td><td>11,321</td><td>11,409</td><td>11,815</td><td>12,465</td><",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03435\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 13,
           "action": "read",
-          "args": "doc=doc_R02355 offset=7800 limit=800",
-          "obs_len": 873,
-          "elapsed": 1.5,
-          "obs_preview": ">其他</td><td>23</td><td>42</td><td>3</td><td>10</td></tr><tr><td>投资活动现金流净额</td><td>-587</td><td>-352</td><td>-207</td><td>-154</td></tr><tr><td>债权融资</td><td>-685</td><td>303</td><td>459</td><td>-117</td></tr><tr><td>股权融资</td><td>3</td><td>-4",
-          "resp_preview": "doc_R03435: 2025E 支付股利及利息 = -149, 现金净流量 = 122. Now let me check the remaining docs.\n<br>\n{\"action\":\"read\",\"doc_id\":\"doc_R02355\",\"offset\":7800,\"limit\":800}\n</function>"
+          "args": "doc=doc_R03435 offset=7396 limit=900",
+          "obs_len": 973,
+          "elapsed": 0.5,
+          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,087</td><td>438</td><td>786</td><td>986</td></tr><tr><td>投资</td><td>-141</td><td>-100</td><td>-100</td><td>-100</td></",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7396,\"limit\":900}"
         },
         {
           "turn": 14,
           "action": "find",
-          "args": "doc=doc_R02355 q='单位 百万元 现金流量表'",
-          "obs_len": 1995,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R02355 q='单位 百万元 现金流量表': 9 occurrences; showing first 5\n@1959 [百万元] 0.65/0.75/0.94元,对应PE估值为19/17/13 倍,维持 “买入” 评级。 风险提示:原奶价格波动风险,产品推广不及预期,行业竞争加剧。 盈利预测与估值简表 <table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02355\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
+          "args": "doc=doc_R04486 q='现金流量表'",
+          "obs_len": 499,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R04486 q='现金流量表': 1 occurrences; showing first 1\n@26400 [现金流量表] </tr><tr><td>股东权益</td><td>875</td><td>878</td><td>904</td><td>939</td><td/></tr><tr><td>负债及股东权益</td><td>1, 188</td><td>1, 340</td><td>1, 562</td><td>1, 740</td><td/>",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 15,
           "action": "read",
-          "args": "doc=doc_R02964 offset=7700 limit=800",
-          "obs_len": 873,
-          "elapsed": 1.6,
-          "obs_preview": "td><td>26</td><td>23</td></tr><tr><td>投资活动现金流净额</td><td>-895</td><td>-1,218</td><td>-2,105</td><td>-3,088</td></tr><tr><td>债权融资</td><td>616</td><td>1,435</td><td>780</td><td>905</td></tr><tr><td>股权融资</td><td>0</td><td>-36</td><td>0</td><td>",
-          "resp_preview": "doc_R02355: 2025E 支付股利及利息 = -408, 现金净流量 = 1,070. Now let me check the remaining docs.\n<br>\n{\"action\":\"read\",\"doc_id\":\"doc_R02964\",\"offset\":7700,\"limit\":800}\n</parameter>\n</function>"
+          "args": "doc=doc_R04486 offset=26400 limit=1000",
+          "obs_len": 1076,
+          "elapsed": 0.5,
+          "obs_preview": "现金流量表 单位:百万元\n\n<table><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>11</td><td>96</td><td>97</td><td>159</td><td/></tr><tr><td>投资</td><td>-23</td><td>50</td><td>50</td><td>50</td",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R04486\",\"offset\":26400,\"limit\":1000}"
         },
         {
           "turn": 16,
           "action": "find",
-          "args": "doc=doc_R02964 q='单位 百万元 现金流量表'",
-          "obs_len": 1995,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R02964 q='单位 百万元 现金流量表': 9 occurrences; showing first 5\n@1818 [百万元] .02/2.37元 ), 对应当前股价PE分别为16/11/9倍, 维持“买入”评级。 风险提示:成本下降不及预期；原材料价格波动的风险；重大疫病风险。 盈利预测与估值简表 <table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02964\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
+          "args": "doc=doc_R06041 q='现金流量表'",
+          "obs_len": 499,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R06041 q='现金流量表': 1 occurrences; showing first 1\n@40499 [现金流量表] 0</td></tr><tr><td>股东权益</td><td>1,876</td><td>2,649</td><td>3,695</td><td>5,082</td></tr><tr><td>负债及股东权益</td><td>2,356</td><td>3,205</td><td>4,353</td><td>5,837</td>",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R06041\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 17,
           "action": "read",
-          "args": "doc=doc_R07530 offset=9500 limit=800",
-          "obs_len": 875,
-          "elapsed": 0.7,
-          "obs_preview": "/td><td>157</td><td/></tr><tr><td>投资活动现金流净额</td><td>-295</td><td>28</td><td>-59</td><td>-37</td><td/></tr><tr><td>债权融资</td><td>-42</td><td>1</td><td>0</td><td>0</td><td/></tr><tr><td>股权融资</td><td>0</td><td>-76</td><td>0</td><td>0</td><td/><",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07530\",\"offset\":9500,\"limit\":800}\n</parameter>\n</function>"
+          "args": "doc=doc_R06041 offset=40499 limit=1000",
+          "obs_len": 1076,
+          "elapsed": 0.5,
+          "obs_preview": "现金流量表 (百万元)\n\n<table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>512</td><td>654</td><td>922</td><td>1,183</td></tr><tr><td>投资</td><td>-17</td><td>0</td><td>0</td><td>0</td></tr><tr><td>资本性",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R06041\",\"offset\":40499,\"limit\":1000}"
         },
         {
           "turn": 18,
           "action": "find",
-          "args": "doc=doc_R07530 q='单位 百万元 现金流量表'",
-          "obs_len": 3097,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R07530 q='单位 百万元 现金流量表': 13 occurrences; showing first 8\n@1330 [百万元] 财务数据和估值 <table><tr><td/><td>2023A</td><td colspan=\"2\">2024E</td><td colspan=\"2\">2025E</td></tr><tr><td/><td/><td>国元预测</td><td>市场预期</td><td>国元预测</td><td>市场预期</td",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07530\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
+          "args": "doc=doc_R07355 q='现金流量表'",
+          "obs_len": 498,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R07355 q='现金流量表': 1 occurrences; showing first 1\n@7584 [现金流量表] 1</td></tr><tr><td>股东权益</td><td>4,920</td><td>4,749</td><td>5,176</td><td>5,665</td></tr><tr><td>负债及股东权益</td><td>7,496</td><td>8,186</td><td>8,855</td><td>9,913</td><",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07355\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 19,
           "action": "read",
-          "args": "doc=doc_R07530 offset=9070 limit=200",
-          "obs_len": 273,
-          "elapsed": 0.6,
-          "obs_preview": "现金流量表</td><td colspan=\"2\"/><td/><td>单位:</td><td>百万元</td></tr><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>1, 187</td><td>1, 752</td><td>\n[read doc_R07530: chars 9070-9270 of 12",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07530\",\"offset\":9070,\"limit\":200}\n</parameter>\n</function>"
+          "args": "doc=doc_R07355 offset=7584 limit=900",
+          "obs_len": 973,
+          "elapsed": 0.4,
+          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-2,664</td><td>-579</td><td>151</td><td>425</td></tr><tr><td>投资</td><td>234</td><td>209</td><td>290</td><td>136</td></tr",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07355\",\"offset\":7584,\"limit\":900}"
         },
         {
           "turn": 20,
-          "action": "read",
-          "args": "doc=doc_R08270 offset=8000 limit=800",
-          "obs_len": 873,
-          "elapsed": 1.2,
-          "obs_preview": "td><td>16</td><td>4</td><td>10</td></tr><tr><td>投资活动现金流净额</td><td>-1,505</td><td>-824</td><td>-705</td><td>-720</td></tr><tr><td>债权融资</td><td>1,379</td><td>361</td><td>151</td><td>181</td></tr><tr><td>股权融资</td><td>61</td><td>73</td><td>0</t",
-          "resp_preview": "doc_R07530: 2025E 支付股利及利息 = 0, 现金净流量 = 1,733. Now let me check the remaining documents.\n<br>\n{\"action\":\"read\",\"doc_id\":\"doc_R08270\",\"offset\":8000,\"limit\":800}\n</parameter>\n</function>"
+          "action": "find",
+          "args": "doc=doc_R07530 q='现金流量表'",
+          "obs_len": 499,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R07530 q='现金流量表': 1 occurrences; showing first 1\n@9070 [现金流量表] r><tr><td>少数股东损益</td><td>0</td><td>0</td><td>0</td><td>0</td><td/></tr><tr><td>EPS(元/股)</td><td>0.24</td><td>1.77</td><td>2. 56</td><td>3.17</td><td/></tr></table> <t",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07530\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 21,
-          "action": "find",
-          "args": "doc=doc_R08270 q='单位 百万元 现金流量表'",
-          "obs_len": 2000,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R08270 q='单位 百万元 现金流量表': 6 occurrences; showing first 5\n@2010 [百万元] ”评级。 风险提示:药品降价风险；新药研发及上市进展不及预期风险；产品销售不及预期风险。 ## 盈利预测与估值简表 <table><tr><td/><td>2021A</td><td>2022A</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></t",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R08270\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
+          "action": "read",
+          "args": "doc=doc_R07530 offset=9070 limit=1200",
+          "obs_len": 1275,
+          "elapsed": 0.5,
+          "obs_preview": "现金流量表</td><td colspan=\"2\"/><td/><td>单位:</td><td>百万元</td></tr><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>1, 187</td><td>1, 752</td><td>1, 792</td><td>2, 243</td><td/></tr><tr>",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07530\",\"offset\":9070,\"limit\":1200}"
         },
         {
           "turn": 22,
-          "action": "read",
-          "args": "doc=doc_R08270 offset=7660 limit=200",
-          "obs_len": 273,
-          "elapsed": 0.9,
-          "obs_preview": "现金流量表 (百万元)\n\n<table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>914</td><td>845</td><td>1,188</td><td>1,411</td></tr><tr><td>投资</td><td>-432</td><td\n[read doc_R08270: chars 7660-7860 of 11",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R08270\",\"offset\":7660,\"limit\":200}\n</parameter>\n</function>"
+          "action": "find",
+          "args": "doc=doc_R08270 q='现金流量表'",
+          "obs_len": 498,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R08270 q='现金流量表': 1 occurrences; showing first 1\n@7660 [现金流量表] td></tr><tr><td>股东权益</td><td>5,351</td><td>5,893</td><td>6,561</td><td>7,422</td></tr><tr><td>负债及股东权益</td><td>9,147</td><td>10,246</td><td>11,290</td><td>12,554</td><",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R08270\",\"q\":\"现金流量表\"}"
         },
         {
           "turn": 23,
           "action": "read",
-          "args": "doc=doc_R06041 offset=40800 limit=1000",
-          "obs_len": 1076,
-          "elapsed": 1.4,
-          "obs_preview": "tr><tr><td>其他</td><td>0</td><td>0</td><td>3</td><td>5</td></tr><tr><td>投资活动现金流净额</td><td>-306</td><td>-210</td><td>-178</td><td>-169</td></tr><tr><td>债权融资</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>股权融资</td><td>0</td><td>0</td",
-          "resp_preview": "doc_R08270: 2025E 支付股利及利息 = -90, 现金净流量 = 544. Now let me check the remaining documents.\n<br>\n{\"action\":\"read\",\"doc_id\":\"doc_R06041\",\"offset\":40800,\"limit\":1000}\n</parameter>\n</function>"
+          "args": "doc=doc_R08270 offset=7660 limit=900",
+          "obs_len": 973,
+          "elapsed": 0.4,
+          "obs_preview": "现金流量表 (百万元)\n\n<table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>914</td><td>845</td><td>1,188</td><td>1,411</td></tr><tr><td>投资</td><td>-432</td><td>-303</td><td>-313</td><td>-323</td></tr",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R08270\",\"offset\":7660,\"limit\":900}"
         },
         {
           "turn": 24,
-          "action": "find",
-          "args": "doc=doc_R06041 q='单位 百万元 现金流量表'",
-          "obs_len": 2002,
-          "elapsed": 0.6,
-          "obs_preview": "[find] doc_R06041 q='单位 百万元 现金流量表': 6 occurrences; showing first 5\n@2215 [百万元] 倍。维持“买入”评级。 风险提示:行业政策变动风险；产品商业化不及预期风险；技术升级迭代风险。 盈利预测与估值简表 <table><tr><td/><td>2021A</td><td>2022A</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></t",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R06041\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
-        },
-        {
-          "turn": 25,
-          "action": "read",
-          "args": "doc=doc_R06041 offset=40499 limit=200",
-          "obs_len": 276,
-          "elapsed": 0.8,
-          "obs_preview": "现金流量表 (百万元)\n\n<table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>512</td><td>654</td><td>922</td><td>1,183</td></tr><tr><td>投资</td><td>-17</td><td>0<\n[read doc_R06041: chars 40499-40699 of ",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R06041\",\"offset\":40499,\"limit\":200}\n</parameter>\n</function>"
-        },
-        {
-          "turn": 26,
-          "action": "read",
-          "args": "doc=doc_R04486 offset=26800 limit=800",
-          "obs_len": 876,
-          "elapsed": 1.3,
-          "obs_preview": "><td>投资活动现金流净额</td><td>-223</td><td>12</td><td>33</td><td>37</td><td/></tr><tr><td>债权融资</td><td>-5</td><td>9</td><td>10</td><td>15</td><td/></tr><tr><td>股权融资</td><td>0</td><td>-14</td><td>0</td><td>0</td><td/></tr><tr><td>支付股利及利息</td><td>-3",
-          "resp_preview": "doc_R06041: 2025E 支付股利及利息 = 0, 现金净流量 = 744. Now let me check the last document.\n<br>\n{\"action\":\"read\",\"doc_id\":\"doc_R04486\",\"offset\":26800,\"limit\":800}\n</parameter>\n</function>"
-        },
-        {
-          "turn": 27,
-          "action": "find",
-          "args": "doc=doc_R04486 q='单位 百万元 现金流量表'",
-          "obs_len": 3089,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R04486 q='单位 百万元 现金流量表': 20 occurrences; showing first 8\n@1185 [百万元] 财务数据和估值 <table><tr><td/><td>2023A</td><td colspan=\"2\">2024E</td><td colspan=\"2\">2025E</td></tr><tr><td/><td/><td>国元预测</td><td>市场预期</td><td>国元预测</td><td>市场预期</td",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"单位 百万元 现金流量表\"}\n</parameter>\n</function>"
-        },
-        {
-          "turn": 28,
-          "action": "find",
-          "args": "doc=doc_R04486 q='现金流量表 百万元 经营活动'",
-          "obs_len": 3091,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R04486 q='现金流量表 百万元 经营活动': 17 occurrences; showing first 8\n@1185 [百万元] 财务数据和估值 <table><tr><td/><td>2023A</td><td colspan=\"2\">2024E</td><td colspan=\"2\">2025E</td></tr><tr><td/><td/><td>国元预测</td><td>市场预期</td><td>国元预测</td><td>市场预期</",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"现金流量表 百万元 经营活动\"}\n</parameter>\n</function>"
-        },
-        {
-          "turn": 29,
-          "action": "find",
-          "args": "doc=doc_R04486 q='现金流量表 单位 2023A 经营活动现金流净额'",
-          "obs_len": 2395,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R04486 q='现金流量表 单位 2023A 经营活动现金流净额': 11 occurrences; showing first 6\n@1034 [2023A] 来较大的业绩弹性和估值空间。 ## 投资建议与盈利预测 我们预计 2024-2025 年公司归母净利为 1.10/1.72 亿元, EPS 为 1.48/2.32 元/股,对应 PE 为 37/24 倍。在中性/上行的情况下,给予公司 26x/30x 估值,分别对应目标价 60/70 元/股",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"现金流量表 单位 2023A 经营活动现金流净额\"}\n</parameter>\n</function>"
-        },
-        {
-          "turn": 30,
-          "action": "read",
-          "args": "doc=doc_R04486 offset=26400 limit=200",
-          "obs_len": 276,
-          "elapsed": 0.7,
-          "obs_preview": "现金流量表 单位:百万元\n\n<table><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>11</td><td>96</td><td>97</td><td>159</td><td/></tr><tr><td>投资</td><td>\n[read doc_R04486: chars 26400-26600 of ",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R04486\",\"offset\":26400,\"limit\":200}\n</parameter>\n</function>"
-        },
-        {
-          "turn": 31,
-          "action": "read",
-          "args": "doc=doc_R03435 offset=7396 limit=300",
-          "obs_len": 373,
-          "elapsed": 1.3,
-          "obs_preview": "现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,087</td><td>438</td><td>786</td><td>986</td></tr><tr><td>投资</td><td>-141</td><td>-100</td><td>-100</td><td>-100</td></",
-          "resp_preview": "Now let me compile the data. But first I need to clarify the column headers for each document to correctly identify which column is 2025E. Let me also check for docs with different year ranges.\n<br>\nLet me now verify doc_R03435's cash flow table header more carefully:\n<br>\n{\"action\":\"read\",\"doc_id\":"
-        },
-        {
-          "turn": 32,
-          "action": "invalid",
-          "args": "",
-          "obs_len": 258,
-          "elapsed": 0.2,
-          "obs_preview": "INVALID ACTION. Output exactly one JSON object with \"action\": {\"action\":\"search\",\"q\":\"kw1 kw2\",\"page\":1} | {\"action\":\"find\",\"doc_id\":\"doc_Rxxxxx\",\"q\":\"kw\"} | {\"action\":\"read\",\"doc_id\":\"doc_Rxxxxx\",\"offset\":0,\"limit\":5000} | {\"action\":\"answe",
-          "resp_preview": "[Data NOT available]"
-        },
-        {
-          "turn": 33,
           "action": "answer",
           "args": "answer",
           "obs_len": 0,
-          "elapsed": 39.2,
-          "resp_preview": "{\"action\":\"answer\",\"answer\":{\"verdict\":\"REFUTED\",\"corrected_value\":4.46,\"corrected_unit\":\"倍\",\"evidence\":[{\"doc_id\":\"doc_R02521\",\"quote\":\"现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>493</td><td>505</td><td>525</td><td>559</td></tr>\"},{\"doc_id\":\"doc_R02521\",\"quote\":\"支付股利及利息</td><td>-184</td><td>-238</td><td>-332</td><td>-431<"
+          "elapsed": 6.3,
+          "resp_preview": "{\"action\":\"answer\",\"answer\":{\"verdict\":\"REFUTED\",\"corrected_value\":17.33,\"corrected_unit\":\"倍\",\"evidence\":[{\"doc_id\":\"doc_R07530\",\"quote\":\"现金流量表</td><td colspan=\\\"2\\\"/><td/><td>单位:</td><td>百万元</td></tr><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>1, 187</td><td>1, 752</td><td>1, 792</td><td>2, 243</td><td/></tr>\"},{\"doc_id\":\"doc_R07530"
         }
       ],
       "score": {
@@ -1519,22 +1400,22 @@
         "verdict_ok": true,
         "value_ok": false,
         "unit_ok": true,
-        "evidence_ok": true,
+        "evidence_ok": false,
         "strict": false,
-        "evidence_covered": 8,
+        "evidence_covered": 1,
         "evidence_total": 8,
-        "evidence_quote_repaired": 7,
-        "pred_evidence_size": 14,
-        "binding_facts_ok": 8,
+        "evidence_quote_repaired": 1,
+        "pred_evidence_size": 4,
+        "binding_facts_ok": 1,
         "binding_total": 8,
-        "binding_row_ok": 8,
+        "binding_row_ok": 1,
         "binding_period_ok": 1,
         "binding_period_total": 1,
         "binding_unit_ok": 1,
         "binding_unit_total": 1,
-        "binding_essential_ok": true,
+        "binding_essential_ok": false,
         "binding_context_ok": true,
-        "binding_ok": true
+        "binding_ok": false
       }
     },
     {
@@ -4442,12 +4323,12 @@
     {
       "qid": "Q013",
       "template": "X7",
-      "claim": "在以百万人民币为单位披露2024年预测支付股利及利息数值的档案中，支付股利及利息最高的档案在同一张表格中2024年预测的投资约为支付股利及利息最低的档案在同一张表格中2024年预测的投资的0.20倍。",
-      "turns": 19,
-      "seconds": 236.1,
+      "claim": "在以百万人民币为单位披露2024年预测支付股利及利息数值的档案中，按表内带符号数值（代数值）比较，支付股利及利息最高的档案在同一张表格中2024年预测的投资约为支付股利及利息最低的档案在同一张表格中2024年预测的投资的0.20倍。",
+      "turns": 21,
+      "seconds": 13.9,
       "answer": {
         "verdict": "REFUTED",
-        "corrected_value": -0.69,
+        "corrected_value": 0.16,
         "corrected_unit": "倍",
         "evidence": [
           {
@@ -4459,12 +4340,12 @@
             "quote": "支付股利及利息</td><td>-61</td><td>-353</td><td>-429</td><td>-475</td>"
           },
           {
-            "doc_id": "doc_R08270",
-            "quote": "现金流量表 (百万元) <table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>914</td><td>845</td><td>1,188</td><td>1,411</td></tr><tr><td>投资</td><td>-432</td><td>-303</td><td>-313</td><td>-323</td></tr>"
+            "doc_id": "doc_R06041",
+            "quote": "现金流量表 (百万元) <table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>512</td><td>654</td><td>922</td><td>1,183</td></tr><tr><td>投资</td><td>-17</td><td>0</td><td>0</td><td>0</td></tr>"
           },
           {
-            "doc_id": "doc_R08270",
-            "quote": "支付股利及利息</td><td>-110</td><td>-84</td><td>-90</td><td>-97</td>"
+            "doc_id": "doc_R06041",
+            "quote": "支付股利及利息</td><td>-87</td><td>0</td><td>0</td><td>0</td></tr>"
           }
         ]
       },
@@ -4473,172 +4354,190 @@
         {
           "turn": 1,
           "action": "search",
-          "args": "q='支付股利及利息 2024E 百万元' page=1 compact",
+          "args": "q='支付股利及利息' page=1 compact",
           "obs_len": 135,
-          "elapsed": 0.5,
+          "elapsed": 0.2,
           "obs_preview": "[search:ids] matched=9 docs: doc_R02355, doc_R02521, doc_R02964, doc_R03435, doc_R04486, doc_R06041, doc_R07355, doc_R07530, doc_R08270",
-          "resp_preview": "<function={\"action\":\"search\",\"q\":\"支付股利及利息 2024E 百万元\",\"compact\":true}\n</parameter>\n</function>"
+          "resp_preview": "<function={\"action\":\"search\",\"q\":\"支付股利及利息\",\"compact\":true}"
         },
         {
           "turn": 2,
-          "action": "search",
-          "args": "q='支付股利及利息 2024E 百万元' page=1",
-          "obs_len": 4575,
-          "elapsed": 1.7,
-          "obs_preview": "[search] q='支付股利及利息 2024E 百万元' terms=['支付股利及利息', '2024E', '百万元'] matched=9 docs | page 1/1 (showing 9; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02521 | 相关研究 | Finance & Economics | zh | 10894 chars | counts=[1, 5, 5] ",
-          "resp_preview": "{\"action\":\"search\",\"q\":\"支付股利及利息 2024E 百万元\"}\n</analysis>\nLet me examine each document to find the 2024E forecast of 支付股利及利息 and 投资 values. Let me start by reading the relevant parts of each document.\n<function={\"action\":\"find\",\"doc_id\":\"doc_R02355\",\"q\":\"支付股利及利息 2024E\"}\n</function>"
+          "action": "find",
+          "args": "doc=doc_R02355 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 2767,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R02355 q='支付股利及利息 2024E 百万元': 11 occurrences; showing first 7\n@1903 [2024E] 年归母净利润分别为5.63/6.45/8.11亿元 (前值分别为5.63/6.43/8.08亿元)；EPS分别为0.65/0.75/0.94元,对应PE估值为19/17/13 倍,维持 “买入” 评级。 风险提示:原奶价格波动风险,产品推广不及预期,行业竞争加剧。 盈利预测与估值简表 <table><tr",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02355\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 3,
-          "action": "read",
-          "args": "doc=doc_R02355 offset=7500 limit=3000",
-          "obs_len": 3075,
-          "elapsed": 1.2,
-          "obs_preview": "/td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,557</td><td>809</td><td>1,226</td><td>1,380</td></tr><tr><td>投资</td><td>2,720</td><td>-52</td><td>-236</td><td>-140</td></tr><tr><td>资本性支出</td><td>",
-          "resp_preview": "I need to examine each document's table to identify 2024E 支付股利及利息 and 投资 values. Let me start reading the relevant sections.\n\n{\"action\":\"read\",\"doc_id\":\"doc_R02355\",\"offset\":7500,\"limit\":3000}"
+          "action": "find",
+          "args": "doc=doc_R02521 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 2768,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R02521 q='支付股利及利息 2024E 百万元': 11 occurrences; showing first 7\n@1858 [2024E] 盈利优化空间。我们预计2024-2026年公司归母净利润分别为4.09/4.58/5.20亿元,同比增速为7.86%/12.12%/13.46%,对应P/E为 7.3/6.5/5.7倍,维持“买入”评级。 风险提示:结婚和销售住宅下滑、消费需求疲软、原材料波动等。 盈利预测与估值简表 <table><tr",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02521\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 4,
-          "action": "read",
-          "args": "doc=doc_R02521 offset=7300 limit=3000",
-          "obs_len": 3075,
-          "elapsed": 0.8,
-          "obs_preview": "\n\n现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>493</td><td>505</td><td>525</td><td>559</td></tr><tr><td>投资</td><td>-212</td><td>-88</td><td>-88</td><td>-88</td></tr>",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02521\",\"offset\":7300,\"limit\":3000}"
+          "action": "find",
+          "args": "doc=doc_R02964 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 2767,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R02964 q='支付股利及利息 2024E 百万元': 11 occurrences; showing first 7\n@1762 [2024E] 6.73/10.28/12.09亿元),对应EPS分别为1.23/1.83/2.33元( 前值分别为1.32/2.02/2.37元 ), 对应当前股价PE分别为16/11/9倍, 维持“买入”评级。 风险提示:成本下降不及预期；原材料价格波动的风险；重大疫病风险。 盈利预测与估值简表 <table><tr",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02964\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 5,
-          "action": "read",
-          "args": "doc=doc_R02964 offset=7400 limit=3000",
-          "obs_len": 3075,
-          "elapsed": 0.6,
-          "obs_preview": "<td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-105</td><td>1,117</td><td>1,521</td><td>2,284</td></tr><tr><td>投资</td><td>2,720</td><td>-52</td><td>-236</td><td>-140</td></tr><tr><td>资本性支出</td><td>-897</td><td>-1,220</td><td>-2,",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02964\",\"offset\":7400,\"limit\":3000}"
+          "action": "find",
+          "args": "doc=doc_R03435 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 2766,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R03435 q='支付股利及利息 2024E 百万元': 11 occurrences; showing first 7\n@1535 [2024E] “买入” 评级。 风险提示:业绩增长不确定风险；医疗行业政策不确定性风险；管理运营风险等。 ## 相关研究 《国际医学(000516):西北全科医盈利预测与估值简表疗龙头,发展进入快车道——公司深度报告》 2024.09.25 <table><tr><td/><td>2021A</td><td>2022A",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03435\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 6,
-          "action": "read",
-          "args": "doc=doc_R02964 offset=10400 limit=500",
-          "obs_len": 558,
-          "elapsed": 2.9,
-          "obs_preview": "引致的任何损失负任何责任。本公司客户如有任何疑问应当咨询独立财务顾问并独自进行投资判断。\n\n本报告版权归“东海证券股份有限公司”所有,未经本公司书面授权,任何人不得对本报告进行任何形式的翻版、复制、刊登、发表或者引用。\n\n## 四、资质声明:\n\n东海证券股份有限公司是经中国证监会核准的合法证券经营机构,已经具备证券投资咨询业务资格。我们欢迎社会监督并提醒广大投资者,参与证券相关活动应当审慎选择具有相当资质的证券经营机构,注意防范非法证券活动。\n\n## 上海 东海证券研究所\n\n",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02964\",\"offset\":10400,\"limit\":500}\n</analysis>\nI need to check the table header for the unit. Let me find the table header.\n<function={\"action\":\"find\",\"doc_id\":\"doc_R02964\",\"q\":\"现金流量表 百万元\"}\n</analysis>\nWait, let me re-read from earlier to find the table header.\n{\"acti"
+          "action": "find",
+          "args": "doc=doc_R04486 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 3109,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R04486 q='支付股利及利息 2024E 百万元': 29 occurrences; showing first 8\n@1060 [2024E] 预测 我们预计 2024-2025 年公司归母净利为 1.10/1.72 亿元, EPS 为 1.48/2.32 元/股,对应 PE 为 37/24 倍。在中性/上行的情况下,给予公司 26x/30x 估值,分别对应目标价 60/70 元/股。 财务数据和估值 <table><tr><td/><td>20",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 7,
-          "action": "read",
-          "args": "doc=doc_R02964 offset=7000 limit=600",
-          "obs_len": 673,
-          "elapsed": 0.7,
-          "obs_preview": "889</td></tr><tr><td>归属于母公司的所有者权益</td><td>3,068</td><td>3,656</td><td>4,588</td><td>5,777</td></tr><tr><td>少数股东权益</td><td>32</td><td>39</td><td>48</td><td>60</td></tr><tr><td>股东权益</td><td>3,100</td><td>3,695</td><td>4,635</td><td>5,837</td>",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02964\",\"offset\":7000,\"limit\":600}"
+          "action": "find",
+          "args": "doc=doc_R04486 q='支付股利及利息 现金流量表'",
+          "obs_len": 892,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R04486 q='支付股利及利息 现金流量表': 2 occurrences; showing first 2\n@26400 [现金流量表] </tr><tr><td>股东权益</td><td>875</td><td>878</td><td>904</td><td>939</td><td/></tr><tr><td>负债及股东权益</td><td>1, 188</td><td>1, 340</td><td>1, 562</td><td>1, 740</",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"支付股利及利息 现金流量表\"}"
         },
         {
           "turn": 8,
           "action": "read",
-          "args": "doc=doc_R03435 offset=7500 limit=3000",
-          "obs_len": 3075,
-          "elapsed": 1.5,
-          "obs_preview": "活动现金流净额</td><td>1,087</td><td>438</td><td>786</td><td>986</td></tr><tr><td>投资</td><td>-141</td><td>-100</td><td>-100</td><td>-100</td></tr><tr><td>资本性支出</td><td>-763</td><td>-710</td><td>-710</td><td>-515</td></tr><tr><td>其他</td><td>-21</td",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7500,\"limit\":3000}\n</analysis>\nNow let me read doc_R03435.\n<function={\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7500,\"limit\":3000}\n</function>"
+          "args": "doc=doc_R04486 offset=26400 limit=1500",
+          "obs_len": 1576,
+          "elapsed": 0.5,
+          "obs_preview": "现金流量表 单位:百万元\n\n<table><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>11</td><td>96</td><td>97</td><td>159</td><td/></tr><tr><td>投资</td><td>-23</td><td>50</td><td>50</td><td>50</td",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R04486\",\"offset\":26400,\"limit\":1500}"
         },
         {
           "turn": 9,
           "action": "find",
-          "args": "doc=doc_R03435 q='现金流量表 单位 百万元'",
-          "obs_len": 1996,
-          "elapsed": 42.6,
-          "obs_preview": "[find] doc_R03435 q='现金流量表 单位 百万元': 9 occurrences; showing first 5\n@1591 [百万元] 《国际医学(000516):西北全科医盈利预测与估值简表疗龙头,发展进入快车道——公司深度报告》 2024.09.25 <table><tr><td/><td>2021A</td><td>2022A</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03435\",\"q\":\"现金流量表 单位 百万元\"}\n</analysis>\n{\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7100,\"limit\":500}\n</analysis>\nLet me also check the table header for doc_R03435.\n{\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7050,\"limit\":600}\n</analysis>\nI need to get the tabl"
+          "args": "doc=doc_R06041 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 3151,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R06041 q='支付股利及利息 2024E 百万元': 12 occurrences; showing first 8\n@2158 [2024E] /13.87亿元,对应EPS分别为 1.90/2.57/3.41,对应PE分别为41.19/30.41/22.94倍。维持“买入”评级。 风险提示:行业政策变动风险；产品商业化不及预期风险；技术升级迭代风险。 盈利预测与估值简表 <table><tr><td/><td>2021A</td><td>2022",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R06041\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 10,
           "action": "read",
-          "args": "doc=doc_R07355 offset=7500 limit=3000",
-          "obs_len": 3075,
-          "elapsed": 0.6,
-          "obs_preview": ">负债及股东权益</td><td>7,496</td><td>8,186</td><td>8,855</td><td>9,913</td></tr></table>\n\n现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-2,664</td><td>-579</td><td>151</td>",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07355\",\"offset\":7500,\"limit\":3000}"
+          "args": "doc=doc_R06041 offset=40500 limit=1000",
+          "obs_len": 1076,
+          "elapsed": 0.5,
+          "obs_preview": "金流量表 (百万元)\n\n<table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>512</td><td>654</td><td>922</td><td>1,183</td></tr><tr><td>投资</td><td>-17</td><td>0</td><td>0</td><td>0</td></tr><tr><td>资本性支",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R06041\",\"offset\":40500,\"limit\":1000}"
         },
         {
           "turn": 11,
-          "action": "read",
-          "args": "doc=doc_R06041 offset=40000 limit=4000",
-          "obs_len": 4076,
-          "elapsed": 0.6,
-          "obs_preview": "</td><td>1</td><td>1</td><td>1</td></tr><tr><td>其他非流动负债</td><td>76</td><td>74</td><td>75</td><td>76</td></tr><tr><td>负债合计</td><td>480</td><td>557</td><td>658</td><td>755</td></tr><tr><td>归属于母公司的所有 者权益</td><td>1,876</td><td>2,649</td><td>3,6",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R06041\",\"offset\":40000,\"limit\":4000}"
+          "action": "find",
+          "args": "doc=doc_R07355 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 2768,
+          "elapsed": 0.4,
+          "obs_preview": "[find] doc_R07355 q='支付股利及利息 2024E 百万元': 11 occurrences; showing first 7\n@1756 [2024E] 67/7.30/8.32亿元,对应当前P/E为25.39x/20.04 x/17.58x,维持“买入”评级。 风险提示:(1)光伏全球装机波动风险;(2)应收账款坏账风险;(3)上下游价格波动风险。 盈利预测与估值简表 <table><tr><td>A</td><td>2021A</td><td>2022",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07355\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 12,
           "action": "read",
-          "args": "doc=doc_R07530 offset=9200 limit=3000",
-          "obs_len": 3075,
+          "args": "doc=doc_R07355 offset=7500 limit=1200",
+          "obs_len": 1273,
           "elapsed": 0.5,
-          "obs_preview": "/td><td/></tr><tr><td>经营活动现金流净额</td><td>1, 187</td><td>1, 752</td><td>1, 792</td><td>2, 243</td><td/></tr><tr><td>投资</td><td>-76</td><td>0</td><td>0</td><td>0</td><td/></tr><tr><td>资本性支出</td><td>-348</td><td>-204</td><td>-194</td><td>-194</",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07530\",\"offset\":9200,\"limit\":3000}"
+          "obs_preview": ">负债及股东权益</td><td>7,496</td><td>8,186</td><td>8,855</td><td>9,913</td></tr></table>\n\n现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-2,664</td><td>-579</td><td>151</td>",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07355\",\"offset\":7500,\"limit\":1200}"
         },
         {
           "turn": 13,
           "action": "find",
-          "args": "doc=doc_R07530 q='现金流量表 单位 百万元'",
-          "obs_len": 3097,
-          "elapsed": 41.3,
-          "obs_preview": "[find] doc_R07530 q='现金流量表 单位 百万元': 13 occurrences; showing first 8\n@1330 [百万元] 财务数据和估值 <table><tr><td/><td>2023A</td><td colspan=\"2\">2024E</td><td colspan=\"2\">2025E</td></tr><tr><td/><td/><td>国元预测</td><td>市场预期</td><td>国元预测</td><td>市场预期</td",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07530\",\"q\":\"现金流量表 单位 百万元\"}\n</analysis>\n{\"action\":\"read\",\"doc_id\":\"doc_R07530\",\"offset\":8800,\"limit\":500}\n</analysis>\nNow let me read doc_R08270 and doc_R04486.\n{\"action\":\"read\",\"doc_id\":\"doc_R08270\",\"offset\":7700,\"limit\":3000}\n</analysis>\nLet me also check the table h"
+          "args": "doc=doc_R07530 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 3105,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R07530 q='支付股利及利息 2024E 百万元': 15 occurrences; showing first 8\n@1205 [2024E] CU 将进入发展快车道。 我们预测公司 24-25 年营收 75.45/94.05 亿元,归属母公司净利润为 11.79/17.09 亿元, EPS为 1.77/2.56 元/股,对应 PE 分别为 50/35 倍,维持“买入”评级。 风险提示 财务数据和估值 <table><tr><td/><td>20",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07530\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 14,
           "action": "read",
-          "args": "doc=doc_R07530 offset=8700 limit=1500",
-          "obs_len": 1575,
-          "elapsed": 44.5,
-          "obs_preview": "d><td>19%</td><td/></tr><tr><td>归属于母公司的净利润</td><td>161</td><td>1, 179</td><td>1, 709</td><td>2, 115</td><td/></tr><tr><td>%同比增速</td><td>-92%</td><td>631%</td><td>45%</td><td>24%</td><td/></tr><tr><td>少数股东损益</td><td>0</td><td>0</td><td>0</td",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07530\",\"offset\":8700,\"limit\":1500}\n</analysis>\nNow let me also check doc_R08270 and doc_R04486. Let me read them.\n{\"action\":\"read\",\"doc_id\":\"doc_R08270\",\"offset\":7500,\"limit\":3000}\n</analysis>\nNow let me read doc_R04486's cash flow table area.\n{\"action\":\"read\",\"doc_id"
+          "args": "doc=doc_R07530 offset=9100 limit=1200",
+          "obs_len": 1275,
+          "elapsed": 0.5,
+          "obs_preview": "/><td>单位:</td><td>百万元</td></tr><tr><td>会计年度</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td><td/></tr><tr><td>经营活动现金流净额</td><td>1, 187</td><td>1, 752</td><td>1, 792</td><td>2, 243</td><td/></tr><tr><td>投资</td><td>-76</td><td>0</",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07530\",\"offset\":9100,\"limit\":1200}"
         },
         {
           "turn": 15,
-          "action": "read",
-          "args": "doc=doc_R08270 offset=7500 limit=3500",
-          "obs_len": 3575,
-          "elapsed": 0.8,
-          "obs_preview": "</td><td>5,351</td><td>5,893</td><td>6,561</td><td>7,422</td></tr><tr><td>负债及股东权益</td><td>9,147</td><td>10,246</td><td>11,290</td><td>12,554</td></tr></table>\n\n现金流量表 (百万元)\n\n<table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R08270\",\"offset\":7500,\"limit\":3500}"
+          "action": "find",
+          "args": "doc=doc_R08270 q='支付股利及利息 2024E 百万元'",
+          "obs_len": 2768,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R08270 q='支付股利及利息 2024E 百万元': 11 occurrences; showing first 7\n@1953 [2024E] 对应EPS分别为1.23/1.63/2.10元,对应PE分别为37.31/28.29倍 /21.94倍,维持“买入”评级。 风险提示:药品降价风险；新药研发及上市进展不及预期风险；产品销售不及预期风险。 ## 盈利预测与估值简表 <table><tr><td/><td>2021A</td><td>2022",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R08270\",\"q\":\"支付股利及利息 2024E 百万元\"}"
         },
         {
           "turn": 16,
           "action": "read",
-          "args": "doc=doc_R04486 offset=26500 limit=3000",
-          "obs_len": 3076,
-          "elapsed": 0.6,
-          "obs_preview": "/tr><tr><td>经营活动现金流净额</td><td>11</td><td>96</td><td>97</td><td>159</td><td/></tr><tr><td>投资</td><td>-23</td><td>50</td><td>50</td><td>50</td><td/></tr><tr><td>资本性支出</td><td>-34</td><td>-42</td><td>-32</td><td>-31</td><td/></tr><tr><td>其他</t",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R04486\",\"offset\":26500,\"limit\":3000}"
+          "args": "doc=doc_R08270 offset=7600 limit=1200",
+          "obs_len": 1273,
+          "elapsed": 0.5,
+          "obs_preview": "<td>10,246</td><td>11,290</td><td>12,554</td></tr></table>\n\n现金流量表 (百万元)\n\n<table><tr><td/><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>914</td><td>845</td><td>1,188</td><td>1,411</td></tr><tr><td>投资<",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R08270\",\"offset\":7600,\"limit\":1200}"
         },
         {
           "turn": 17,
-          "action": "find",
-          "args": "doc=doc_R04486 q='现金流量表 单位 百万元'",
-          "obs_len": 3089,
-          "elapsed": 39.2,
-          "obs_preview": "[find] doc_R04486 q='现金流量表 单位 百万元': 20 occurrences; showing first 8\n@1185 [百万元] 财务数据和估值 <table><tr><td/><td>2023A</td><td colspan=\"2\">2024E</td><td colspan=\"2\">2025E</td></tr><tr><td/><td/><td>国元预测</td><td>市场预期</td><td>国元预测</td><td>市场预期</td",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"现金流量表 单位 百万元\"}\n</analysis>\n{\"action\":\"read\",\"doc_id\":\"doc_R04486\",\"offset\":25800,\"limit\":800}\n</analysis>\nNow I have all the data. Let me also verify doc_R04486's cash flow table unit. The table in doc_R04486 shows the same format as doc_R07530 (both from "
+          "action": "read",
+          "args": "doc=doc_R02355 offset=7400 limit=1200",
+          "obs_len": 1273,
+          "elapsed": 0.5,
+          "obs_preview": "d>8,938</td><td>9,686</td><td>10,584</td><td>11,003</td></tr></table>\n\n现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,557</td><td>809</td><td>1,226</td><td>1,380</td",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02355\",\"offset\":7400,\"limit\":1200}"
         },
         {
           "turn": 18,
           "action": "read",
-          "args": "doc=doc_R04486 offset=25500 limit=1200",
-          "obs_len": 1276,
-          "elapsed": 41.6,
-          "obs_preview": "税费</td><td>9</td><td>16</td><td>25</td><td>31</td><td/></tr><tr><td>其他流动负债</td><td>53</td><td>71</td><td>96</td><td>114</td><td/></tr><tr><td>流动负债合计</td><td>239</td><td>409</td><td>619</td><td>773</td><td/></tr><tr><td>长期借款</td><td>0</td><t",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R04486\",\"offset\":25500,\"limit\":1200}\n</analysis>\nNow I need to find the cash flow table header for doc_R04486. Let me look at the area before the cash flow data.\n{\"action\":\"find\",\"doc_id\":\"doc_R04486\",\"q\":\"现金流量表 会计年度\"}\n</analysis>\n{\"action\":\"read\",\"doc_id\":\"doc_R04486\""
+          "args": "doc=doc_R02521 offset=7200 limit=1200",
+          "obs_len": 1273,
+          "elapsed": 0.5,
+          "obs_preview": "7</td></tr><tr><td>负债及股东权益</td><td>3,647</td><td>3,877</td><td>4,049</td><td>4,198</td></tr></table>\n\n现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>493</td><td>505</t",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02521\",\"offset\":7200,\"limit\":1200}"
         },
         {
           "turn": 19,
+          "action": "read",
+          "args": "doc=doc_R02964 offset=7300 limit=1200",
+          "obs_len": 1273,
+          "elapsed": 0.5,
+          "obs_preview": ",256</td><td>14,727</td></tr></table>\n\n现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-105</td><td>1,117</td><td>1,521</td><td>2,284</td></tr><tr><td>投资</td><td>2,720<",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02964\",\"offset\":7300,\"limit\":1200}"
+        },
+        {
+          "turn": 20,
+          "action": "read",
+          "args": "doc=doc_R03435 offset=7300 limit=1200",
+          "obs_len": 1273,
+          "elapsed": 0.5,
+          "obs_preview": "><tr><td>负债及股东权益</td><td>11,321</td><td>11,409</td><td>11,815</td><td>12,465</td></tr></table>\n\n现金流量表\n\n<table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>1,087</td><td>438</td><t",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R03435\",\"offset\":7300,\"limit\":1200}"
+        },
+        {
+          "turn": 21,
           "action": "answer",
           "args": "answer",
           "obs_len": 0,
-          "elapsed": 12.5,
-          "resp_preview": "Now I have all the data needed. Let me verify doc_R04486's cash flow table header is \"单位:百万元\" - confirmed from the read above.\n\nLet me now compile the complete dataset and verify the claim:\n\n**2024E 支付股利及利息** (all in 百万元):\n| Document | 支付股利及利息 | 投资 |\n|----------|---------------|------|\n| doc_R02355 | -316 | -52 |\n| doc_R02521 | -238 | -88 |\n| doc_R02964 | -112 | -52 |\n| doc_R03435 | -141 | -100 |\n"
+          "elapsed": 4.2,
+          "resp_preview": "{\"action\":\"answer\",\"answer\":{\"verdict\":\"REFUTED\",\"corrected_value\":0.16,\"corrected_unit\":\"倍\",\"evidence\":[{\"doc_id\":\"doc_R07355\",\"quote\":\"现金流量表 <table><tr><td>单位:百万元</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td>经营活动现金流净额</td><td>-2,664</td><td>-579</td><td>151</td><td>425</td></tr><tr><td>投资</td><td>234</td><td>209</td><td>290</td><td>136</td></tr>\"},{\"doc_id\":\"doc_R0735"
         }
       ],
       "score": {
@@ -17736,402 +17635,445 @@
     {
       "qid": "Q051",
       "template": "X6",
-      "claim": "在2021年与2022年两期均在同一张表格内以相同金额单位同时给出为正值负债合计与股东权益合计的档案中，各档案2022年减2021年负债合计占股东权益合计比重之差的平均值约为69.34个百分点。",
-      "turns": 40,
-      "seconds": 84.6,
-      "answer": {
-        "verdict": "REFUTED",
-        "corrected_value": null,
-        "corrected_unit": null,
-        "evidence": []
-      },
-      "error": null,
+      "claim": "在2021年与2022年两期均在同一张表格内以相同金额单位同时给出为正值负债合计与股东权益合计的档案中，各档案2022年减2021年负债合计占股东权益合计比重之差的平均值约为3.02个百分点。",
+      "turns": 48,
+      "seconds": 33.4,
+      "answer": null,
+      "error": "max_turns_exhausted",
       "trace": [
         {
           "turn": 1,
           "action": "search",
           "args": "q='负债合计 股东权益合计' page=1",
           "obs_len": 6027,
-          "elapsed": 0.3,
+          "elapsed": 0.4,
           "obs_preview": "[search] q='负债合计 股东权益合计' terms=['负债合计', '股东权益合计'] matched=507 docs (too broad; showing doc_id order) | page 1/43 (showing 12)\ndoc_R00507 | 备查文件目录 | Technology, Software & Man | 384897 chars | counts=[6, 5]\n   ...润</td><td>四(41)</td><td>39,1",
           "resp_preview": "<function={\"action\":\"search\",\"q\":\"负债合计 股东权益合计\",\"page\":1}\n</parameter>\n</function>"
         },
         {
           "turn": 2,
           "action": "search",
-          "args": "q='负债合计 股东权益合计 2021 2022' page=1",
-          "obs_len": 6468,
+          "args": "q='\"负债合计\" \"股东权益合计\" 2021 2022' page=1",
+          "obs_len": 6472,
           "elapsed": 0.5,
-          "obs_preview": "[search] q='负债合计 股东权益合计 2021 2022' terms=['负债合计', '股东权益合计', '2021', '2022'] matched=133 docs | page 1/12 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02662 | 贵州茅台(600519.SH) TRADING BUY 区间操作 前三季度经营稳健, | Finan",
-          "resp_preview": "{\"action\":\"search\",\"q\":\"负债合计 股东权益合计 2021 2022\",\"page\":1}"
+          "obs_preview": "[search] q='\"负债合计\" \"股东权益合计\" 2021 2022' terms=['负债合计', '股东权益合计', '2021', '2022'] matched=133 docs | page 1/12 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02662 | 贵州茅台(600519.SH) TRADING BUY 区间操作 前三季度经营稳健, | F",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"\\\"负债合计\\\" \\\"股东权益合计\\\" 2021 2022\",\"page\":1}"
         },
         {
           "turn": 3,
           "action": "search",
-          "args": "q='负债合计 股东权益合计 2021 2022' page=2",
-          "obs_len": 6444,
-          "elapsed": 0.7,
-          "obs_preview": "[search] q='负债合计 股东权益合计 2021 2022' terms=['负债合计', '股东权益合计', '2021', '2022'] matched=133 docs | page 2/12 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R07503 | 广联航空(300900) 2024 年三季报点评:业绩短期承压,多领域多区域 业务布 | Finan",
-          "resp_preview": "{\"action\":\"search\",\"q\":\"负债合计 股东权益合计 2021 2022\",\"page\":2}"
+          "args": "q='\"负债合计\" \"股东权益合计\" 2021 2022' page=2",
+          "obs_len": 6448,
+          "elapsed": 0.6,
+          "obs_preview": "[search] q='\"负债合计\" \"股东权益合计\" 2021 2022' terms=['负债合计', '股东权益合计', '2021', '2022'] matched=133 docs | page 2/12 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R07503 | 广联航空(300900) 2024 年三季报点评:业绩短期承压,多领域多区域 业务布 | F",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"\\\"负债合计\\\" \\\"股东权益合计\\\" 2021 2022\",\"page\":2}"
         },
         {
           "turn": 4,
-          "action": "find",
-          "args": "doc=doc_R05180 q='负债合计 股东权益合计 2021 2022'",
-          "obs_len": 2024,
-          "elapsed": 2.0,
-          "obs_preview": "[find] doc_R05180 q='负债合计 股东权益合计 2021 2022': 8 occurrences; showing first 5\n@3315 [2022] 隐身, 可应用于飞行器、舰船、特种车辆、地面装备等领域, 已实现小批量产供货; 防腐导静电材料可有效消除静电危害, 保护电子元器件, 也已实现小批量供货。 股权激励着眼长期发展,二期解锁条件助力四季度冲刺。公司二次股权激励拟向激励对象授予 242.00 万股票,占公司总股本 1.33%,授予价格 11",
-          "resp_preview": "I need to find documents where \"负债合计\" and \"股东权益合计\" appear as positive values in the same table, with 2021 and 2022 data. Let me look at the documents that show up in the search results more carefully. The documents on pages 1-2 seem to be analyst reports with projection tables. Let me examine some o"
+          "action": "search",
+          "args": "q='\"负债合计\" \"股东权益合计\" 2021 2022' page=1 compact",
+          "obs_len": 1625,
+          "elapsed": 0.6,
+          "obs_preview": "[search:ids] matched=133 docs: doc_R00507, doc_R01964, doc_R01966, doc_R01984, doc_R02008, doc_R02044, doc_R02104, doc_R02126, doc_R02192, doc_R02201, doc_R02266, doc_R02316, doc_R02343, doc_R02358, doc_R02473, doc_R02497, doc_R02662, doc_R",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"\\\"负债合计\\\" \\\"股东权益合计\\\" 2021 2022\",\"compact\":true}"
         },
         {
           "turn": 5,
           "action": "read",
-          "args": "doc=doc_R05180 offset=11000 limit=2000",
-          "obs_len": 2076,
-          "elapsed": 0.7,
+          "args": "doc=doc_R05180 offset=11000 limit=5000",
+          "obs_len": 3694,
+          "elapsed": 0.5,
           "obs_preview": "d>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr><tr><td>合同负债</td><td>13. 28</td><td>1.77</td><td>2.33</td><td>2.68</td><td>3.09</td><td>3.72</td></tr><tr><td>其他应付款</td><td>20.82</td><td>46.82</td><td>51.66</td><td>57.55</td><td>65.65",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R05180\",\"offset\":11000,\"limit\":2000}"
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R05180\",\"offset\":11000,\"limit\":5000}"
         },
         {
           "turn": 6,
           "action": "find",
-          "args": "doc=doc_R05180 q='单位 百万元'",
-          "obs_len": 1608,
+          "args": "doc=doc_R05180 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 2024,
           "elapsed": 0.5,
-          "obs_preview": "[find] doc_R05180 q='单位 百万元': 5 occurrences; showing first 4\n@4064 [百万元] 6 年预测 EPS 的 56 倍、49 倍及 38 倍 PE。 ·风险提示:产能建设不及预期,产品价格波动,下游需求波动等。 <table><tr><td>财务数据与估值</td><td>2022A</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><t",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05180\",\"q\":\"单位 百万元\"}"
+          "obs_preview": "[find] doc_R05180 q='负债合计 股东权益合计 2021 2022': 8 occurrences; showing first 5\n@3315 [2022] 隐身, 可应用于飞行器、舰船、特种车辆、地面装备等领域, 已实现小批量产供货; 防腐导静电材料可有效消除静电危害, 保护电子元器件, 也已实现小批量供货。 股权激励着眼长期发展,二期解锁条件助力四季度冲刺。公司二次股权激励拟向激励对象授予 242.00 万股票,占公司总股本 1.33%,授予价格 11",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05180\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 7,
-          "action": "read",
-          "args": "doc=doc_R05180 offset=6000 limit=5000",
-          "obs_len": 5075,
-          "elapsed": 0.7,
-          "obs_preview": "研究所发布 证券研究报告\n\n财务报表与财务指标\n\n<table><tr><td>报表预测</td><td/><td/><td/><td/><td/><td>单位:百万元</td></tr><tr><td>会计年度</td><td>2021</td><td>2022</td><td>2023</td><td>2024E</td><td>2025E</td><td>2026E</td></tr><tr><td colspan=\"7\">利润表</td></tr><tr><td>营业",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R05180\",\"offset\":6000,\"limit\":5000}"
+          "action": "find",
+          "args": "doc=doc_R02957 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 2019,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R02957 q='负债合计 股东权益合计 2021 2022': 7 occurrences; showing first 5\n@2242 [2021] 元,-17.25%) 出现明显下降；三费率(14.49%,-1.12pcts)有所下降。经营现金流净额(-0.60 亿元)大幅下降,主要系应付票据到期兑付增加所致；投资现金流净额(-0.18 亿元)大幅增加,主要系收回投资款及收到联营企业现金分红所致；筹资现金流净额(-0.51亿元,+39.66%)有",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02957\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 8,
-          "action": "search",
-          "args": "q='负债合计 股东权益合计' page=1 compact",
-          "obs_len": 3645,
-          "elapsed": 1.0,
-          "obs_preview": "[search:ids] matched=507 docs: doc_R00507, doc_R01964, doc_R01966, doc_R01984, doc_R02008, doc_R02044, doc_R02056, doc_R02102, doc_R02104, doc_R02126, doc_R02147, doc_R02192, doc_R02201, doc_R02266, doc_R02316, doc_R02325, doc_R02331, doc_R",
-          "resp_preview": "{\"action\":\"search\",\"q\":\"负债合计 股东权益合计\",\"page\":1,\"compact\":true}"
+          "action": "find",
+          "args": "doc=doc_R08213 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 1266,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R08213 q='负债合计 股东权益合计 2021 2022': 5 occurrences; showing first 3\n@2671 [2021] ) 公告 点评:ZY5301 临床结果于 JAMA 期刊发表, 看好后续研发进展 -2024-07-31 中航证券公司点评: 康辰药业 (603590) 2023 年报 2024Q1 点评: 核心产品持续放量, 研发项目顺利推进 —2024-04-30 --- ## 盈利预测 <table><tr><",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R08213\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 9,
           "action": "find",
-          "args": "doc=doc_R02662 q='负债合计 股东权益合计'",
-          "obs_len": 1263,
-          "elapsed": 9.7,
-          "obs_preview": "[find] doc_R02662 q='负债合计 股东权益合计': 5 occurrences; showing first 3\n@6962 [负债合计] >47527</td><td>55607</td><td>63948</td><td>70343</td></tr><tr><td>资产总计</td><td>255168</td><td>254365</td><td>272700</td><td>286854</td><td>308983</td><td>330658<",
-          "resp_preview": "The search for \"负债合计 股东权益合计 2021 2022\" returned 133 docs. I need to systematically check which of these contain a single table with exact row labels \"负债合计\" and \"股东权益合计\" (both positive) for both 2021 and 2022 years. Let me check the documents from the first search page more carefully.\n\nFor doc_R05180"
+          "args": "doc=doc_R02358 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3155,
+          "elapsed": 0.5,
+          "obs_preview": "[find] doc_R02358 q='负债合计 股东权益合计 2021 2022': 10 occurrences; showing first 8\n@5098 [2021] 华强科技” 或 “公司”)是中国兵器装备集团旗下专业的防化军工企业, 其前身湖北华强科技有限责任公司, 成立于 2000 年 6 月,华强化工与华融资产、信达资产共同设立,其中华强化工以经营性资产和负债出资入股,占比 48.10%,华融资产和信达资产分别以其债转股资产出资入股,分别占比 42.69%",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02358\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 10,
-          "action": "read",
-          "args": "doc=doc_R02662 offset=6500 limit=2500",
-          "obs_len": 2303,
+          "action": "find",
+          "args": "doc=doc_R05001 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 2388,
           "elapsed": 0.6,
-          "obs_preview": "<td>0</td><td>0</td></tr><tr><td>固定资产</td><td>17472</td><td>19743</td><td>19909</td><td>20905</td><td>21323</td><td>21110</td></tr><tr><td>在建工程</td><td>2322</td><td>2208</td><td>2137</td><td>2244</td><td>2357</td><td>2474</td></tr><tr><td>非",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02662\",\"offset\":6500,\"limit\":2500}"
+          "obs_preview": "[find] doc_R05001 q='负债合计 股东权益合计 2021 2022': 13 occurrences; showing first 6\n@629 [2021] /5197.00 万元/1685.70 万元/537.74 万元。 2024 年 11 月 11 日,公司发布回购报告书,拟使用自有资金及股票回购专项贷款资金以集中竞价交易方式回购公司股份, 用于员工持股计划及/ 或股权激励。本次回购总金额不低于人民币 3,600 万元且不超过人民币 7,200 万元",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05001\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 11,
           "action": "find",
-          "args": "doc=doc_R02662 q='单位 百万元 会计年度'",
-          "obs_len": 1621,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R02662 q='单位 百万元 会计年度': 4 occurrences; showing first 4\n@3074 [百万元] 力, 飞天需求不及预期 <table><tr><td colspan=\"2\">年度截止 12 月 31 日</td><td>2021</td><td>2022</td><td>2023</td><td>2024F</td><td>2025F</td><td>2026F</td></tr><tr><td>纯利(Net pro",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02662\",\"q\":\"单位 百万元 会计年度\"}"
+          "args": "doc=doc_R07503 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 1650,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R07503 q='负债合计 股东权益合计 2021 2022': 6 occurrences; showing first 4\n@5524 [2022] .38 元、 0.64 元(未考虑定增发行稀释的影响), 我们维持买入评级, 目标价 36.00 元, 对应 2024-2026 年预测 EPS 的 150 倍、95 倍、及 56 倍 PE。 风险提示: 原材料波动导致毛利率下滑的风险; 宏观环境波动导致市场需求下降等,产品交付不及预期等。 <tab",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07503\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 12,
-          "action": "read",
-          "args": "doc=doc_R02662 offset=5700 limit=500",
-          "obs_len": 572,
-          "elapsed": 0.7,
-          "obs_preview": "td>52460</td><td>62716</td><td>74734</td><td>86199</td><td>97857</td><td>108448</td></tr></table>\n\n附二:合并资产负债表\n\n<table><tr><td>百万元</td><td>2021</td><td>2022</td><td>2023</td><td>2024F</td><td>2025F</td><td>2026F</td></tr><tr><td>货币资金</td><td",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02662\",\"offset\":5700,\"limit\":500}"
+          "action": "find",
+          "args": "doc=doc_R03712 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 2024,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R03712 q='负债合计 股东权益合计 2021 2022': 9 occurrences; showing first 5\n@3133 [2022] 业务:主要包括地面战车类高端电液作动装置、弹用动力控制系统关键零部件、机电液控制用高精度电磁阀、传感器等产品的研制、生产、销售与服务。报告期内,公司控制系统技术衍生产品业务营收 (1.08 亿元, -20.17%), 毛利率 (37.42%, +4.48pcts)。 --- 公司点评:营收净利续创近五",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03712\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 13,
           "action": "find",
-          "args": "doc=doc_R02957 q='负债合计 股东权益合计 百万元'",
-          "obs_len": 2012,
-          "elapsed": 1.1,
-          "obs_preview": "[find] doc_R02957 q='负债合计 股东权益合计 百万元': 6 occurrences; showing first 5\n@3147 [百万元] 究报告 全信股份(300447)点评:光电系统和 FC 产 品业务迎来业绩增长期,产能稳步扩张 — 2023-10-26 <table><tr><td>财务数据与估值</td><td>2022A</td><td>2023A</td><td>2024E</td><td>2025E</td><td>2026E</td>",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02957\",\"q\":\"负债合计 股东权益合计 百万元\"}\n<function={\"action\":\"find\",\"doc_id\":\"doc_R05994\",\"q\":\"负债合计 股东权益合计\"}\n</function>"
+          "args": "doc=doc_R02947 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 1636,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R02947 q='负债合计 股东权益合计 2021 2022': 7 occurrences; showing first 4\n@1729 [2022] mages/0194017a-276b-747c-a08c-a0a6d795092c_0_1142_1231_430_378_0.jpg) ## 作者 李蔚 分析师 SAC 执业证书: S0640523060001 联系电话: 010-59219559 邮箱: liwjr@acicsec.com ##",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02947\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 14,
           "action": "find",
-          "args": "doc=doc_R05994 q='负债合计 股东权益合计'",
-          "obs_len": 1264,
-          "elapsed": 0.8,
-          "obs_preview": "[find] doc_R05994 q='负债合计 股东权益合计': 5 occurrences; showing first 3\n@7826 [负债合计] 4</td><td>288.81</td><td>332.91</td><td>366.98</td></tr><tr><td>其他流动负债</td><td>48. 26</td><td>187.97</td><td>165.37</td><td>211.09</td><td>237.94</td><td>254.35<",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05994\",\"q\":\"负债合计 股东权益合计\"}"
+          "args": "doc=doc_R03243 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 1638,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R03243 q='负债合计 股东权益合计 2021 2022': 6 occurrences; showing first 4\n@1800 [2022] 40162-9f14-7f06-80c9-ea89b6b75722_0_1141_1232_433_380_0.jpg) ## 作者 李蔚 分析师 SAC 执业证书: S0640523060001 联系电话: 010-59219559 邮箱: liwjr@acicsec.com ## 相关研究报告 创",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03243\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 15,
           "action": "find",
-          "args": "doc=doc_R05994 q='百万元 会计年度 2021 2022'",
-          "obs_len": 3131,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R05994 q='百万元 会计年度 2021 2022': 25 occurrences; showing first 8\n@2424 [2022] .4 亿元、23.7 亿元,同比增长 5.1%、9.9%、15.6%,实现归母净利润 3.7 亿元、4.4 亿元、5.4 亿元,同比增长 11.4%、20.0%、21.4%,对应 PE 25X、21X、17X,维持“买入”评级。 风险提示: 需求恢复不及预期、竞争格局恶化、毛利率大幅波动等 盈利预测 <t",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05994\",\"q\":\"百万元 会计年度 2021 2022\"}"
+          "args": "doc=doc_R02662 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 2778,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R02662 q='负债合计 股东权益合计 2021 2022': 13 occurrences; showing first 7\n@2957 [2021] .3 亿),分别同比增 15.3%、13.5%和10.8%, EPS 分别为 68.62 元、77.90 元和 86.33 元,当前股价对应 PE 分别为 23 倍、 20 倍和 18 倍,予以“区间操作”。 风险提示: 经济增长压力, 飞天需求不及预期 <table><tr><td colspan",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02662\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 16,
-          "action": "read",
-          "args": "doc=doc_R05994 offset=7800 limit=1500",
-          "obs_len": 1573,
-          "elapsed": 1.0,
-          "obs_preview": "254.35</td></tr><tr><td>流动负债合计</td><td>431.13</td><td>421.31</td><td>394.20</td><td>499.89</td><td>570.85</td><td>621.33</td></tr><tr><td>长期借款</td><td>0.03</td><td>28.06</td><td>43.60</td><td>23. 15</td><td>18.97</td><td>13.32</td></tr><tr>",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R05994\",\"offset\":7800,\"limit\":1500}"
+          "action": "find",
+          "args": "doc=doc_R07587 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 2395,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R07587 q='负债合计 股东权益合计 2021 2022': 8 occurrences; showing first 6\n@2333 [2022] 6.20 亿元,+27.34%),主要系流动资金借款增加所致。公司本报告期现金及现金等价物减少 47.06 亿元。 --- 2023 年年报及 2024 一季报点评: 军民共进稳健增长,取得历史最佳一季度业绩 —2024-05- 16 公司点评:航空发动机龙头企业,业绩稳步提升, 增资扩股子公司发力民",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07587\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 17,
           "action": "find",
-          "args": "doc=doc_R07457 q='负债合计 股东权益合计 会计年度 2021'",
-          "obs_len": 2779,
-          "elapsed": 1.8,
-          "obs_preview": "[find] doc_R07457 q='负债合计 股东权益合计 会计年度 2021': 13 occurrences; showing first 7\n@6313 [会计年度] %</td><td>9.3%</td><td>8.6%</td><td>10.5%</td><td>5.4%</td><td>9.9%</td><td>8.4%</td><td>7.1%</td></tr></table> 资料来源:Wind, 中航证券研究所 ## 图5 财务报表预测及比率分析 (",
-          "resp_preview": "I need to systematically check all 133 documents from the search. Let me check each one efficiently. Let me look at the remaining docs from the first pages.\n\nLet me check a few more documents in parallel to find the pattern.\n<function={\"action\":\"find\",\"doc_id\":\"doc_R07457\",\"q\":\"负债合计 股东权益合计 会计年度 2021"
+          "args": "doc=doc_R05994 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3146,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R05994 q='负债合计 股东权益合计 2021 2022': 16 occurrences; showing first 8\n@2424 [2022] .4 亿元、23.7 亿元,同比增长 5.1%、9.9%、15.6%,实现归母净利润 3.7 亿元、4.4 亿元、5.4 亿元,同比增长 11.4%、20.0%、21.4%,对应 PE 25X、21X、17X,维持“买入”评级。 风险提示: 需求恢复不及预期、竞争格局恶化、毛利率大幅波动等 盈利预测",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05994\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 18,
           "action": "find",
-          "args": "doc=doc_R06469 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 2774,
-          "elapsed": 5.3,
-          "obs_preview": "[find] doc_R06469 q='负债合计 股东权益合计 会计年度': 9 occurrences; showing first 7\n@5779 [会计年度] d><td>11.6%</td><td>11.4%</td><td>3.3%</td><td>3.4%</td><td>13.6%</td><td>19.7%</td><td>11.6%</td></tr></table> 资料来源:iFinD,中航证券研究所 ## 图4 财务报表预测及比率分析 (百万元) 资",
-          "resp_preview": "Let me now systematically check the documents. I have confirmed:\n- doc_R05180: ✓ (负债合计 218.19/237.07, 股东权益合计 1,101.13/1,234.93)\n- doc_R02662: ✓ (负债合计 58211/49400, 股东权益合计 189539/197507)\n- doc_R05994: ✓ (负债合计 466.19/506.19, 股东权益合计 1831.96/2018.77)\n- doc_R07457: ✓ (负债合计 692.98/486.69, 股东权益合计 587.22/101"
+          "args": "doc=doc_R07457 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3152,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R07457 q='负债合计 股东权益合计 2021 2022': 15 occurrences; showing first 8\n@2902 [2022] 0.8%/ 21.7%/ 23.1%,实现归母净利润分别为 1.27/ 1.71/ 2.29 亿元,同比增长 29.1%/ 34.7%/ 33.7%,对应 PE 52X/ 38X/ 29X。维持“买入”评级。 风险提示:产品价格大幅波动、项目进程不及预期、终端需求不及预期等。 证券研究报告 盈利预测",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07457\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 19,
           "action": "find",
-          "args": "doc=doc_R07798 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 2773,
-          "elapsed": 0.9,
-          "obs_preview": "[find] doc_R07798 q='负债合计 股东权益合计 会计年度': 9 occurrences; showing first 7\n@6049 [会计年度] </td><td>1.0%</td><td>6.7%</td><td>4.3%</td><td>10.1%</td><td>8.7%</td><td>10.8%</td><td>0.9%</td></tr></table> 资料来源:Wind, 中航证券研究所 ## 图6 财务报表预测及比率分析 (百万元) 资",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07798\",\"q\":\"负债合计 股东权益合计 会计年度\"}"
+          "args": "doc=doc_R06469 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3152,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R06469 q='负债合计 股东权益合计 2021 2022': 15 occurrences; showing first 8\n@2504 [2022] 亿元、43.0 亿元,同比增长-15.9%、22.1%、19.0%,实现归母净利润 3.0 亿元、4.0 亿元、5.3 亿元,同比增长-6.0%、33.9%、31.5%,对应 PE 42X、31X、24X,给予“增持”评级。 风险提示: 下游需求不及预期、竞争格局恶化、原材料价格大幅上涨等 盈利预测",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R06469\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 20,
           "action": "find",
-          "args": "doc=doc_R07130 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 2776,
-          "elapsed": 3.0,
-          "obs_preview": "[find] doc_R07130 q='负债合计 股东权益合计 会计年度': 9 occurrences; showing first 7\n@6198 [会计年度] 13.1%</td><td>14.5%</td><td>15.9%</td><td>16.5%</td><td>23.0%</td><td>14.0%</td><td>23.4%</td></tr></table> 资料来源:Wind,中航证券研究所 ## 图5 财务报表预测及比率分析 (百万元) 资产负债表 ",
-          "resp_preview": "Good. Let me continue checking more documents systematically. Let me check the remaining ones from pages 1 and 2.\n\nLet me be more efficient. I need to check all 133 documents. Let me look at page 3 and beyond as well.\n\nActually, let me think about this differently. The claim says the average of the "
+          "args": "doc=doc_R07798 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3152,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R07798 q='负债合计 股东权益合计 2021 2022': 15 occurrences; showing first 8\n@2434 [2022] 同比+1.4%/ +40.4%/ +17.0%,实现归母净利润分别为 3.04/ 5.17/7.09 亿元,同比-46.1%/ +70.1%/ +37.1%, 对应 PE 69X/40X/ 29X。给予“增持”评级。 风险提示: 产品价格大幅波动、募投项目进程不及预期、终端需求不及预期等。 盈利预测",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07798\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 21,
           "action": "find",
-          "args": "doc=doc_R07233 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 2777,
-          "elapsed": 0.7,
-          "obs_preview": "[find] doc_R07233 q='负债合计 股东权益合计 会计年度': 9 occurrences; showing first 7\n@6142 [会计年度] 9.9%</td><td>13.6%</td><td>14.5%</td><td>18.2%</td><td>18.6%</td><td>22.9%</td><td>23.2%</td></tr></table> 资料来源:Wind, 中航证券研究所 ## 图6 财务报表预测及比率分析 (百万元) 资产负债表 ",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07233\",\"q\":\"负债合计 股东权益合计 会计年度\"}"
+          "args": "doc=doc_R07130 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3155,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R07130 q='负债合计 股东权益合计 2021 2022': 15 occurrences; showing first 8\n@2705 [2022] 增长 19.5%/ 16.8%/ 24.1%,归母净利润分别为 14.6/17.2/20.2 亿元,同比-2.0%/+17.9%/+17.4%,对应 PE 15.5X/ 13.2X/11.2X。维持 “买入” 评级。 风险提示: 产品价格大幅波动、募投项目进程不及预期、终端需求不及预期等。 盈利预测",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07130\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 22,
           "action": "find",
-          "args": "doc=doc_R07503 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1269,
-          "elapsed": 1.9,
-          "obs_preview": "[find] doc_R07503 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@7246 [会计年度] 1940136-a4cd-7e3e-ad54-593429543e98_5_813_1605_782_607_0.jpg](images/01940136-a4cd-7e3e-ad54-593429543e98_5_813_1605_782_607_0.jpg) 证券研究报告 请务必阅读正文之后的免责声明部分 ",
-          "resp_preview": "Let me now check the remaining documents from the search results more efficiently. Let me look at pages 3+ to see if there are more qualifying documents.\n\nActually, let me first check the remaining docs from page 1 and 2 more quickly, and also look at the second page results. Let me check docs from "
+          "args": "doc=doc_R07233 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3148,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R07233 q='负债合计 股东权益合计 2021 2022': 16 occurrences; showing first 8\n@993 [2021] 分别为 37.2%/ 24.7%,分别环比+2.87pcts/ +4.77pcts,自 2023Q4 以来已实现连续三个季度回升, Q3 毛利率环比提升主要系产品结构持续优化, 以及海绵钛、电解镍等原料价格同比下行, 净利率环比提升较多主要系 Q3 研发费用率环比下降 3.63pcts,推测为偶发因素",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07233\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 23,
           "action": "find",
-          "args": "doc=doc_R03712 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1269,
+          "args": "doc=doc_R07930 q='负债合计 股东权益合计 2021 2022'",
+          "obs_len": 3147,
           "elapsed": 0.7,
-          "obs_preview": "[find] doc_R03712 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@6860 [会计年度] de5ef09_4_167_1549_646_483_0.jpg](images/01940262-a301-7208-a513-2dd1fde5ef09_4_167_1549_646_483_0.jpg) 中航证券研究所发布 证券研究报告资料来源:IFIND,中航证券研究所 资料来源:IFIND,中航证券研究",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03712\",\"q\":\"负债合计 股东权益合计 会计年度\"}"
+          "obs_preview": "[find] doc_R07930 q='负债合计 股东权益合计 2021 2022': 14 occurrences; showing first 8\n@530 [2022] 增长 31.7%。2024 年 1-8 月,国产品牌手机出货量 1.68 亿部,同比增长 21.3%。此外,国产操作系统的手机在国内市占率首次超越苹果, 据 Counterpoint 数据, 华为的鸿蒙操作系统(HarmonyOS)在 2024 年第一季度市场份额首次超越了苹果 iOS, 成为中国第二",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07930\",\"q\":\"负债合计 股东权益合计 2021 2022\"}"
         },
         {
           "turn": 24,
-          "action": "find",
-          "args": "doc=doc_R02947 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1265,
-          "elapsed": 0.6,
-          "obs_preview": "[find] doc_R02947 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@2264 [会计年度] .15 元,对应的动态市盈率分别为-21.53 倍、-41.41 倍和 203.06 倍。公司作为一家创新驱动型生物制药公司, 研发管线丰富, 研发进展顺利, 未来公司有望受益于多样化创新成果的兑现,维持 “买入” 评级。 ## 风险提示: 药品研发不及预期风险、销量不达预期、药物出海不达预期 ## 盈利预测 ",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02947\",\"q\":\"负债合计 股东权益合计 会计年度\"}"
+          "action": "search",
+          "args": "q='\"负债合计\" \"股东权益合计\" 2021 2022 百万元' page=3",
+          "obs_len": 6410,
+          "elapsed": 0.7,
+          "obs_preview": "[search] q='\"负债合计\" \"股东权益合计\" 2021 2022 百万元' terms=['负债合计', '股东权益合计', '2021', '2022', '百万元'] matched=114 docs | page 3/10 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R07798 | 金力永磁(300748) 2024Q3 点评: 产品产销增长显著, Q",
+          "resp_preview": "{\"action\":\"search\",\"q\":\"\\\"负债合计\\\" \\\"股东权益合计\\\" 2021 2022 百万元\",\"page\":3}"
         },
         {
           "turn": 25,
           "action": "find",
-          "args": "doc=doc_R07587 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1267,
+          "args": "doc=doc_R02662 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 2775,
           "elapsed": 0.8,
-          "obs_preview": "[find] doc_R07587 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@7850 [会计年度] f-afdd-3ecf846e90cc_5_811_1593_778_608_0.jpg](images/01940135-a3be-74ff-afdd-3ecf846e90cc_5_811_1593_778_608_0.jpg) 资料来源:IFIND,中航证券研究所 中航证券研究所发布 证券研究报告 报表预测",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07587\",\"q\":\"负债合计 股东权益合计 会计年度\"}\n<function={\"action\":\"find\",\"doc_id\":\"doc_R03243\",\"q\":\"负债合计 股东权益合计 会计年度\"}\n</function>"
+          "obs_preview": "[find] doc_R02662 q='百万元 2021 2022 负债合计 股东权益合计': 17 occurrences; showing first 7\n@2957 [2021] .3 亿),分别同比增 15.3%、13.5%和10.8%, EPS 分别为 68.62 元、77.90 元和 86.33 元,当前股价对应 PE 分别为 23 倍、 20 倍和 18 倍,予以“区间操作”。 风险提示: 经济增长压力, 飞天需求不及预期 <table><tr><td col",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02662\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 26,
           "action": "find",
-          "args": "doc=doc_R03243 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1265,
-          "elapsed": 0.8,
-          "obs_preview": "[find] doc_R03243 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@2043 [会计年度] 1.68 元, 对应的动态市盈率分别为 24.48 倍、19.42 倍和 15.87 倍。公司是国内创新药龙头之一, 产品覆盖领域广泛, 并且创新转型持续推动。随着公司创新药产品上市,收入结构有望进一步改善。维持买入评级。 风险提示: 药品研发不及预期风险、政策风险、产品销售不及预期风险 ## 财务报表预测: ",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03243\",\"q\":\"负债合计 股东权益合计 会计年度\"}"
+          "args": "doc=doc_R07587 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 2775,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R07587 q='百万元 2021 2022 负债合计 股东权益合计': 10 occurrences; showing first 7\n@2333 [2022] 6.20 亿元,+27.34%),主要系流动资金借款增加所致。公司本报告期现金及现金等价物减少 47.06 亿元。 --- 2023 年年报及 2024 一季报点评: 军民共进稳健增长,取得历史最佳一季度业绩 —2024-05- 16 公司点评:航空发动机龙头企业,业绩稳步提升, 增资扩股子",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07587\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 27,
           "action": "find",
-          "args": "doc=doc_R08213 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1260,
-          "elapsed": 0.9,
-          "obs_preview": "[find] doc_R08213 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@2658 [会计年度] 康辰药业 (603590) 公告 点评:ZY5301 临床结果于 JAMA 期刊发表, 看好后续研发进展 -2024-07-31 中航证券公司点评: 康辰药业 (603590) 2023 年报 2024Q1 点评: 核心产品持续放量, 研发项目顺利推进 —2024-04-30 --- ## 盈利预测 <tabl",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R08213\",\"q\":\"负债合计 股东权益合计 会计年度\"}\n<function={\"action\":\"find\",\"doc_id\":\"doc_R02358\",\"q\":\"负债合计 股东权益合计 会计年度\"}\n</function>"
+          "args": "doc=doc_R07457 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 3145,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R07457 q='百万元 2021 2022 负债合计 股东权益合计': 24 occurrences; showing first 8\n@2902 [2022] 0.8%/ 21.7%/ 23.1%,实现归母净利润分别为 1.27/ 1.71/ 2.29 亿元,同比增长 29.1%/ 34.7%/ 33.7%,对应 PE 52X/ 38X/ 29X。维持“买入”评级。 风险提示:产品价格大幅波动、项目进程不及预期、终端需求不及预期等。 证券研究报告 ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07457\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 28,
           "action": "find",
-          "args": "doc=doc_R02358 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1268,
+          "args": "doc=doc_R06469 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 3145,
           "elapsed": 0.7,
-          "obs_preview": "[find] doc_R02358 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@33412 [会计年度] 72,420</td><td/></tr></table> 资料来源:华强科技公告、中航证券研究所 5、受宏观环境、外贸环境、汇率价格等变化的影响。公司医药包装主要供应商集中在美国、欧洲、俄罗斯和日本等国家和地区,产品上游原材料采购价格将随着市场价格及汇率或因外贸环境出现重大变化有所波动。 财务报表与财务指标",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02358\",\"q\":\"负债合计 股东权益合计 会计年度\"}"
+          "obs_preview": "[find] doc_R06469 q='百万元 2021 2022 负债合计 股东权益合计': 25 occurrences; showing first 8\n@2504 [2022] 亿元、43.0 亿元,同比增长-15.9%、22.1%、19.0%,实现归母净利润 3.0 亿元、4.0 亿元、5.3 亿元,同比增长-6.0%、33.9%、31.5%,对应 PE 42X、31X、24X,给予“增持”评级。 风险提示: 下游需求不及预期、竞争格局恶化、原材料价格大幅上涨等 ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R06469\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 29,
           "action": "find",
-          "args": "doc=doc_R05001 q='负债合计 股东权益合计 会计年度'",
-          "obs_len": 1266,
-          "elapsed": 0.8,
-          "obs_preview": "[find] doc_R05001 q='负债合计 股东权益合计 会计年度': 4 occurrences; showing first 3\n@3657 [会计年度] d>6.45</td></tr><tr><td>净资产收益率 ROE(%)</td><td>19.64</td><td>4.23</td><td>5.03</td><td>5.41</td><td>6.27</td></tr></table> 资料来源:ifind,中航证券研究所 财务报表与财务指标 (百万元)",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05001\",\"q\":\"负债合计 股东权益合计 会计年度\"}"
+          "args": "doc=doc_R07233 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 3136,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R07233 q='百万元 2021 2022 负债合计 股东权益合计': 25 occurrences; showing first 8\n@993 [2021] 分别为 37.2%/ 24.7%,分别环比+2.87pcts/ +4.77pcts,自 2023Q4 以来已实现连续三个季度回升, Q3 毛利率环比提升主要系产品结构持续优化, 以及海绵钛、电解镍等原料价格同比下行, 净利率环比提升较多主要系 Q3 研发费用率环比下降 3.63pcts,推测为",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07233\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 30,
-          "action": "search",
-          "args": "q='负债合计 股东权益合计 2021 2022' page=3",
-          "obs_len": 6271,
-          "elapsed": 1.6,
-          "obs_preview": "[search] q='负债合计 股东权益合计 2021 2022' terms=['负债合计', '股东权益合计', '2021', '2022'] matched=133 docs | page 3/12 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R02316 | 时代电气(688187.SH)深度报告 轨交装备龙头,新产业助力公司成长 | Finance & E",
-          "resp_preview": "I need to systematically check all 133 documents. Let me check the remaining ones from the search results and also look at pages 3+ to find all qualifying documents.\n\nLet me now check the documents from page 3 and beyond:\n<function={\"action\":\"search\",\"q\":\"负债合计 股东权益合计 2021 2022\",\"page\":3}\n</parameter"
+          "action": "find",
+          "args": "doc=doc_R07130 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 3146,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R07130 q='百万元 2021 2022 负债合计 股东权益合计': 22 occurrences; showing first 8\n@2705 [2022] 增长 19.5%/ 16.8%/ 24.1%,归母净利润分别为 14.6/17.2/20.2 亿元,同比-2.0%/+17.9%/+17.4%,对应 PE 15.5X/ 13.2X/11.2X。维持 “买入” 评级。 风险提示: 产品价格大幅波动、募投项目进程不及预期、终端需求不及预期等。 ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07130\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 31,
           "action": "find",
-          "args": "doc=doc_R02316 q='负债合计 股东权益合计'",
-          "obs_len": 1266,
-          "elapsed": 5.9,
-          "obs_preview": "[find] doc_R02316 q='负债合计 股东权益合计': 5 occurrences; showing first 3\n@38654 [负债合计] </tr><tr><td>应付账款及票据</td><td>10,138</td><td>13,386</td><td>15,440</td><td>17,476</td></tr><tr><td>其他流动负债</td><td>2,897</td><td>3,890</td><td>4,345</td><td>4,797",
-          "resp_preview": "I need to check which of these documents have \"负债合计\" as an exact row label. Let me look at doc_R02343 more closely since it appeared in the search with counts [3,1,1,5], meaning \"负债合计\" appears 3 times but may not be an exact row.\n\nLet me take a different approach. Let me check the documents that see"
+          "args": "doc=doc_R02662 q='负债合计 股东权益合计 百万元 2021 2022'",
+          "obs_len": 2775,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R02662 q='负债合计 股东权益合计 百万元 2021 2022': 17 occurrences; showing first 7\n@2957 [2021] .3 亿),分别同比增 15.3%、13.5%和10.8%, EPS 分别为 68.62 元、77.90 元和 86.33 元,当前股价对应 PE 分别为 23 倍、 20 倍和 18 倍,予以“区间操作”。 风险提示: 经济增长压力, 飞天需求不及预期 <table><tr><td col",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02662\",\"q\":\"负债合计 股东权益合计 百万元 2021 2022\"}"
         },
         {
           "turn": 32,
           "action": "find",
-          "args": "doc=doc_R02316 q='会计年度 2021 2022'",
-          "obs_len": 3106,
-          "elapsed": 1.3,
-          "obs_preview": "[find] doc_R02316 q='会计年度 2021 2022': 41 occurrences; showing first 8\n@163 [2021] # 时代电气(688187.SH)深度报告 轨交装备龙头,新产业助力公司成长 一 公司我国轨交设备龙头企业,历史悠久,产业布局完善。株洲中车时代电气股份有限公司前身及母公司——中车株洲电力机车研究所有限公司创立于 1959 年,2005 年 “株洲南车时代电气股份有限公司”登记成立,2006 年公司在香港联交所成功",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02316\",\"q\":\"会计年度 2021 2022\"}\n<function={\"action\":\"find\",\"doc_id\":\"doc_R02343\",\"q\":\"负债合计 股东权益合计\"}\n</function>"
+          "args": "doc=doc_R03712 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 2405,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R03712 q='百万元 2021 2022 负债合计 股东权益合计': 12 occurrences; showing first 6\n@3133 [2022] 业务:主要包括地面战车类高端电液作动装置、弹用动力控制系统关键零部件、机电液控制用高精度电磁阀、传感器等产品的研制、生产、销售与服务。报告期内,公司控制系统技术衍生产品业务营收 (1.08 亿元, -20.17%), 毛利率 (37.42%, +4.48pcts)。 --- 公司点评:营收净",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03712\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 33,
-          "action": "read",
-          "args": "doc=doc_R02316 offset=38400 limit=1200",
-          "obs_len": 1276,
-          "elapsed": 1.1,
-          "obs_preview": "/td></tr><tr><td>短期借款</td><td>397</td><td>338</td><td>338</td><td>338</td></tr><tr><td>应付账款及票据</td><td>10,138</td><td>13,386</td><td>15,440</td><td>17,476</td></tr><tr><td>其他流动负债</td><td>2,897</td><td>3,890</td><td>4,345</td><td>4,797</td><",
-          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R02316\",\"offset\":38400,\"limit\":1200}"
+          "action": "find",
+          "args": "doc=doc_R02947 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 1640,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R02947 q='百万元 2021 2022 负债合计 股东权益合计': 8 occurrences; showing first 4\n@1729 [2022] mages/0194017a-276b-747c-a08c-a0a6d795092c_0_1142_1231_430_378_0.jpg) ## 作者 李蔚 分析师 SAC 执业证书: S0640523060001 联系电话: 010-59219559 邮箱: liwjr@acicsec.co",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02947\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 34,
           "action": "find",
-          "args": "doc=doc_R02343 q='负债合计 股东权益合计 2021 2022'",
-          "obs_len": 3154,
-          "elapsed": 4.6,
-          "obs_preview": "[find] doc_R02343 q='负债合计 股东权益合计 2021 2022': 10 occurrences; showing first 8\n@1292 [2022] 格变动趋势、嘉好股份下半年财务并表以及硅碳负极项目进展,预计公司 2024-2026 年归母净利润下调至 2.5/3.2/3.8 亿元(前值为 3.1/4.0/4.7 亿元),维持 “买入” 投资评级。 风险提示: 宏观经济下行风险,产品及原料价格大幅波动风险、新建项目进度及盈利不达预期风险 <ta",
-          "resp_preview": "This document only has 4 columns (2023A, 2024E, 2025E, 2026E), not 2021 and 2022. So it doesn't qualify.\n\nLet me check the remaining documents more efficiently. Let me look at pages 3-12 to identify all qualifying documents.\n\nActually, let me re-examine the approach. Many documents have only 4-5 yea"
+          "args": "doc=doc_R02947 q='单位:百万元 2021 2022'",
+          "obs_len": 871,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R02947 q='单位:百万元 2021 2022': 5 occurrences; showing first 2\n@1729 [2022] mages/0194017a-276b-747c-a08c-a0a6d795092c_0_1142_1231_430_378_0.jpg) ## 作者 李蔚 分析师 SAC 执业证书: S0640523060001 联系电话: 010-59219559 邮箱: liwjr@acicsec.com ## 相关研究",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02947\",\"q\":\"单位:百万元 2021 2022\"}"
         },
         {
           "turn": 35,
-          "action": "search",
-          "args": "q='负债合计 股东权益合计 2021 2022' page=4",
-          "obs_len": 6300,
-          "elapsed": 2.2,
-          "obs_preview": "[search] q='负债合计 股东权益合计 2021 2022' terms=['负债合计', '股东权益合计', '2021', '2022'] matched=133 docs | page 4/12 (showing 12; ranked by same-table co-occurrence then keyword proximity)\ndoc_R04855 | 长飞光纤 (601869.SH):光纤光缆 主业地位稳固,海外及多元化战略 持续推进 | Finan",
-          "resp_preview": "This doc has columns 2022, 2023, 2024E, 2025E, 2026E - no 2021 column. So it doesn't qualify.\n\nLet me check the remaining documents. Let me look at pages 4-12 to see if there are more documents with both 2021 and 2022:\n<function={\"action\":\"search\",\"q\":\"负债合计 股东权益合计 2021 2022\",\"page\":4}\n</function>"
+          "action": "find",
+          "args": "doc=doc_R03243 q='单位:百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 1645,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R03243 q='单位:百万元 2021 2022 负债合计 股东权益合计': 7 occurrences; showing first 4\n@1800 [2022] 40162-9f14-7f06-80c9-ea89b6b75722_0_1141_1232_433_380_0.jpg) ## 作者 李蔚 分析师 SAC 执业证书: S0640523060001 联系电话: 010-59219559 邮箱: liwjr@acicsec.com ## 相",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03243\",\"q\":\"单位:百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 36,
           "action": "find",
-          "args": "doc=doc_R04855 q='会计年度 2021 2022 负债合计'",
-          "obs_len": 3138,
-          "elapsed": 1.5,
-          "obs_preview": "[find] doc_R04855 q='会计年度 2021 2022 负债合计': 44 occurrences; showing first 8\n@892 [2022] 国移动全球首条 ${400}\\mathrm{G}$ 全光省际骨干网正式商用,连接北京、河北、内蒙古三地网络,标志 400G 商用正式落地。此外中国电信和中国联通同样积极跟进骨干网 400G 的规模部署。公司 G.654.E 光纤在全球已部署近 200 万芯公里, 成功应用于中国移动、中国电信、中国联通、国",
-          "resp_preview": "Let me check a few key documents from page 4 to see if they have 2021 and 2022 columns:\n<function={\"action\":\"find\",\"doc_id\":\"doc_R04855\",\"q\":\"会计年度 2021 2022 负债合计\"}\n</function>"
+          "args": "doc=doc_R02358 q='单位:百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 3162,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R02358 q='单位:百万元 2021 2022 负债合计 股东权益合计': 10 occurrences; showing first 8\n@5098 [2021] 华强科技” 或 “公司”)是中国兵器装备集团旗下专业的防化军工企业, 其前身湖北华强科技有限责任公司, 成立于 2000 年 6 月,华强化工与华融资产、信达资产共同设立,其中华强化工以经营性资产和负债出资入股,占比 48.10%,华融资产和信达资产分别以其债转股资产出资入股,分别占比",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02358\",\"q\":\"单位:百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 37,
           "action": "find",
-          "args": "doc=doc_R04855 q='负债合计 股东权益合计'",
-          "obs_len": 1646,
-          "elapsed": 1.5,
-          "obs_preview": "[find] doc_R04855 q='负债合计 股东权益合计': 4 occurrences; showing first 4\n@15438 [负债合计] >其他非流动资产</td><td>537</td><td>467</td><td>450</td><td>450</td><td>450</td></tr><tr><td>资产总计</td><td>28203</td><td>29142</td><td>27168</td><td>28321</td><td>29627",
-          "resp_preview": "This document doesn't seem to have a table with both 2021 and 2022 for 负债合计 and 股东权益合计. Let me check its financial table:\n<function={\"action\":\"find\",\"doc_id\":\"doc_R04855\",\"q\":\"负债合计 股东权益合计\"}\n</function>"
+          "args": "doc=doc_R05001 q='单位:百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 2395,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R05001 q='单位:百万元 2021 2022 负债合计 股东权益合计': 14 occurrences; showing first 6\n@629 [2021] /5197.00 万元/1685.70 万元/537.74 万元。 2024 年 11 月 11 日,公司发布回购报告书,拟使用自有资金及股票回购专项贷款资金以集中竞价交易方式回购公司股份, 用于员工持股计划及/ 或股权激励。本次回购总金额不低于人民币 3,600 万元且不超过人民币 7",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05001\",\"q\":\"单位:百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 38,
-          "action": "read",
-          "args": "doc=doc_R02358 offset=38700 limit=500",
-          "obs_len": 576,
-          "elapsed": 19.1,
-          "obs_preview": "0</td><td>2.40</td><td>1.80</td><td>1.23</td><td>0.68</td></tr><tr><td>其他负债</td><td>482.89</td><td>441.89</td><td>425.76</td><td>410.45</td><td>412.68</td><td>416.05</td></tr><tr><td>负债合计</td><td>1.059.29</td><td>974.43</td><td>881.39</td><",
-          "resp_preview": "I see that this document has \"归属母公司股东权益合计\" but not \"股东权益合计\". So it doesn't qualify for the exact label \"股东权益合计\".\n\nLet me now be more systematic. Let me search specifically for documents where both \"负债合计\" and \"股东权益合计\" are in the same table AND have 2021 and 2022 as column headers.\n\nLet me check the r"
+          "action": "find",
+          "args": "doc=doc_R05001 q='股东权益合计 1,406.30 1.713.36'",
+          "obs_len": 2901,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R05001 q='股东权益合计 1,406.30 1.713.36': 382 occurrences; showing first 8\n@7 [1] 2024 年 11 月 13 日 证券研究报告|公司研究|公司点评 # 振芯科技(300101) 北斗全链布局,激励+回购显长期价值 ## 报告正文 ## 股权激励+回购彰显发展信心 2024 年 11 月 7 日,公司发布股票激励计划,以 2023 年为基数,上市公司合并层面业绩考核目标为 2025/",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R05001\",\"q\":\"股东权益合计 1,406.30 1.713.36\"}"
         },
         {
           "turn": 39,
           "action": "find",
-          "args": "doc=doc_R02358 q='会计年度 2021'",
-          "obs_len": 1626,
-          "elapsed": 0.6,
-          "obs_preview": "[find] doc_R02358 q='会计年度 2021': 5 occurrences; showing first 4\n@5098 [2021] 华强科技” 或 “公司”)是中国兵器装备集团旗下专业的防化军工企业, 其前身湖北华强科技有限责任公司, 成立于 2000 年 6 月,华强化工与华融资产、信达资产共同设立,其中华强化工以经营性资产和负债出资入股,占比 48.10%,华融资产和信达资产分别以其债转股资产出资入股,分别占比 42.69%和 9.21%。2020 ",
-          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02358\",\"q\":\"会计年度 2021\"}"
+          "args": "doc=doc_R07503 q='百万元 2021 2022 负债合计 股东权益合计'",
+          "obs_len": 2030,
+          "elapsed": 0.7,
+          "obs_preview": "[find] doc_R07503 q='百万元 2021 2022 负债合计 股东权益合计': 8 occurrences; showing first 5\n@5524 [2022] .38 元、 0.64 元(未考虑定增发行稀释的影响), 我们维持买入评级, 目标价 36.00 元, 对应 2024-2026 年预测 EPS 的 150 倍、95 倍、及 56 倍 PE。 风险提示: 原材料波动导致毛利率下滑的风险; 宏观环境波动导致市场需求下降等,产品交付不及预期等。 ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07503\",\"q\":\"百万元 2021 2022 负债合计 股东权益合计\"}"
         },
         {
           "turn": 40,
-          "action": "answer",
-          "args": "answer",
-          "obs_len": 0,
+          "action": "find",
+          "args": "doc=doc_R07503 q='百万元 2021 2022 早仅'",
+          "obs_len": 1259,
           "elapsed": 0.6,
-          "resp_preview": "{\"action\":\"answer\",\"answer\":{\"verdict\":\"REFUTED\",\"corrected_value\":null,\"corrected_unit\":null,\"evidence\":[]}}"
+          "obs_preview": "[find] doc_R07503 q='百万元 2021 2022 早仅': 6 occurrences; showing first 3\n@5524 [2022] .38 元、 0.64 元(未考虑定增发行稀释的影响), 我们维持买入评级, 目标价 36.00 元, 对应 2024-2026 年预测 EPS 的 150 倍、95 倍、及 56 倍 PE。 风险提示: 原材料波动导致毛利率下滑的风险; 宏观环境波动导致市场需求下降等,产品交付不及预期等。 <table><t",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R07503\",\"q\":\"百万元 2021 2022 早仅\"}"
+        },
+        {
+          "turn": 41,
+          "action": "read",
+          "args": "doc=doc_R07503 offset=7200 limit=500",
+          "obs_len": 573,
+          "elapsed": 0.6,
+          "obs_preview": "券研究报告 请务必阅读正文之后的免责声明部分\n\n<table><tr><td>IRALIA 会计年度</td><td>2021</td><td>2022</td><td>2023</td><td>2024E</td><td>2025E</td><td>早仅:日力元 2026E</td></tr><tr><td colspan=\"7\">利润表</td></tr><tr><td>营业收入</td><td>237.40</td><td>663.64</td><td>739.98</",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07503\",\"offset\":7200,\"limit\":500}"
+        },
+        {
+          "turn": 42,
+          "action": "read",
+          "args": "doc=doc_R07503 offset=12600 limit=1000",
+          "obs_len": 1076,
+          "elapsed": 0.6,
+          "obs_preview": "77</td><td>225.49</td></tr><tr><td>其他负债</td><td>57.51</td><td>203.57</td><td>399.99</td><td>325.50</td><td>390.62</td><td>457.26</td></tr><tr><td>负债合计</td><td>656.82</td><td>1,272.58</td><td>2,650.24</td><td>2,860.52</td><td>3,112.48</td><t",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R07503\",\"offset\":12600,\"limit\":1000}"
+        },
+        {
+          "turn": 43,
+          "action": "find",
+          "args": "doc=doc_R02662 q='负债合计 58211 49400 股东权益合计 189539 197507'",
+          "obs_len": 1289,
+          "elapsed": 0.8,
+          "obs_preview": "[find] doc_R02662 q='负债合计 58211 49400 股东权益合计 189539 197507': 9 occurrences; showing first 3\n@6962 [负债合计] >47527</td><td>55607</td><td>63948</td><td>70343</td></tr><tr><td>资产总计</td><td>255168</td><td>254365</td><td>272700</td><td>286854</td>",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R02662\",\"q\":\"负债合计 58211 49400 股东权益合计 189539 197507\"}"
+        },
+        {
+          "turn": 44,
+          "action": "find",
+          "args": "doc=doc_R03712 q='负债合计 3,492.96 3,544.69 股东权益合计 10,682.61 11,487.06'",
+          "obs_len": 2941,
+          "elapsed": 0.9,
+          "obs_preview": "[find] doc_R03712 q='负债合计 3,492.96 3,544.69 股东权益合计 10,682.61 11,487.06': 671 occurrences; showing first 8\n@12 [3] 2024 年 10 月 31 日 证券研究报告|公司研究|军工公司点评航发控制(000738) 2024 年三季报点评:业绩稳健增长,盈利能力提升 ## 报告摘要 ## 事件: 公司 10 月 29 日公告, 2024 年 Q1-Q3, 公司营收 (4",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03712\",\"q\":\"负债合计 3,492.96 3,544.69 股东权益合计 10,682.61 11,487.06\"}"
+        },
+        {
+          "turn": 45,
+          "action": "find",
+          "args": "doc=doc_R03712 q='负债合计 3,492.96 股东权益合计 10,682.61'",
+          "obs_len": 2920,
+          "elapsed": 0.8,
+          "obs_preview": "[find] doc_R03712 q='负债合计 3,492.96 股东权益合计 10,682.61': 374 occurrences; showing first 8\n@7 [10] 2024 年 10 月 31 日 证券研究报告|公司研究|军工公司点评航发控制(000738) 2024 年三季报点评:业绩稳健增长,盈利能力提升 ## 报告摘要 ## 事件: 公司 10 月 29 日公告, 2024 年 Q1-Q3, 公司营收 (42.10 亿元, +2.67%), 归",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03712\",\"q\":\"负债合计 3,492.96 股东权益合计 10,682.61\"}"
+        },
+        {
+          "turn": 46,
+          "action": "read",
+          "args": "doc=doc_R03712 offset=12400 limit=1200",
+          "obs_len": 1276,
+          "elapsed": 0.6,
+          "obs_preview": "<td>1.00</td><td>-3.08</td></tr><tr><td>其他负债</td><td>979.93</td><td>996.50</td><td>738.11</td><td>752.18</td><td>756.87</td><td>763.91</td></tr><tr><td>负债合计</td><td>3,492.96</td><td>3,544.69</td><td>3,573.72</td><td>3,843.71</td><td>4, 206.",
+          "resp_preview": "{\"action\":\"read\",\"doc_id\":\"doc_R03712\",\"offset\":12400,\"limit\":1200}"
+        },
+        {
+          "turn": 47,
+          "action": "find",
+          "args": "doc=doc_R03712 q='单位:百万元 2021 2022'",
+          "obs_len": 1257,
+          "elapsed": 0.6,
+          "obs_preview": "[find] doc_R03712 q='单位:百万元 2021 2022': 7 occurrences; showing first 3\n@3133 [2022] 业务:主要包括地面战车类高端电液作动装置、弹用动力控制系统关键零部件、机电液控制用高精度电磁阀、传感器等产品的研制、生产、销售与服务。报告期内,公司控制系统技术衍生产品业务营收 (1.08 亿元, -20.17%), 毛利率 (37.42%, +4.48pcts)。 --- 公司点评:营收净利续创近五年最佳,主",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03712\",\"q\":\"单位:百万元 2021 2022\"}"
+        },
+        {
+          "turn": 48,
+          "action": "find",
+          "args": "doc=doc_R03712 q='负债合计 3,492.96 股东权益合计 10,682.61 百万元 2021 2022'",
+          "obs_len": 2934,
+          "elapsed": 0.8,
+          "obs_preview": "[find] doc_R03712 q='负债合计 3,492.96 股东权益合计 10,682.61 百万元 2021 2022': 374 occurrences; showing first 8\n@7 [10] 2024 年 10 月 31 日 证券研究报告|公司研究|军工公司点评航发控制(000738) 2024 年三季报点评:业绩稳健增长,盈利能力提升 ## 报告摘要 ## 事件: 公司 10 月 29 日公告, 2024 年 Q1-Q3, 公司营收 (42.10 ",
+          "resp_preview": "{\"action\":\"find\",\"doc_id\":\"doc_R03712\",\"q\":\"负债合计 3,492.96 股东权益合计 10,682.61 百万元 2021 2022\"}"
         }
-      ],
-      "score": {
-        "id": "Q051",
-        "gold": "REFUTED",
-        "pred": "REFUTED",
-        "claim_type": "E2",
-        "verdict_ok": true,
-        "value_ok": false,
-        "unit_ok": false,
-        "evidence_ok": false,
-        "strict": false,
-        "evidence_covered": 0,
-        "evidence_total": 20,
-        "evidence_quote_repaired": 0,
-        "pred_evidence_size": 0,
-        "binding_facts_ok": 0,
-        "binding_total": 20,
-        "binding_row_ok": 0,
-        "binding_period_ok": 0,
-        "binding_period_total": 2,
-        "binding_unit_ok": 0,
-        "binding_unit_total": 2,
-        "binding_essential_ok": false,
-        "binding_context_ok": false,
-        "binding_ok": false
-      }
+      ]
     },
     {
       "qid": "Q052",
@@ -23343,5 +23285,43 @@
         "pred_evidence_size": 0
       }
     }
-  ]
+  ],
+  "previous_dataset_ref": "a2f9200",
+  "rerun_waves": [
+    {
+      "ref": "a2f9200",
+      "qids": [
+        "Q006",
+        "Q009",
+        "Q014",
+        "Q016",
+        "Q021",
+        "Q025",
+        "Q027",
+        "Q029",
+        "Q034",
+        "Q036",
+        "Q042",
+        "Q043",
+        "Q050",
+        "Q052",
+        "Q053",
+        "Q055",
+        "Q057",
+        "Q059",
+        "Q062",
+        "Q063"
+      ]
+    },
+    {
+      "ref": "028cb86",
+      "qids": [
+        "Q004",
+        "Q013",
+        "Q051"
+      ]
+    }
+  ],
+  "first_pass_timestamp": "2026-12-23T11:05:44",
+  "second_pass_timestamp": "2026-12-23T13:45:57"
 }
