@@ -478,7 +478,7 @@ def gen_x4(ctx):
                         f"growth minus its {M} growth is about {{v}}.")
             else:
                 text = (f"在同一张表格中同时以{ul}披露{d0}与{d1}两期{M}的档案中，{M}增速最高的档案，"
-                        f"其{N}增速与{M}增速之差约为{{v}}。")
+                        f"其{N}增速减{M}增速约为{{v}}。")
             fam = make_family(doc, "X4", "个百分点", f"跨档案{M}增速最高者的{N}增速差",
                               f"{g['p0']}→{g['p1']}", text, program,
                               {"op": "growth_pct", "cur": "n1", "prev": "n0"},
@@ -631,11 +631,12 @@ def gen_x7(ctx):
         ]
         ul = _unit_label(g["unit"], lang)
         if lang == "en":
-            text = (f"Among the archives reporting {M} in {ul} for {dp}, the {m} of the archive with "
-                    f"the highest {M} is about {{v}} that of the archive with the lowest {M}.")
+            text = (f"Among the archives reporting {M} in {ul} for {dp}, the {m} in the same table "
+                    f"for {dp} of the archive with the highest {M} is about {{v}} that in the same "
+                    f"table for {dp} of the archive with the lowest {M}.")
         else:
-            text = (f"在以{ul}披露{dp}{M}数值的档案中，{M}最高的档案的{m}约为{M}最低的档案的{m}"
-                    f"的{{v}}。")
+            text = (f"在以{ul}披露{dp}{M}数值的档案中，{M}最高的档案在同一张表格中{dp}的{m}"
+                    f"约为{M}最低的档案在同一张表格中{dp}的{m}的{{v}}。")
         fam = make_family(doc, "X7", "倍", f"跨档案{M}两端档案的{m}之比", P,
                           text, program, {"op": "ratio", "num": "x_n_lo", "den": "x_n_hi"},
                           uses_entity=False, check_doc_ids=list(g["docs"]))

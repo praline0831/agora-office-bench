@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SMOKE_DOCS_DIR = ROOT / "data" / "real_agora" / "docs"
-OUT_DIR = Path(os.environ.get("ACA_OUT_DIR") or (ROOT / "data" / "aca_smoke")).resolve()
+OUT_DIR = Path(os.environ.get("ACA_OUT_DIR") or (ROOT / "data" / "aca_v3")).resolve()
 SNAPSHOT_ID = "aca-smoke-v1"
 
 UNIT_TOKEN = (

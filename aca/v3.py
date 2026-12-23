@@ -42,7 +42,7 @@ from .factgraph import FactGraph, execute_program
 from .gen_u2 import build_candidates as build_u_candidates
 from .gen_u2 import scan_entity_docs, select_u_questions
 from .gen_u import SYNONYMS, _near, _period_pat
-from .periods import canon_period, year_of
+from .periods import canon_period, canon_period_actual, year_of
 from .rawtables import doc_table_facts
 from .synth_chains import MAG_LIMITS, _eval_family
 from .synth_cross import CROSS_TEMPLATES, CrossIndex
@@ -50,12 +50,14 @@ from .verifier import _covers, _ev_list, _num_ok, evaluate, norm_unit, score_one
 
 V2_DIR = ROOT / "data" / "aca_full_run"
 V3_DIR = ROOT / "data" / "aca_v3"
+QID_PINS = V3_DIR / "qid_pins.json"
 DOCS_DIR = ROOT / "data" / "real_agora" / "docs"
 MAX_QUOTE = 700
 SEED = "aca-v3.2-hard65-20261222"
 N_QUESTIONS = 65
 N_CROSS = 47
 N_U = 18
+MAX_SCOPE_REUSE = 4  # max questions sharing the exact same cross-doc scope signature
 VALUE_FACTORS = [0.80, 0.85, 0.90, 1.10, 1.15, 1.25]
 
 CROSS_ORDER = ["X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8", "X9", "X10", "X11"]
@@ -350,6 +352,11 @@ def _group_key(fam: dict) -> tuple:
         return ("ratio", a["num"], a["den"], a.get("p0"), a.get("p1"))
     if fam["template"] in ("X2", "X7", "X8", "X9", "X10"):
         return ("single", a["metric"], a.get("period"), None, a.get("unit"))
+    if fam["template"] == "X4":
+        # X4 computes a different growth gap for each partner metric, so partner
+        # belongs in the data-group identity (avoids false "same data group" blocks).
+        return ("paired", a["metric"], a.get("p1"), a.get("p0"), a.get("unit"),
+                fam["program"][1]["args"]["metric"])
     return ("paired", a["metric"], a.get("p1") or a.get("period"), a.get("p0") or a.get("require_period"),
             a.get("unit"))
 
@@ -409,8 +416,13 @@ def _generate_pools(fg, view, facts, docs_by_id, skipped_detail):
     return pools, skipped
 
 
+def norm_claim_text(t: str) -> str:
+    """Strip numeric literals so near-duplicate templates collide under one key."""
+    return re.sub(r"-?\d[\d,]*\.?\d*%?", "<N>", t)
+
+
 def select_cross(pools: dict[str, list[dict]], n: int = N_CROSS,
-                 blocked: set[str] | None = None):
+                 blocked: set[str] | None = None, pin_keys: set[str] | None = None):
     if blocked:
         pools = {t: [f for f in v if f["group_key"] not in blocked]
                  for t, v in pools.items()}
@@ -419,6 +431,8 @@ def select_cross(pools: dict[str, list[dict]], n: int = N_CROSS,
     used_groups: set = set()
     anchor_use: Counter = Counter()
     scope_use: Counter = Counter()
+    norm_use: Counter = Counter()
+    scope_sig_use: Counter = Counter()
     selected: list[dict] = []
 
     ordered = {
@@ -436,6 +450,13 @@ def select_cross(pools: dict[str, list[dict]], n: int = N_CROSS,
             return False
         if any(scope_use[d] >= 12 for d in f["scope"]):
             return False
+        # no two questions of the same template may share a number-stripped wording
+        # (X3's corpus has only one viable data group, so a 2-question pair is unavoidable)
+        lim = 2 if f["template"] == "X3" else 1
+        if norm_use[(f["template"], norm_claim_text(f["text_template"]))] >= lim:
+            return False
+        if scope_sig_use[tuple(sorted(f["scope"]))] >= MAX_SCOPE_REUSE:
+            return False
         if nonfin_only:
             if f["domain"] == FINANCE or dom_quota.get(f["domain"], 0) <= 0:
                 return False
@@ -446,6 +467,8 @@ def select_cross(pools: dict[str, list[dict]], n: int = N_CROSS,
         quotas[f["template"]] -= 1
         used_groups.add(f["group_key"])
         anchor_use[f["doc_id"]] += 1
+        norm_use[(f["template"], norm_claim_text(f["text_template"]))] += 1
+        scope_sig_use[tuple(sorted(f["scope"]))] += 1
         for d in f["scope"]:
             scope_use[d] += 1
         if f["domain"] in dom_quota:
@@ -467,6 +490,14 @@ def select_cross(pools: dict[str, list[dict]], n: int = N_CROSS,
                 break
             t = min(opts, key=lambda x: (len(opts[x]), CROSS_ORDER.index(x)))
             add(opts[t][0])
+
+    # Pinned questions are added first, in template-scarcity order, so targeted
+    # repairs keep existing QIDs for everything that is not replaced.
+    if pin_keys:
+        for t in CROSS_ORDER:
+            for f in ordered.get(t, []):
+                if f["key"] in pin_keys and eligible(f, nonfin_only=False):
+                    add(f)
 
     # reserve 2 English questions (X2 %-spread template) for language diversity
     en_left = 2
@@ -605,7 +636,12 @@ def _raw_audit_items(items: list[dict], docs_list: list[dict], view: DocsView):
 
 
 # ---------------------------------------------------------------- build
-def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
+def build(v2: Path = V2_DIR, out: Path = V3_DIR, pin_file: Path | None = None) -> dict:
+    pin_path = QID_PINS if pin_file is None else pin_file
+    pins: dict[str, str] = {}
+    if pin_path.exists():
+        pdata = json.loads(pin_path.read_text(encoding="utf-8"))
+        pins = dict(pdata.get("pins", pdata))
     docs = read_jsonl(v2 / "docs.jsonl")
     docs_by_id = {d["doc_id"]: d for d in docs}
     facts = read_jsonl(v2 / "facts.jsonl")
@@ -616,8 +652,9 @@ def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
     # A family whose scope is ambiguous under the independent raw-table reader is
     # dropped and replaced; otherwise --verify would catch it only after delivery.
     blocked: set[str] = set()
+    cross_pins = {k for k in pins if not k.startswith("U|")}
     for attempt in range(10):
-        selected = select_cross(pools, N_CROSS, blocked=blocked)
+        selected = select_cross(pools, N_CROSS, blocked=blocked, pin_keys=cross_pins)
         if len(selected) != N_CROSS:
             raise RuntimeError(f"cross selection incomplete: {len(selected)}/{N_CROSS}")
         tpl_counts = Counter(f["template"] for f in selected)
@@ -641,7 +678,8 @@ def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
         raise RuntimeError("raw scope audit could not be satisfied after replacements")
 
     u_cands = build_u_candidates(fg, docs, docs_by_id, view, seed=SEED, pool_size=220)
-    u_sel = select_u_questions(u_cands, N_U, seed=SEED)
+    prefer_u = sorted(k for k in pins if k.startswith("U|"))
+    u_sel = select_u_questions(u_cands, N_U, seed=SEED, prefer_keys=prefer_u)
     if len(u_sel) != N_U:
         raise RuntimeError(f"U selection incomplete: {len(u_sel)}/{N_U}")
     items.extend(_build_u_question(c) for c in u_sel)
@@ -649,12 +687,31 @@ def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
     if len(items) != N_QUESTIONS:
         raise RuntimeError(f"expected {N_QUESTIONS} questions, got {len(items)}")
 
-    # deterministic id shuffle: no template/family grouping in the numbering
+    # deterministic id assignment with optional QID pins: unchanged questions keep
+    # their QIDs, replacement questions take the freed slots in crc32 order.
     items.sort(key=lambda it: zlib.crc32(f"{SEED}|{it['key']}|{it['kind']}".encode()))
+    all_qids = {f"Q{i:03d}" for i in range(1, N_QUESTIONS + 1)}
+    qid_by_key: dict[str, str] = {}
+    used = set()
+    for it in items:
+        q = pins.get(it["key"])
+        if q in all_qids and q not in used:
+            qid_by_key[it["key"]] = q
+            used.add(q)
+    free = sorted(all_qids - used)
+    for it in items:
+        if it["key"] not in qid_by_key:
+            q = free.pop(0)
+            qid_by_key[it["key"]] = q
+            used.add(q)
+    if len(qid_by_key) != len(items) or used != all_qids:
+        raise RuntimeError(f"QID assignment failed: {len(qid_by_key)}/{len(items)}")
+    for it in items:
+        it["id"] = qid_by_key[it["key"]]
+    items.sort(key=lambda it: it["id"])
     claims, golds, questions = [], [], []
-    for i, it in enumerate(items, 1):
-        qid = f"Q{i:03d}"
-        it["id"] = qid
+    for it in items:
+        qid = it["id"]
         claim_rec = {
             "id": qid, "family_id": it["family_id"], "doc_id": it["doc_id"],
             "domain": it["domain"], "claim_type": it["claim_type"], "subtype": it["subtype"],
@@ -722,6 +779,7 @@ def build(v2: Path = V2_DIR, out: Path = V3_DIR) -> dict:
         "claims_sha256": sha256_file(out / "claims.jsonl"),
         "gold_sha256": sha256_file(out / "gold.jsonl"),
         "questions_sha256": sha256_file(out / "questions.jsonl"),
+        "qid_pins_sha256": sha256_file(pin_path) if pin_path.exists() else None,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
@@ -899,7 +957,7 @@ def _verify_u(claims: list[dict], docs_list: list[dict], view: DocsView):
             if any(tok in txt for tok in vtoks):
                 errors.append(f"{c['id']}: claimed value appears in {d}")
             u_y = year_of(c["u_period"])
-            for rf in doc_table_facts(txt):
+            for rf in doc_table_facts(txt, canon=canon_period_actual):
                 rf_y = year_of(rf["period"]) if rf["period"] else None
                 if rf["metric"] in syns and rf["period"] and (
                         rf["period"] == c["u_period"] or (u_y is not None and rf_y == u_y)):
@@ -997,7 +1055,8 @@ def _mutation_checks(claims, golds, view) -> tuple[list[str], dict]:
     return errors, dict(stats)
 
 
-def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = True) -> dict:
+def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = True,
+           offline: bool = False) -> dict:
     docs = read_jsonl(v3_out / "docs.jsonl")
     docs_by_id = {d["doc_id"]: d for d in docs}
     claims_list = read_jsonl(v3_out / "claims.jsonl")
@@ -1032,6 +1091,8 @@ def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = T
             errors.append(f"{c['id']}: obfuscation changed numbers")
         if c["template_meta"]["lang"] == "zh" and re.search(r"\d{4}E", c["claim"]):
             errors.append(f"{c['id']}: un-obfuscated forecast year suffix in zh claim")
+        if re.search(r"(个百分点|百万元|百万人民币|万元|亿元)\1", c["claim"]):
+            errors.append(f"{c['id']}: duplicated unit in claim")
     # verdict/template quotas
     if dict(Counter(c["verdict"] for c in claims_list)) != {
             "SUPPORTED": N_SUPPORTED, "REFUTED": N_REFUTED, "INSUFFICIENT": N_U}:
@@ -1040,10 +1101,46 @@ def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = T
     if dict(tpl_counts) != CROSS_QUOTAS:
         errors.append(f"template quotas mismatch: {dict(tpl_counts)}")
 
+    # ---- near-duplicate wording, scope concentration, X7/X4 disambiguation
+    norm_groups: dict[str, list[dict]] = defaultdict(list)
+    for c in claims_list:
+        norm_groups[norm_claim_text(c["claim"])].append(c)
+    near_dups = {k: [x["id"] for x in v] for k, v in norm_groups.items()
+                 if len(v) > 1 and not (len(v) == 2
+                                        and all(x["template_meta"]["template"] == "X3" for x in v))}
+    if near_dups:
+        errors.append(f"near-duplicate wording groups: {list(near_dups.values())[:5]}")
+    sc_groups: dict[tuple, list[str]] = defaultdict(list)
+    for g in golds_list:
+        if g["claim_type"] == "U":
+            continue
+        sc_groups[tuple(sorted(g.get("scope_docs") or []))].append(g["id"])
+    max_scope_reuse = max((len(v) for v in sc_groups.values()), default=0)
+    if max_scope_reuse > MAX_SCOPE_REUSE:
+        errors.append(f"scope reuse {max_scope_reuse} exceeds {MAX_SCOPE_REUSE}")
+    for c in claims_list:
+        tm = c["template_meta"]["template"]
+        cl = c["claim"]
+        if tm == "X7":
+            zh = c["template_meta"]["lang"] == "zh"
+            if ("同一张表格" if zh else "same table") not in cl:
+                errors.append(f"{c['id']}: X7 missing same-table qualifier")
+            yrs = re.findall(r"(?:19|20)\d{2}", cl)
+            if not yrs or cl.count(yrs[0]) < 2:
+                errors.append(f"{c['id']}: X7 partner period not stated")
+        if tm == "X4" and c["template_meta"]["lang"] == "zh" and "减" not in cl:
+            errors.append(f"{c['id']}: X4 subtraction direction not stated")
+
     # ---- fact graph replay, evidence, binding for cross questions
-    facts = read_jsonl(v2 / "facts.jsonl")
-    facts_by_id = {f["fact_id"]: f for f in facts}
-    fg = FactGraph(facts)
+    facts_by_id: dict = {}
+    if offline:
+        # Clean-repo mode: no v2 facts.jsonl / downloaded raw corpus needed for
+        # structure, wording, anchor, raw-scope, U-absence, mutation and metric checks.
+        check_determinism = False
+    else:
+        facts = read_jsonl(v2 / "facts.jsonl")
+        facts_by_id = {f["fact_id"]: f for f in facts}
+        fg = FactGraph(facts)
     for c in claims_list:
         if c["claim_type"] == "U":
             stats["u"] += 1
@@ -1053,17 +1150,20 @@ def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = T
         dec = int(c["template_meta"]["decimals"])
         unit = c["template_meta"]["unit"]
         prog = c["program"]
-        try:
-            _env, trace_ids, val = execute_program(copy.deepcopy(prog), fg, fill=False)
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"{c['id']}: program replay failed: {str(e)[:80]}")
-            continue
-        true = round(float(val), dec)
-        if true != round(float(c["corrected_value"] if c["verdict"] == "REFUTED" else c["claim_value"]), dec):
-            errors.append(f"{c['id']}: replay {true} disagrees with gold")
-        ev_ids = [e["fact_id"] for e in c["evidence"]]
-        if ev_ids != trace_ids:
-            errors.append(f"{c['id']}: evidence != program trace")
+        if not offline:
+            try:
+                _env, trace_ids, val = execute_program(copy.deepcopy(prog), fg, fill=False)
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"{c['id']}: program replay failed: {str(e)[:80]}")
+                continue
+            true = round(float(val), dec)
+            if true != round(float(c["corrected_value"] if c["verdict"] == "REFUTED" else c["claim_value"]), dec):
+                errors.append(f"{c['id']}: replay {true} disagrees with gold")
+            ev_ids = [e["fact_id"] for e in c["evidence"]]
+            if ev_ids != trace_ids:
+                errors.append(f"{c['id']}: evidence != program trace")
+        else:
+            ev_ids = [e["fact_id"] for e in c["evidence"]]
         if len(ev_ids) != len(set(ev_ids)):
             errors.append(f"{c['id']}: duplicate evidence facts")
         for e in c["evidence"]:
@@ -1076,7 +1176,7 @@ def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = T
         ev_by_fid = {e["fact_id"]: e for e in c["evidence"]}
         for b in binds:
             e = ev_by_fid.get(b["fact_id"])
-            f = facts_by_id.get(b["fact_id"])
+            f = facts_by_id.get(b["fact_id"]) if not offline else e
             if e is None or f is None:
                 errors.append(f"{c['id']}: binding fact missing from evidence")
                 continue
@@ -1173,6 +1273,13 @@ def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = T
             "total": len(raw_info),
             "failures": {k: v for k, v in raw_info.items() if not v["ok"]},
         },
+        "near_duplicate_wording_groups": near_dups,
+        "scope_reuse": {
+            "cap": MAX_SCOPE_REUSE,
+            "max": max_scope_reuse,
+            "distinct_scopes": len(sc_groups),
+            "shared_scope_questions": sum(len(v) for v in sc_groups.values() if len(v) > 1),
+        },
         "u_absence_errors": len(u_errs),
         "mutation": mut_stats,
         "verifier_metrics": {
@@ -1182,6 +1289,7 @@ def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = T
                                                               "strict_pass", "false_support_rate")},
         },
         "determinism": det,
+        "offline": offline,
         "errors_n": len(errors),
         "errors_sample": errors[:25],
         "stats": dict(stats),
@@ -1195,6 +1303,9 @@ def verify(v3_out: Path = V3_DIR, v2: Path = V2_DIR, check_determinism: bool = T
         f"- 领域分布：{report['by_domain']}\n"
         f"- 语言分布：{report['by_lang']}\n"
         f"- 原始表白名单审计：{report['raw_scope_audit']['ok']}/{report['raw_scope_audit']['total']} 通过\n"
+        f"- 近重复措辞组：{len(report['near_duplicate_wording_groups'])}；"
+        f"scope 复用上限 {report['scope_reuse']['cap']}（实际最大 {report['scope_reuse']['max']}，"
+        f"{report['scope_reuse']['distinct_scopes']} 组不同 scope）\n"
         f"- U 缺证复证错误：{report['u_absence_errors']}\n"
         f"- 变异测试：{report['mutation']}\n"
         f"- 度量自测：oracle strict={res_oracle['strict_pass']:.3f}, F1={res_oracle['verdict_macro_f1']:.3f}；"
@@ -1212,6 +1323,8 @@ def main() -> None:
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--no-determinism", action="store_true")
+    ap.add_argument("--offline", action="store_true",
+                    help="verify without v2 facts.jsonl (skips program replay & determinism rebuild)")
     ap.add_argument("--v2", default=str(V2_DIR))
     ap.add_argument("--out", default=str(V3_DIR))
     args = ap.parse_args()
@@ -1220,7 +1333,8 @@ def main() -> None:
         print(json.dumps({k: v for k, v in m.items() if k != "skipped_detail"},
                          ensure_ascii=False, indent=2))
     if args.verify:
-        r = verify(Path(args.out), v2=Path(args.v2), check_determinism=not args.no_determinism)
+        r = verify(Path(args.out), v2=Path(args.v2),
+                   check_determinism=not args.no_determinism, offline=args.offline)
         print(json.dumps(r, ensure_ascii=False, indent=2)[:5000])
 
 

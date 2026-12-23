@@ -251,6 +251,15 @@ def write_report(report: dict) -> None:
 
 
 def main() -> None:
+    # Legacy V2/smoke checker: needs facts.jsonl, which the V3.2 benchmark does not ship.
+    if not (OUT_DIR / "facts.jsonl").exists():
+        raise SystemExit(
+            f"verify_dataset is the legacy V2 checker and requires {OUT_DIR / 'facts.jsonl'}.\n"
+            "For the V3.2 hard-65 benchmark use:\n"
+            "  python -m aca.v3 --verify --no-determinism\n"
+            "  python -m aca.verifier --self-test\n"
+            "Or run this legacy checker on data/aca_smoke via ACA_OUT_DIR=data/aca_smoke."
+        )
     report = check_all()
     write_report(report)
     print(f"verify_dataset: {'ALL PASS' if report['ok'] else 'FAILED'}")

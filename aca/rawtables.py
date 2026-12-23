@@ -91,7 +91,7 @@ def _is_header(cells) -> bool:
     return hints >= max(1, len(cells) // 2)
 
 
-def doc_table_facts(text: str) -> list[dict]:
+def doc_table_facts(text: str, *, canon=canon_period) -> list[dict]:
     """Matrix-table facts parsed from raw text (independent of facts.jsonl)."""
     doc_unit = _doc_unit(text)
     out: list[dict] = []
@@ -129,7 +129,7 @@ def doc_table_facts(text: str) -> list[dict]:
                 out.append({
                     "table_idx": ti, "row_idx": ri, "col_idx": ci,
                     "metric": metric, "period_raw": head_texts[ci],
-                    "period": canon_period(head_texts[ci]),
+                    "period": canon(head_texts[ci]),
                     "unit": unit, "value": float(value),
                 })
     return out

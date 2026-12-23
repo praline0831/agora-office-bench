@@ -11,6 +11,7 @@ import re
 
 CN_NUM = "一二三四"
 _YEAR = re.compile(r"^((?:19|20)\d{2})(?:年|年度)?$")
+_YEAR_A = re.compile(r"^((?:19|20)\d{2})(?:年|年度)?\s*A$")
 _YEAR_E = re.compile(r"^((?:19|20)\d{2})(?:年)?E(?:年度)?$")
 _QUARTER = re.compile(r"^((?:19|20)\d{2})(?:年)?(?:Q([1-4])|第?([一二三四])季度?)$")
 
@@ -31,6 +32,21 @@ def canon_period(p: str | None) -> str | None:
         q = m.group(2) or str(CN_NUM.index(m.group(3)) + 1)
         return f"{m.group(1)}Q{q}"
     return None
+
+
+def canon_period_actual(p: str | None) -> str | None:
+    """Like canon_period, but also maps historical-actual column labels ('2023A') to '2023'.
+
+    Used for U absence proofs: a plain '2023年' claim is contradicted by a 2023A
+    actual column just as much as by a 2023 or 2023E column.
+    """
+    if not p:
+        return None
+    p = p.strip()
+    m = _YEAR_A.match(p)
+    if m:
+        return m.group(1)
+    return canon_period(p)
 
 
 def period_variants(canon: str) -> list[str]:

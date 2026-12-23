@@ -27,19 +27,21 @@
 ## 2. 题库（`data/aca_v3/`）
 
 - 一共 **65 道题（65 条 claim，一题一判）**，不再是"65 题族 × 3 条改数字的近乎重复题"。
-  每道题都是独立的数据组（文档集合 + 指标 + 期间不同），没有两道题共用同一数据组或同一句题干只换数字。
+  47 道跨档案题覆盖 **26 组不同 scope**，同一组 scope 最多 4 题（旧版最多 6 题共用、35/65 落在 10 组）；
+  除 X3 因语料只有 1 组合法数据-group 而保留 1 对同句式外，**没有两道题是同一句题干只换数字/年份**
+  （构建与自检都会把数字抹成 `<N>` 后查重）。
 - **判定分布**：SUPPORTED 22 / REFUTED 25 / INSUFFICIENT 18，三类都足够多，macro-F1 和假支持率才有意义。
 - **题型 12 类**（模板见 `aca/synth_cross.py` 与 `aca/gen_u2.py`）：
   - 跨档案 47 题：X1 跨档案最高者增速、X2 跨档案极值相对差、X3 最高者的 N/D 占比变化、
     X4 最高增速者的增速差、X5 同一表内最高占比、X6 跨档案两期占比差的均值、
-    X7 两端档案的伙伴指标倍数、X8 最高者占组内合计比重、X9 组内极差、X10 组内算术平均、
-    X11 组内上升档案数；
+    X7 两端档案的**同表同期**伙伴指标倍数、X8 最高者占组内合计比重、X9 组内极差、X10 组内算术平均、
+    X11 组内上升档案数；X4 明确写"增速减增速"的方向；
   - 缺证 18 题（U）：题干给出某实体某指标某期的具体数值，但全库提到该实体的**全部档案**
-    （5–10 份）都查不到该期该指标的披露，且同年任何其他期间形式（如 `2024E`）也没有该指标的披露，
-    gold = INSUFFICIENT（避免把预测值当成实际年份而误判）。
+    （5–10 份）都查不到该期该指标的披露，且同年任何其他期间形式（如 `2024E`、`2023A` 历史实际列）
+    也没有该指标的披露，gold = INSUFFICIENT（避免把预测值/实际值列当成缺失而误判）。
 - **每个跨档案题的 scope 都是 3–6 份档案、3–20 条表格事实**，逐条能从程序重算并在原文定位字符；
   18 道 U 题的缺证范围是 5–10 份档案的原文全文 + 独立解析的原始表格。
-- **领域**：Finance & Economics 49、Healthcare 5、Architecture 4、Agriculture 3、Business 3、Technology 1；
+- **领域**：Finance & Economics 49、Healthcare 5、Architecture 4、Agriculture 3、Business 2、Technology 2；
   法律/教育领域在官方语料里没有可用的数值表格事实（Law 只有 1 份文档 12 条增长率、Education 为 0 条），无法出这类数值核验题。
 - **语言**：中文 63、英文 2（英文只保留渲染无歧义的百分比极差题，避免金额单位中英混排）。
 - 为了让题"硬"且无歧义（相比旧 V2/V3）：
@@ -69,8 +71,9 @@
 | `gold.jsonl` | 标准答案：判定、正确值、单位、证据位置、分层绑定、U 题的缺证范围与缺失模式 |
 | `docs.jsonl` | 9,643 份档案的目录信息（编号、文件名、领域、语言、指纹），**不含正文** |
 | `manifest.json` / `report.md` / `verify_report.json` | 打包清单、自检报告与逐项结果 |
-| `screening_report.md` / `screening_*.jsonl` / `model_runs/` | 新版抽样试跑记录 |
-| `legacy_v3_20261221/` | 旧版 65 题族/195 claim 的筛选记录（仅留作修订过程） |
+| `screening_report.md` / `model_runs/` | 新版抽样试跑记录与逐题轨迹 |
+| `qid_pins.json` | 题号稳定映射：定向修题时未变动的题目保持原 QID |
+| `legacy_v3_20261221/` / `screening_results*.jsonl` | **仅本地归档**（被 `.gitignore` 忽略，不在远端仓库），为旧版 195 claim 筛选记录 |
 
 ## 3. 目录结构
 
@@ -119,15 +122,23 @@ python -m aca.full_index     # 清洗、过滤，生成可用索引
 ### 第 3 步：出题并自检
 
 ```bash
-python -m aca.v3 --build     # 生成 65 道新题（确定性 seed）
-python -m aca.v3 --verify    # 自检：程序重放、原始表 scope 审计、缺证复证、变异测试、确定性重建
+python -m aca.v3 --build                # 生成 65 道新题（确定性 seed，需 data/aca_full_run）
+python -m aca.v3 --verify               # 完整自检：程序重放、scope 审计、缺证复证、变异测试、确定性重建
+python -m aca.v3 --verify --offline     # 干净仓库轻量自检：不依赖 v2 facts.jsonl，跳过程序重放与确定性重建
+python -m aca.verifier --self-test      # 判分器自测（默认 data/aca_v3，可用 ACA_OUT_DIR 覆盖）
 ```
 
-自检（2026-12-22，`data/aca_v3/verify_report.json`）：
+完整 `--verify` 依赖第 2 步生成的 `data/aca_full_run/facts.jsonl`（127MB，未进仓库；用于程序重放与确定性重建）以及已下载的原始档案正文；
+若只拿到仓库里的 `data/aca_v3/` + 原始档案正文，用 `--verify --offline` 仍可检查结构、近重复、scope 复用、
+证据锚点、分层 binding、原始表白名单、U 缺证、变异测试和判分器度量。
+`aca.verify_dataset` 是早期 V2/smoke 的校验器（要求 `facts.jsonl`），不适用于 V3.2，会用明确提示指向上面的命令。
+
+自检（2026-12-23，`data/aca_v3/verify_report.json`）：
 - 65 题：SUPPORTED 22 / REFUTED 25 / INSUFFICIENT 18；12 类模板；6 个领域；中文 63 + 英文 2
 - oracle 答案 strict + 分层 binding：47/47 跨档案题通过，U 题 18/18 通过
 - 只贴裸数字的答案：47/47 base strict 通过但被 binding 拒绝；缺失证据/错值/错判定变异全部被拒
-- 原始表白名单 scope 审计：47/47 通过；U 题缺证复证 0 错误（含“同年预测值不得存在”检查）
+- 原始表白名单 scope 审计：47/47 通过；U 题缺证复证 0 错误（含同年 `YYYYE` 预测与 `YYYYA` 历史实际列排查）
+- 近重复措辞组 0（仅 X3 保留语料强制的 1 对）；跨档案 scope 复用上限 4；X7 同表同期、X4 减法方向全部检查通过
 - 两次构建 claims/gold/questions 哈希一致（确定性）
 - 构建期因原始表 scope 不一致剔除 1 道候选并自动替补
 - 判分器自测：oracle strict=1.0、macro-F1=1.0；全判 SUPPORTED 的 naive 答案 false_support_rate=1.0
@@ -169,7 +180,15 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   - **48 轮（扩展预算）**：strict **19/65（29.2%）**；54 题交卷，11 题 `max_turns_exhausted`；作答中差一步（判定+数值+单位对、证据/绑定不全）9 题、判错 14 题、判定对但数值/单位错 12 题；evidence_ok 25/54、binding_ok 11/54。
   - 分判定：SUPPORTED 5/22、REFUTED 1/25、INSUFFICIENT 13/18；分模板：U 13/18，跨档案 6/47（X10 2/5；X11/X3/X6/X9 各 1；X1/X2/X4/X5/X7/X8 为 0）。
   - 完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t14_nonthink_20261222.json` / `qwen4-35b-a3b_v32_hard65_t48_nonthink_20261222.json`。14→48 轮 strict 从 0 到 19，说明跨档案题的主要瓶颈是轮次预算，其次才是证据覆盖与上下文绑定。
-- 已知边界：U 题缺证按"包含实体简称的档案全文 + 独立原始表解析"证明；同年任意期间形式（含 `YYYYE`）的披露一律排除；
+- **评审意见修订（2026-12-23）**：① 5 道 X7 题干补明伙伴指标"同一张表格中、同期间"，3 道 X4 写明"增速减增速"；
+  ② 消除 8 对"只换数字/年份"的近重复题（替换 11 道跨档案题，另 1 处 X3 因语料仅 1 组合法数据组而不可避免），
+  跨档案 scope 复用从最多 6 题降到最多 4 题；③ 修好 `verifier --self-test` 默认路径、旧 `verify_dataset` 的提示，
+  新增 `--verify --offline` 以脱离 v2 事实表复现检查，并修正 README 失效路径引用。
+  `qid_pins.json` 锁定未变动题目编号；相对远端基线，Q006/Q009/Q014/Q016/Q021/Q027/Q029/Q034/Q036/Q043/Q050/Q053/Q057/Q059/Q062 为替换题，
+  Q063 变体翻转，其余 49 题判定与答案不变（其中 Q004/Q013/Q025/Q042/Q052/Q055 仅措辞更明确）。
+  因此 Qwen4 基线在上述 16 个 QID 上需重跑。
+- **U 题缺证漏洞修复（2026-12-22 晚，基于上述全量基线发现）**：原 `canon_period` 把研报里的历史实际列 `2023A` / `2022A` 解析为空，导致 Q006/Q029/Q036/Q053 四道 U 题漏检了 scope 内的真实披露，模型判 REFUTED 才是对的。现已新增 `canon_period_actual` 并用于 U 生成与自检；这 4 题已替换为经严格复核的缺证题，其余 61 题（含 QID）逐字节不变（`qid_pins.json` 固定编号）。因此上述 Qwen4 基线里 **Q006/Q029/Q036/Q053 四题的成绩已失效**，需重跑这 4 题；U 题修复后 18/18 独立复核无同年披露，指标分布仍为 22/25/18。
+- 已知边界：U 题缺证按"包含实体简称的档案全文 + 独立原始表解析"证明；同年任意期间形式（含 `YYYYE`、`YYYYA` 历史实际列）的披露一律排除；
   不含简称、只用全称提及同一公司的档案理论上仍可能漏检（抽检选中实体未发现这种档案），未做别名/曾用名扩展。
 - 判卷协议：判 INSUFFICIENT 时 `corrected_value=null`、`corrected_unit=null`、`evidence=[]`；这条要求已写进题面 prompt
   和考场系统提示（否则模型判定正确却附上相关引用会被判失败）。

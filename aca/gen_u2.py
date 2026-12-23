@@ -22,7 +22,7 @@ from collections import defaultdict
 
 from .chain_utils import MONEY_UNITS
 from .gen_u import CORE, SYNONYMS, _fmt, _near, _period_pat
-from .periods import canon_period, disp_period, is_year_like, year_of
+from .periods import canon_period, canon_period_actual, disp_period, is_year_like, year_of
 from .rawtables import doc_table_facts
 
 ALLOWED_UNITS = set(MONEY_UNITS) | {"%"}
@@ -40,6 +40,21 @@ def entity_clean(e: str, all_entities: set[str]) -> bool:
     if e[0] in "一二三四五六七八九十" and (e[1:] in all_entities or e[2:] in all_entities):
         return False
     return True
+
+
+_A_COL = re.compile(r"^((?:19|20)\d{2})(?:年|年度)?\s*A$")
+
+
+def _canon_u_tag(p: str | None) -> str | None:
+    """Parse once for both legacy period semantics and historical-actual (#A) conflict checks.
+
+    A column '2023A' becomes '2023#A': year_of() sees 2023 (so U absence proof catches
+    it), while disclosed/base_rows skip the '#A' tag to keep candidate generation stable.
+    """
+    c = canon_period_actual(p)
+    if c and _A_COL.match((p or "").strip()):
+        return c + "#A"
+    return c
 
 
 def _value_present(text: str, v: float) -> bool:
@@ -118,7 +133,7 @@ def build_candidates(fg, docs_list, docs_by_id, view, *, seed: str = "aca-v3-u",
 
     def raw_of(did: str) -> list[dict]:
         if did not in raw_cache:
-            raw_cache[did] = doc_table_facts(view.text(did))
+            raw_cache[did] = doc_table_facts(view.text(did), canon=_canon_u_tag)
         return raw_cache[did]
 
     out = []
@@ -134,7 +149,7 @@ def build_candidates(fg, docs_list, docs_by_id, view, *, seed: str = "aca-v3-u",
         for d in scope:
             for rf in raw_of(d):
                 for m, syns in SYNONYMS.items():
-                    if rf["metric"] in syns and rf["period"]:
+                    if rf["metric"] in syns and rf["period"] and "#" not in rf["period"]:
                         disclosed[m].add(rf["period"])
                         if rf["metric"] == m and rf["period"] and is_year_like(rf["period"]) \
                                 and rf["unit"] in ALLOWED_UNITS and rf["value"] > 0:
@@ -162,10 +177,9 @@ def build_candidates(fg, docs_list, docs_by_id, view, *, seed: str = "aca-v3-u",
                 if pt == base_p:
                     continue
                 # 1) no raw table fact of metric/synonym in the same calendar year anywhere in
-                #    scope (any period form: pt itself, forecast YYYYE, quarterly, ...).
-                #    A same-year forecast disclosure would let a solver argue REFUTED for a
-                #    plain "YYYY年" claim (e.g. 2024E 营业成本 = 5,585 vs claim "2024年…"), so
-                #    such candidates are ambiguous and are dropped.
+                #    scope (any period form: YYYY, historical actual YYYYA, forecast YYYYE,
+                #    quarterly, ...).  canon_period_actual is essential here: research reports
+                #    commonly label actual columns "2023A"/"2022A", which canon_period drops.
                 ypt = year_of(pt)
                 bad = False
                 for d in scope:
@@ -202,8 +216,13 @@ def build_candidates(fg, docs_list, docs_by_id, view, *, seed: str = "aca-v3-u",
     return out
 
 
-def select_u_questions(cands: list[dict], n: int, seed: str = "aca-v3-u") -> list[dict]:
-    """Pick n U questions: balanced metrics, distinct entities where possible, larger scopes first."""
+def select_u_questions(cands: list[dict], n: int, seed: str = "aca-v3-u",
+                       prefer_keys: list[str] | None = None) -> list[dict]:
+    """Pick n U questions: balanced metrics, distinct entities where possible, larger scopes first.
+
+    `prefer_keys` ('U|entity|metric|period') pins previously verified candidates so a
+    targeted repair can replace only defective questions without renumbering the rest.
+    """
     by_metric = defaultdict(list)
     for c in cands:
         by_metric[c["metric"]].append(c)
@@ -218,6 +237,23 @@ def select_u_questions(cands: list[dict], n: int, seed: str = "aca-v3-u") -> lis
     used_key: set[tuple] = set()
     used_entity: set[str] = set()
     caps = {m: per_cap for m in metrics}
+
+    if prefer_keys:
+        by_ukey = {f"U|{c['entity']}|{c['metric']}|{c['period']}": c for c in cands}
+        for uk in prefer_keys:
+            if len(chosen) >= n:
+                break
+            c = by_ukey.get(uk)
+            if c is None:
+                continue
+            key = (c["entity"], c["metric"], c["period"])
+            if key in used_key:
+                continue
+            used_key.add(key)
+            used_entity.add(c["entity"])
+            chosen.append(c)
+            if c["metric"] in caps:
+                caps[c["metric"]] -= 1
 
     def take(fresh_entity_only: bool) -> bool:
         progressed = False
