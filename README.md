@@ -175,19 +175,20 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
 - 旧版筛选里的 Q236/Q242（X3）：模型判定、纠偏值、10/10 证据覆盖都对，但只给了 1 份档案的期间列头，
   旧 binding 4/10 判失败。新分层 binding 下这类答案会通过（关键绑定 10/10 + 期间/单位全局覆盖）。
 - 新版抽样试跑见 `data/aca_v3/screening_report.md`（含逐题轨迹与失败归类）。
-- **本地 Qwen4-35B-A3B-FP8 全量基线（2026-12-22，vLLM PP=4，4×RTX 5090，`--binding-evidence --no-think` + `chat_template_kwargs.enable_thinking=false`，4 分片）**：
-  - **14 轮（默认协议）**：strict **0/65**；8 题交卷，57 题 `max_turns_exhausted`；Q059/Q032 判定+数值+单位都对但证据只覆盖 1/6、2/12。
-  - **48 轮（扩展预算）**：strict **19/65（29.2%）**；54 题交卷，11 题 `max_turns_exhausted`；作答中差一步（判定+数值+单位对、证据/绑定不全）9 题、判错 14 题、判定对但数值/单位错 12 题；evidence_ok 25/54、binding_ok 11/54。
-  - 分判定：SUPPORTED 5/22、REFUTED 1/25、INSUFFICIENT 13/18；分模板：U 13/18，跨档案 6/47（X10 2/5；X11/X3/X6/X9 各 1；X1/X2/X4/X5/X7/X8 为 0）。
-  - 完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t14_nonthink_20261222.json` / `qwen4-35b-a3b_v32_hard65_t48_nonthink_20261222.json`。14→48 轮 strict 从 0 到 19，说明跨档案题的主要瓶颈是轮次预算，其次才是证据覆盖与上下文绑定。
+- **本地 Qwen4-35B-A3B-FP8 全量基线（2026-12-23，修订后 hard-65 `a2f9200`，vLLM PP=4，4×RTX 5090，`--binding-evidence --no-think` + `chat_template_kwargs.enable_thinking=false`，4 分片）**：
+  - 22 道改动题（16 道 gold 变更 + 6 道仅措辞）在 `a2f9200` 上重跑，43 道未变题沿用 2026-12-22 基线结果（逐字段不变的 43 题）。
+  - **14 轮（默认协议）**：strict **1/65（1.5%）**；5 题交卷，60 题 `max_turns_exhausted`（strict 为 Q053）。
+  - **48 轮（扩展预算）**：strict **26/65（40.0%）**；55 题交卷，10 题 `max_turns_exhausted`；作答中差一步（判定+数值+单位对、证据/绑定不全）9 题、判错 9 题、判定对但数值/单位错 11 题；evidence_ok 32/55、binding_ok 14/55；平均 31.5 轮 / 50.5s 一题。
+  - 分判定：SUPPORTED 6/22、REFUTED 3/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 9/47（X10 2/5；X11/X3/X4/X7/X8/X9 各 1；X1/X2/X5/X6 为 0）。
+  - 完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t14_nonthink_20261223.json` / `qwen4-35b-a3b_v32_hard65_t48_nonthink_20261223.json`。2026-12-22 旧题库基线文件 `..._20261222.json` 保留作修订记录，不用于新题库评分。
 - **评审意见修订（2026-12-23）**：① 5 道 X7 题干补明伙伴指标"同一张表格中、同期间"，3 道 X4 写明"增速减增速"；
   ② 消除 8 对"只换数字/年份"的近重复题（替换 11 道跨档案题，另 1 处 X3 因语料仅 1 组合法数据组而不可避免），
   跨档案 scope 复用从最多 6 题降到最多 4 题；③ 修好 `verifier --self-test` 默认路径、旧 `verify_dataset` 的提示，
   新增 `--verify --offline` 以脱离 v2 事实表复现检查，并修正 README 失效路径引用。
   `qid_pins.json` 锁定未变动题目编号；相对远端基线，Q006/Q009/Q014/Q016/Q021/Q027/Q029/Q034/Q036/Q043/Q050/Q053/Q057/Q059/Q062 为替换题，
   Q063 变体翻转，其余 49 题判定与答案不变（其中 Q004/Q013/Q025/Q042/Q052/Q055 仅措辞更明确）。
-  因此 Qwen4 基线在上述 16 个 QID 上需重跑。
-- **U 题缺证漏洞修复（2026-12-22 晚，基于上述全量基线发现）**：原 `canon_period` 把研报里的历史实际列 `2023A` / `2022A` 解析为空，导致 Q006/Q029/Q036/Q053 四道 U 题漏检了 scope 内的真实披露，模型判 REFUTED 才是对的。现已新增 `canon_period_actual` 并用于 U 生成与自检；这 4 题已替换为经严格复核的缺证题，其余 61 题（含 QID）逐字节不变（`qid_pins.json` 固定编号）。因此上述 Qwen4 基线里 **Q006/Q029/Q036/Q053 四题的成绩已失效**，需重跑这 4 题；U 题修复后 18/18 独立复核无同年披露，指标分布仍为 22/25/18。
+  上述 16 个 QID 已在 2026-12-23 修订版基线中重跑（22 道改动题重跑，43 道未变题复用旧结果）。
+- **U 题缺证漏洞修复（2026-12-22 晚，基于上述全量基线发现）**：原 `canon_period` 把研报里的历史实际列 `2023A` / `2022A` 解析为空，导致 Q006/Q029/Q036/Q053 四道 U 题漏检了 scope 内的真实披露，模型判 REFUTED 才是对的。现已新增 `canon_period_actual` 并用于 U 生成与自检；这 4 题已替换为经严格复核的缺证题，其余 61 题（含 QID）逐字节不变（`qid_pins.json` 固定编号）。这 4 题已替换并在 2026-12-23 修订版基线中重跑（旧 2026-12-22 结果仅作修订记录保留）；U 题修复后 18/18 独立复核无同年披露，指标分布仍为 22/25/18。
 - 已知边界：U 题缺证按"包含实体简称的档案全文 + 独立原始表解析"证明；同年任意期间形式（含 `YYYYE`、`YYYYA` 历史实际列）的披露一律排除；
   不含简称、只用全称提及同一公司的档案理论上仍可能漏检（抽检选中实体未发现这种档案），未做别名/曾用名扩展。
 - 判卷协议：判 INSUFFICIENT 时 `corrected_value=null`、`corrected_unit=null`、`evidence=[]`；这条要求已写进题面 prompt
