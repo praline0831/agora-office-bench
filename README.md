@@ -88,7 +88,9 @@ agora_lite/
 │   ├── gen_u2.py                                        # 全库缺证 U 题生成与选择
 │   ├── v3.py                                            # V3.2 构建 + 自检（--build / --verify）
 │   ├── verifier.py                                      # 判分程序
-│   └── run_model.py                                     # 让 AI 做题的考场程序
+│   ├── run_model.py                                     # 让 AI 做题的考场程序
+│   ├── safe_tools.py                                    # calc / python / bash 受限工具
+│   └── tests/test_safe_tools.py                         # 受限工具单元测试
 └── data/aca_v3/                                         # 已做好的题库和报告
 ```
 
@@ -151,8 +153,19 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   --llm modelscope --model Qwen/Qwen3.8-27B --no-think --max-turns 14
 ```
 
-考场上 AI 每轮只能做四件事：`search`（全库搜关键词）、`find`（在某份档案里找）、
-`read`（按位置读一段）、`answer`（交卷）。默认最多 14 轮。
+考场上 AI 以「一轮一个 JSON 动作」与档案交互，默认最多 14 轮。动作集由 `--tool-profile` 控制
+（默认 `extended`，判分器 `verifier.py` 在任何档位下都不变）：
+
+| 档位 | 动作 |
+|---|---|
+| `legacy`（原 4 动作） | `search`（全库搜关键词）、`find`（文档内定位）、`read`（按偏移读）、`answer`（交卷） |
+| `calc` | legacy + `calc`（AST 白名单算术表达式）+ `python`（受限 Python 计算，独立子进程限时） |
+| `extended`（默认） | calc + `bash`（档案目录内只读命令白名单，建议 `grep -Hn` 以便映射 `doc_Rxxxxx`） |
+
+`calc` / `python` / `bash` 的实现与安全边界见 `aca/safe_tools.py`（只读白名单 + AST 校验，
+防误写/逃逸，非对抗性沙箱；强隔离需把整个 harness 放进容器）。用同一批题跑
+`--tool-profile legacy` 与 `--tool-profile extended` 即可做 harness A/B；轨迹 JSON 会记录 `tool_profile`。
+单测：`python -m unittest discover -s aca/tests -p 'test_*.py'`。
 
 ## 5. 怎么判分
 

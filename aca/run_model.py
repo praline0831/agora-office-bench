@@ -28,6 +28,7 @@ from pathlib import Path
 from pipeline.llm import make_llm
 
 from .common import ROOT, read_jsonl
+from .safe_tools import run_bash, run_calc, run_python
 from .verifier import _covers, _ev_list, score_one
 
 DOCS_DIR = ROOT / "data" / "real_agora" / "docs"
@@ -68,6 +69,24 @@ TASK_TEMPLATE = """任务领域：{domain}
 {claim}
 
 请开始：输出一个 JSON 动作。"""
+
+CALC_TOOLS_PROMPT = """
+5) 快速算术：{"action":"calc","expr":"(1572.04 - 905.99) / 905.99 * 100"}
+   - 纯算术表达式，支持 + - * / // % ** 与白名单函数 abs/round/min/max/sum/sqrt/log/log10/exp/floor/ceil/pow；不支持变量、赋值或单位文字。
+6) 受限 Python 计算：{"action":"python","code":"vals = [1.2, 3.4, 5.6]\\nprint(sum(vals) / len(vals))"}
+   - 支持赋值、for、if、print、列表/字典与白名单函数；禁止 import、文件/网络/系统调用、属性访问、while、自定义函数。用于多档案数值汇总、极差、均值、比值重算。
+   - 输出通过 print 查看；代码在执行前做 AST 白名单校验，并在独立子进程限时运行。
+"""
+
+BASH_TOOL_PROMPT = """
+7) 只读 bash：{"action":"bash","command":"grep -Hn '营业总收入' R07431_*.md | head -20"}
+   - 建议 grep 加 -H 以显示文件名（便于对应 doc_id）；返回结果会自动列出输出中出现的 doc_id。
+   - 在档案目录内执行，仅允许只读白名单命令（ls/find/grep/rg/cat/head/tail/wc/sort/uniq/cut/tr/echo/pwd/basename/dirname/file/stat/du/paste/comm/diff/nl）；
+     禁止重定向、绝对路径、..、后台执行与任何写操作。
+   - 档案文件名前缀 Rxxxxx 对应 doc_id "doc_Rxxxxx"（例如 R07431_xxx.md -> doc_R07431）；
+     提交 evidence 时 doc_id 仍须写 doc_Rxxxxx，quote 仍须逐字来自档案原文。
+   - 精确取证与生成引用建议继续用 search/find/read；bash 适合批量枚举、跨文件 grep、表头/行标签快速核对。
+"""
 
 BINDING_PROMPT = """
 额外证据要求（V3.2 分层 binding 判分）：
@@ -506,10 +525,16 @@ def repair_quote(doc_text: str, quote: str) -> str:
 
 # ---------------------------------------------------------------- solve/score
 def solve_question(llm, archive: Archive, claim_row: dict, max_turns: int,
-                   max_tokens: int, verbose=print, binding: bool = False) -> dict:
+                   max_tokens: int, verbose=print, binding: bool = False,
+                   tool_profile: str = "extended", bash_timeout: float = 20.0,
+                   python_timeout: float = 5.0) -> dict:
     qid = claim_row["id"]
     domain = claim_row.get("domain", "")
     sys_prompt = SYSTEM_PROMPT.replace("{max_turns}", str(max_turns))
+    if tool_profile in ("extended", "calc"):
+        sys_prompt = sys_prompt + "\n" + CALC_TOOLS_PROMPT
+    if tool_profile == "extended":
+        sys_prompt = sys_prompt + "\n" + BASH_TOOL_PROMPT
     if binding:
         sys_prompt = sys_prompt + "\n" + BINDING_PROMPT
     user_prompt = TASK_TEMPLATE.format(domain=domain, claim=claim_row["claim"])
@@ -545,6 +570,15 @@ def solve_question(llm, archive: Archive, claim_row: dict, max_turns: int,
         elif act == "read":
             arg_preview = f"doc={action.get('doc_id','')} offset={action.get('offset',0)} limit={action.get('limit',5000)}"
             obs = archive.read(str(action.get("doc_id", "")), offset=action.get("offset", 0), limit=action.get("limit", 5000))
+        elif act == "calc" and tool_profile in ("extended", "calc"):
+            arg_preview = f"expr={str(action.get('expr', ''))[:200]!r}"
+            obs = run_calc(str(action.get("expr", "")))
+        elif act == "python" and tool_profile in ("extended", "calc"):
+            arg_preview = f"code={str(action.get('code', ''))[:200]!r}"
+            obs = run_python(str(action.get("code", "")), timeout=python_timeout)
+        elif act == "bash" and tool_profile == "extended":
+            arg_preview = f"cmd={str(action.get('command', ''))[:200]!r}"
+            obs = run_bash(str(action.get("command", "")), DOCS_DIR, timeout=bash_timeout)
         elif act == "answer":
             arg_preview = "answer"
             ans = norm_answer(action.get("answer", action))
@@ -563,11 +597,16 @@ def solve_question(llm, archive: Archive, claim_row: dict, max_turns: int,
                     f"{ans['corrected_unit']} evidence={len(ans['evidence'])} ({dt:.1f}s)")
             break
         else:
-            obs = ('INVALID ACTION. Output exactly one JSON object with "action": '
-                   '{"action":"search","q":"kw1 kw2","page":1} | '
-                   '{"action":"find","doc_id":"doc_Rxxxxx","q":"kw"} | '
-                   '{"action":"read","doc_id":"doc_Rxxxxx","offset":0,"limit":5000} | '
-                   '{"action":"answer","answer":{...}}')
+            allowed = ['{"action":"search","q":"kw1 kw2","page":1}',
+                       '{"action":"find","doc_id":"doc_Rxxxxx","q":"kw"}',
+                       '{"action":"read","doc_id":"doc_Rxxxxx","offset":0,"limit":5000}']
+            if tool_profile in ("extended", "calc"):
+                allowed += ['{"action":"calc","expr":"..."}',
+                            '{"action":"python","code":"..."}']
+            if tool_profile == "extended":
+                allowed += ['{"action":"bash","command":"..."}']
+            allowed += ['{"action":"answer","answer":{...}}']
+            obs = 'INVALID ACTION. Output exactly one JSON object with "action": ' + " | ".join(allowed)
         obs = _clip(obs or "", 6500)
         trace.append({"turn": turn, "action": act, "args": arg_preview[:300], "obs_len": len(obs),
                       "elapsed": round(dt, 1), "obs_preview": obs[:240], "resp_preview": resp[:300]})
@@ -635,6 +674,10 @@ def main() -> None:
     ap.add_argument("--no-think", action="store_true", help="disable Qwen thinking mode (enable_thinking=false)")
     ap.add_argument("--chat-template-kwargs", default="", help="JSON object passed as vLLM chat_template_kwargs in request body")
     ap.add_argument("--binding-evidence", action="store_true", help="V3: require row-label + period + unit binding quotes")
+    ap.add_argument("--tool-profile", default="extended", choices=["extended", "calc", "legacy"],
+                    help="extended: search/find/read + calc/python/bash; calc: +calc/python; legacy: original 4 actions")
+    ap.add_argument("--bash-timeout", type=float, default=20.0, help="per-command timeout for bash action")
+    ap.add_argument("--python-timeout", type=float, default=5.0, help="per-script timeout for python action")
     ap.add_argument("--tag", default="")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
@@ -661,7 +704,8 @@ def main() -> None:
 
     print(f"=== ACA agentic run: llm={args.llm} model={llm.cfg.model} n={len(ids)} "
           f"max_turns={args.max_turns} max_tokens={args.max_tokens} no_think={args.no_think} "
-          f"binding_evidence={args.binding_evidence} archive={len(docs_list)} docs ===")
+          f"binding_evidence={args.binding_evidence} tool_profile={args.tool_profile} "
+          f"archive={len(docs_list)} docs ===")
     print(f"questions: {ids}")
     results = []
     text_cache: dict = {}
@@ -673,7 +717,8 @@ def main() -> None:
               f"evidence={len(g.get('evidence') or [])} facts across {ndocs} docs")
         print(f"  claim: {c['claim']}")
         res = solve_question(llm, archive, c, args.max_turns, args.max_tokens,
-                             binding=args.binding_evidence)
+                             binding=args.binding_evidence, tool_profile=args.tool_profile,
+                             bash_timeout=args.bash_timeout, python_timeout=args.python_timeout)
         if res.get("answer"):
             res["score"] = score_answer(res["answer"], g, docs_meta, text_cache,
                                         binding_required=args.binding_evidence)
@@ -692,6 +737,8 @@ def main() -> None:
             "model": llm.cfg.model, "llm": args.llm, "base_url": llm.cfg.base_url,
             "data_dir": str(data_dir), "max_turns": args.max_turns, "max_tokens": args.max_tokens,
             "binding_evidence": args.binding_evidence, "no_think": args.no_think,
+            "tool_profile": args.tool_profile, "bash_timeout": args.bash_timeout,
+            "python_timeout": args.python_timeout,
             "timestamp": datetime.now().isoformat(timespec="seconds"), "ids": ids, "results": results,
         }
         out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
