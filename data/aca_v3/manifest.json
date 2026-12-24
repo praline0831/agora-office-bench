@@ -1,6 +1,6 @@
 {
   "version": "aca_v3.2-hard65",
-  "parent": "D:\\jike\\agent_llm_bench\\agora_lite\\data\\aca_full_run",
+  "parent": "D:\\大三上学习资料\\智能推理与规划\\团队大作业\\agora-office-bench\\data\\aca_full_run",
   "seed": "aca-v3.2-hard65-20261222",
   "n_questions": 65,
   "n_cross": 47,
