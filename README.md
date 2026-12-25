@@ -210,10 +210,23 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   | 48 轮 | 7/65（10.8%） | 7 / 58 |
 
   14 轮通过 Q010，48 轮交卷 7 题全部 strict（通过 Q006/Q009/Q010/Q016/Q020/Q021/Q049），平均 46.7 轮 / 309.8s 一题。关思考后 48 轮 strict 低于未关思考（10→7）、14 轮打平（均 1 题），思考模式帮助有限，仅省时约 18%。轨迹：`LongCat-2.5_aca_t14_nonthink_20261224.json`（14 轮）/ `..._135427.json`（48 轮）。
+- **LongCat-2.6-Flash-Preview 全量基线（2026-12-24/25，美团 API，hard-65 `028cb86`，`--llm custom --binding-evidence`，默认开思考，`max_tokens=16384`）**：
+
+  | 预算 | strict | 交卷 / 未交卷 | 分判定 strict |
+  |---|---|---|---|
+  | 14 轮 | 11/65（16.9%） | 15 / 50（49 轮次耗尽 + 1 LLM 400） | SUPPORTED 2/22、REFUTED 1/25、INSUFFICIENT 8/18 |
+  | 48 轮 | 24/65（36.9%） | 38 / 27（26 轮次耗尽 + 1 LLM 400） | SUPPORTED 7/22、REFUTED 2/25、INSUFFICIENT 15/18 |
+
+  48 轮作答中差一步 6、判错 2、判定对但数值/单位错 6；evidence_ok 27/38、binding_ok 11/38；平均 29.2 轮 / 383.5s 一题；分模板 U 15/18，跨档案 9/47（X10 3/5，X11/X2/X3/X7/X8/X9 各 1）。相比 LongCat-2.5（14 轮 1/65、48 轮 10/65）明显提升。轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_t14_20261224.json` / `LongCat-2.6-Flash-Preview_aca_t48_20261224.json`。
 - **本地 Qwen4-35B-A3B-FP8 开思考 low 全量基线（2026-12-24，hard-65 `028cb86`，vLLM PP=4，4×RTX 5090，`--binding-evidence`，`chat_template_kwargs.reasoning_effort="low"`，`max_tokens=8192`，48 轮，4 分片）**：
   - **48 轮**：strict **38/65（58.5%）**；62 题交卷，3 题 `max_turns_exhausted`；作答中差一步（判定+数值/单位对、证据/绑定不全）7 题、判错 10 题、判定对但数值/单位错 7 题；evidence_ok 45/62、binding_ok 28/62；平均 23.2 轮 / 261.0s 一题；0 个 LLM 报错、约 90 次 invalid 轮次；整轮墙钟约 1 小时 35 分钟。
   - 分判定：SUPPORTED 13/22、REFUTED 8/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 21/47（X10 4/5、X9 3/5，X1、X4、X5、X7、X8 各 2，X11、X2、X3、X6 各 1）。
   - 与关思考 48 轮基线（26/65，`max_tokens=3072`）相比 strict +12（新增 13 题、丢失 Q029），有作答 54→62；本档思考需更大输出预算故 `max_tokens=8192`。完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_low_20261224.json`。
+- **本地 Qwen4-35B-A3B-FP8 开思考 high 全量基线（2026-12-24/25，hard-65 `028cb86`，vLLM PP=4，4×RTX 5090，`--binding-evidence`，`chat_template_kwargs.reasoning_effort="high"`，`max_tokens=8192`，48 轮，4 分片）**：
+  - **48 轮**：strict **41/65（63.1%）**；63 题交卷，2 题 `max_turns_exhausted`；作答中差一步（判定+数值/单位对、证据/绑定不全）8 题、判错 8 题、判定对但数值/单位错 6 题；evidence_ok 47/63、binding_ok 28/63；平均 26.6 轮 / 420.2s 一题；0 个 LLM 报错；整轮墙钟约 2 小时 25 分钟。
+  - 分判定：SUPPORTED 11/22、REFUTED 12/25、INSUFFICIENT 18/18；分模板：U 18/18，跨档案 23/47（X9 4/5、X5 3/7，X10/X11/X2/X3/X4/X7/X8 各 2，X1/X6 各 1）。
+  - 三档对比（48 轮）：关思考 26/65（40.0%）→ low 38/65（58.5%）→ high **41/65（63.1%）**。完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_20261224.json`。
+- 注：截至 2026-12-25 上午的所有 Qwen4 / LongCat 结果均使用 legacy 4 动作 harness（`search/find/read/answer`）；`e35a4db` 起默认 `--tool-profile extended`（新增受限 calc/python/bash），复现旧结果需显式 `--tool-profile legacy`。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
   ② **Q004/Q013（X7）"最高/最低"有符号歧义**：两题的 M=「支付股利及利息」全为负值。X7 模板改为仅在 M 存在负值时于题面补明"按表内带符号数值（代数值）比较"（英文题面同理），gold 不变（2.65 倍 / 0.24 倍）；其余 3 道 X7 正值题题面不变。
