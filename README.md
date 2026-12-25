@@ -226,7 +226,11 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   - **48 轮**：strict **41/65（63.1%）**；63 题交卷，2 题 `max_turns_exhausted`；作答中差一步（判定+数值/单位对、证据/绑定不全）8 题、判错 8 题、判定对但数值/单位错 6 题；evidence_ok 47/63、binding_ok 28/63；平均 26.6 轮 / 420.2s 一题；0 个 LLM 报错；整轮墙钟约 2 小时 25 分钟。
   - 分判定：SUPPORTED 11/22、REFUTED 12/25、INSUFFICIENT 18/18；分模板：U 18/18，跨档案 23/47（X9 4/5、X5 3/7，X10/X11/X2/X3/X4/X7/X8 各 2，X1/X6 各 1）。
   - 三档对比（48 轮）：关思考 26/65（40.0%）→ low 38/65（58.5%）→ high **41/65（63.1%）**。完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_20261224.json`。
-- 注：截至 2026-12-25 上午的所有 Qwen4 / LongCat 结果均使用 legacy 4 动作 harness（`search/find/read/answer`）；`e35a4db` 起默认 `--tool-profile extended`（新增受限 calc/python/bash），复现旧结果需显式 `--tool-profile legacy`。
+- **Harness B 对照（`--tool-profile extended`）——Qwen4-35B-A3B-FP8 low 档（2026-12-25，hard-65 `028cb86`，本地 vLLM PP=4，`--binding-evidence`，`reasoning_effort="low"`，`max_tokens=8192`，48 轮，4 分片）**：
+  - **48 轮**：strict **40/65（61.5%）**；61 题交卷，4 题 `max_turns_exhausted`；作答中差一步 6 题、判错 8 题、判定对但数值/单位错 7 题；evidence_ok 50/61、binding_ok 31/61；平均 27.6 轮 / 287.0s 一题；0 个 LLM 报错。
+  - 分判定：SUPPORTED 12/22、REFUTED 11/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 23/47（X9 4/5、X10 3/5、X2 3/5，X11/X3/X4/X5/X7/X8 各 2，X1 1，X6 0）。
+  - 与 Harness A（legacy low，38/65）相比 strict **+2**（新增 Q035/Q037/Q038/Q046/Q054/Q061，丢失 Q028/Q030/Q043/Q044）；有作答 62→61、evidence_ok 45/62→50/61、binding_ok 28/62→31/61。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_low_extended_20261225.json`（`tool_profile=extended`）。
+- 注：2026-12-25 上午及之前的 Qwen4 / LongCat 结果使用 legacy 4 动作 harness（Harness A：`search/find/read/answer`）；2026-12-25 下午起新增 Harness B（`--tool-profile extended`，增加受限 calc/python/bash）的对照结果。`e35a4db` 起默认已是 `extended`，复现旧结果需显式 `--tool-profile legacy`。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
   ② **Q004/Q013（X7）"最高/最低"有符号歧义**：两题的 M=「支付股利及利息」全为负值。X7 模板改为仅在 M 存在负值时于题面补明"按表内带符号数值（代数值）比较"（英文题面同理），gold 不变（2.65 倍 / 0.24 倍）；其余 3 道 X7 正值题题面不变。
