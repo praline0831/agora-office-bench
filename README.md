@@ -291,6 +291,16 @@ python -m aca.run_miniswe --data-dir data/aca_v3 \
   | 48 | 38/65（58.5%） | 62 / 3 | SUPPORTED 13/22、REFUTED 8/25、INSUFFICIENT 17/18 |
 
   strict 随轮数单调上升（41.5%→50.8%→56.9%→58.5%），14→24 提升最大（+6），32→48 趋于饱和（+1）。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t14_low_20261226.json` / `..._t24_low_20261226.json` / `..._t32_low_20261226.json`；48 轮见 `..._t48_low_20261224.json`。
+- **轮数消融（legacy harness，LongCat-2.6-Flash-Preview，2026-12-26，hard-65 `028cb86`，`--llm custom --binding-evidence`，默认开思考，`max_tokens=16384`）**：
+
+  | max_turns | strict | 交卷 / 未交卷 | 分判定 strict |
+  |---|---|---|---|
+  | 14 | 11/65（16.9%） | 15 / 50 | SUPPORTED 2/22、REFUTED 1/25、INSUFFICIENT 8/18 |
+  | 24 | 23/65（35.4%） | 44 / 21 | SUPPORTED 6/22、REFUTED 3/25、INSUFFICIENT 14/18 |
+  | 32 | **29/65（44.6%）** | 47 / 18 | SUPPORTED 8/22、REFUTED 5/25、INSUFFICIENT 16/18 |
+  | 48 | 24/65（36.9%） | 38 / 27 | SUPPORTED 7/22、REFUTED 2/25、INSUFFICIENT 15/18 |
+
+  24/32 轮新跑（0 LLM 报错）：24 轮 strict 23/65、32 轮 29/65；14/48 轮为 2026-12-24 旧跑结果（各含 1 次 LLM 400 错误）。曲线非单调：32 轮最高，48 轮回落（可能有采样/长轮次行为波动，需注意解读）。轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_t24_20261226.json` / `..._t32_20261226.json`；14/48 轮见 `..._t14_20261224.json` / `..._t48_20261224.json`。
 - 注：当前有效基线统一为自造 **legacy 4 动作** harness（`search/find/read/answer`，如 26/65、38/65、41/65 可直接用默认命令复现）；bash/Python 计算对照使用独立可选的 mini-swe-agent bash-only 考场（见 4.1 节）。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
