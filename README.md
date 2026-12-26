@@ -281,6 +281,16 @@ python -m aca.run_miniswe --data-dir data/aca_v3 \
   - **Qwen4-35B-A3B-FP8 low 档（2026-12-25，48 轮）**：strict **40/65（61.5%）**（对比 legacy low 38/65）；61 题交卷、4 题 `max_turns_exhausted`。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_low_extended_20261225.json`。
   - **Qwen4-35B-A3B-FP8 high 档（2026-12-25，48 轮）**：strict **32/65（49.2%）**（对比 legacy high 41/65）；52 题交卷、13 题 `max_turns_exhausted`。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_extended_20261225.json`。
   - **LongCat-2.6-Flash-Preview（2026-12-25）**：14 轮 strict **14/65（21.5%）**；48 轮 strict **22/65（33.8%）**（其中 18 题因上游 `503 Model temporarily unavailable` 未交卷）。轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_extended_t14_20261225.json` / `..._t48_20261225.json`。
+- **轮数消融（legacy harness，Qwen4-35B-A3B-FP8 low 档，2026-12-26，hard-65 `028cb86`，`reasoning_effort=low`，`max_tokens=8192`，4 分片）**：
+
+  | max_turns | strict | 交卷 / 未交卷 | 分判定 strict |
+  |---|---|---|---|
+  | 14 | 27/65（41.5%） | 50 / 15 | SUPPORTED 9/22、REFUTED 5/25、INSUFFICIENT 13/18 |
+  | 24 | 33/65（50.8%） | 53 / 12 | SUPPORTED 8/22、REFUTED 8/25、INSUFFICIENT 17/18 |
+  | 32 | 37/65（56.9%） | 61 / 4 | SUPPORTED 13/22、REFUTED 7/25、INSUFFICIENT 17/18 |
+  | 48 | 38/65（58.5%） | 62 / 3 | SUPPORTED 13/22、REFUTED 8/25、INSUFFICIENT 17/18 |
+
+  strict 随轮数单调上升（41.5%→50.8%→56.9%→58.5%），14→24 提升最大（+6），32→48 趋于饱和（+1）。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t14_low_20261226.json` / `..._t24_low_20261226.json` / `..._t32_low_20261226.json`；48 轮见 `..._t48_low_20261224.json`。
 - 注：当前有效基线统一为自造 **legacy 4 动作** harness（`search/find/read/answer`，如 26/65、38/65、41/65 可直接用默认命令复现）；bash/Python 计算对照使用独立可选的 mini-swe-agent bash-only 考场（见 4.1 节）。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
