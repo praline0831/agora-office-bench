@@ -176,7 +176,7 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
 建议在与默认环境分开的 Python 环境里安装（避免给自造环境引入 litellm 依赖），Linux 上再装 `bubblewrap`：
 
 ```bash
-pip install "mini-swe-agent>=2.2.8" openai python-dotenv
+pip install "mini-swe-agent>=3.1.0" openai python-dotenv
 sudo apt install bubblewrap   # 提供 bwrap；--env local 是无沙箱冒烟模式（仅 Linux/macOS bash 下用，Windows cmd 不适用）
 ```
 
@@ -301,6 +301,13 @@ python -m aca.run_miniswe --data-dir data/aca_v3 \
   | 48 | 24/65（36.9%） | 38 / 27 | SUPPORTED 7/22、REFUTED 2/25、INSUFFICIENT 15/18 |
 
   24/32 轮新跑（0 LLM 报错）：24 轮 strict 23/65、32 轮 29/65；14/48 轮为 2026-12-24 旧跑结果（各含 1 次 LLM 400 错误）。曲线非单调：32 轮最高，48 轮回落（可能有采样/长轮次行为波动，需注意解读）。轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_t24_20261226.json` / `..._t32_20261226.json`；14/48 轮见 `..._t14_20261224.json` / `..._t48_20261224.json`。
+- **mini-swe-agent bash-only 考场结果（`--model-mode textbased --env bwrap`，Qwen4-35B-A3B-FP8 low 档，2026-12-26，hard-65 `028cb86`，`reasoning_effort=low`，`max_turns=48`，`max_tokens=8192`，`--binding-evidence`）**：
+
+  | strict | 交卷 / 未作答 | verdict_ok | evidence_ok | binding_ok | 平均轮数 / 耗时 |
+  |---|---|---|---|---|---|
+  | **45/65（69.2%）** | 62 / 3（`max_turns_exhausted`） | 57 | 54/62 | 54/62 | 16.9 轮 / 226.0s |
+
+  `format_error_turns_total=122`（格式错误自动重试，无系统异常/无提前中止）；整轮耗时约 4 小时 49 分（mini-swe-agent 3.1.0，bwrap 0.6.1，preflight bwrap+LLM OK）。对比 legacy low 38/65（+7）、legacy high 41/65（+4）。结果：`data/aca_v3/model_runs/miniswe_qwen4_low_full65_20261226.json`；逐题轨迹在服务器 `miniswe_trajs/qwen4_low_full65_20261226/`（未入仓库）。
 - 注：当前有效基线统一为自造 **legacy 4 动作** harness（`search/find/read/answer`，如 26/65、38/65、41/65 可直接用默认命令复现）；bash/Python 计算对照使用独立可选的 mini-swe-agent bash-only 考场（见 4.1 节）。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
