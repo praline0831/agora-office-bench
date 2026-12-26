@@ -88,9 +88,9 @@ agora_lite/
 │   ├── gen_u2.py                                        # 全库缺证 U 题生成与选择
 │   ├── v3.py                                            # V3.2 构建 + 自检（--build / --verify）
 │   ├── verifier.py                                      # 判分程序
-│   ├── run_model.py                                     # 让 AI 做题的考场程序
-│   ├── safe_tools.py                                    # calc / python / bash 受限工具
-│   └── tests/test_safe_tools.py                         # 受限工具单元测试
+│   ├── run_model.py                                     # 默认考场：纯 legacy 4 动作（无自造计算工具）
+│   ├── run_miniswe.py                                   # 可选考场：mini-swe-agent bash-only
+│   └── tests/test_run_miniswe.py                        # mini-swe 考场离线测试
 └── data/aca_v3/                                         # 已做好的题库和报告
 ```
 
@@ -153,19 +153,69 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   --llm modelscope --model Qwen/Qwen3.8-27B --no-think --max-turns 14
 ```
 
-考场上 AI 以「一轮一个 JSON 动作」与档案交互，默认最多 14 轮。动作集由 `--tool-profile` 控制
-（默认 `extended`，判分器 `verifier.py` 在任何档位下都不变）：
+自造考场 AI 以「一轮一个 JSON 动作」与档案交互，默认最多 14 轮，**只有固定的 legacy 4 个动作**
+（不含自造 `calc` / `python` / `bash` 工具，也无需传 `--tool-profile`）：
 
-| 档位 | 动作 |
+| 动作 | 作用 |
 |---|---|
-| `legacy`（原 4 动作） | `search`（全库搜关键词）、`find`（文档内定位）、`read`（按偏移读）、`answer`（交卷） |
-| `calc` | legacy + `calc`（AST 白名单算术表达式）+ `python`（受限 Python 计算，独立子进程限时） |
-| `extended`（默认） | calc + `bash`（档案目录内只读命令白名单，建议 `grep -Hn` 以便映射 `doc_Rxxxxx`） |
+| `search` | 全库搜关键词，返回匹配文档、片段与偏移 |
+| `find` | 指定文档内定位关键词出现位置与上下文 |
+| `read` | 按字符偏移读取文档片段 |
+| `answer` | 提交最终结构化 JSON 并结束本题 |
 
-`calc` / `python` / `bash` 的实现与安全边界见 `aca/safe_tools.py`（只读白名单 + AST 校验，
-防误写/逃逸，非对抗性沙箱；强隔离需把整个 harness 放进容器）。用同一批题跑
-`--tool-profile legacy` 与 `--tool-profile extended` 即可做 harness A/B；轨迹 JSON 会记录 `tool_profile`。
-单测：`python -m unittest discover -s aca/tests -p 'test_*.py'`。
+需要 bash / Python 计算能力时走下面 4.1 节可选的 mini-swe-agent bash-only 考场。
+当前默认命令与跑出 legacy 基线（如 Qwen4 low 38/65、high 41/65）的代码路径一致。
+离线单测：`python -m unittest discover -s aca/tests -p 'test_*.py'`。
+
+### 4.1 可选：mini-swe-agent bash-only 考场（默认仍是上面的自造 harness）
+
+默认考场完全不变：直接运行 `python -m aca.run_model` 仍是自造 legacy harness。只有显式运行
+`python -m aca.run_miniswe`（新文件 `aca/run_miniswe.py`）才会使用 mini-swe-agent。自造 harness 中的自造
+`calc/python/bash` 计算逻辑已移除；bash 内的 `python3` 计算只在这里提供。
+
+建议在与默认环境分开的 Python 环境里安装（避免给自造环境引入 litellm 依赖），Linux 上再装 `bubblewrap`：
+
+```bash
+pip install "mini-swe-agent>=2.2.8" openai python-dotenv
+sudo apt install bubblewrap   # 提供 bwrap；--env local 是无沙箱冒烟模式（仅 Linux/macOS bash 下用，Windows cmd 不适用）
+```
+
+对齐 legacy 48 轮基线的跑法（在 Linux GPU 服务器上跑，`--llm custom` 默认读 `.env` 的 `LLM_BASE_URL`/`LLM_API_KEY`）：
+
+```bash
+python -m aca.run_miniswe --data-dir data/aca_v3 \
+  --llm custom --model qwen4-35b-a3b --max-turns 48 --max-tokens 8192 \
+  --binding-evidence --chat-template-kwargs '{"reasoning_effort":"low"}'
+```
+
+要点：
+- **接口**：只暴露 bash（沙箱内可自由跑 `python3`/`grep` 做计算，无白名单）。默认 `--model-mode textbased`
+  （解析每轮恰好一个 ```` ```mswea_bash_command ```` 块，不依赖网关原生 `tool_calls`，对本地 vLLM/第三方网关最稳）；
+  可选 `--model-mode toolcall`（原生 bash tool call，默认设 `parallel_tool_calls=False`，保证 1 步 = 1 条命令）。
+- **沙箱**：默认 `--env bwrap` 挂载 `/archive` **只读**、独立临时目录 `/work` 可写（cwd），断网（`--unshare-net`）、
+  PID 隔离（`--unshare-pid`）、清空宿主环境变量（`--clearenv`，沙箱内看不到 API key）；仓库与 `gold.jsonl`/`claims.jsonl`
+  均不挂载进沙箱，每题跑完自动清理临时草稿目录（`--keep-workdir` 可保留排查）。
+- **交卷与判分**：模型把结果写入 `answer.json` 后执行
+  `printf 'COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\n' && cat answer.json` 才算交卷（只写文件未交卷记未作答，不捞草稿）。
+  判分直接复用 `aca.run_model` 的 `norm_answer` + `score_answer`，与已发布的 legacy 基线（含 `--binding-evidence`，本模块默认开启）
+  走完全相同的判分口径；`--no-binding-evidence` 可关闭。
+- **完整轨迹与元数据**：每题完整 mini-swe 轨迹（全部 messages、原始模型响应、工具返回）保存在
+  `data/aca_v3/model_runs/miniswe_trajs/<run名>/<QID>.json`；汇总 JSON 每题结束原子更新，额外记录
+  `chat_template_kwargs`/`extra_body`、prompt sha256、题库/gold sha256 和 git commit。默认 `--context-class full`
+  不做上下文摘要压缩，避免逐字证据片段被改写（自定义模型若切 compact 需同时传 `--context-window`）。
+- **防白跑保护（默认开启）**：
+  1. **跑前体检**：正式做题前先实测 bwrap 沙箱（确认 `/archive` 非空且不可写、沙箱内 `python3` 可执行、环境变量无 API key），
+     再发一次真实 LLM 小调用（验证地址/密钥/模型名/`chat_template_kwargs` 参数被网关接受、且能解析出 bash 命令）。
+     任何一项失败直接中止，不进入 65 题循环。`--skip-preflight` 可跳过（不建议）。
+  2. **重试策略**：只重试 429 / 408 / 5xx / 网络超时（默认最多 6 次，`--retry-attempts` 可调，指数退避）；400/401/403 等
+     参数/鉴权错误立即失败，绝不无效重试十分钟。
+  3. **熔断与错误分类**：默认连续 3 题发生未捕获异常（`--abort-on-systemic-errors`）即提前停止并落盘已有结果（JSON 记
+     `aborted_early=true` 与 `completed_ids`）；汇总含 `error_breakdown` 和 `format_error_turns_total` 便于快速定位问题。
+- **离线单测**（不需要 API key / bwrap）：
+
+  ```bash
+  python -m unittest aca.tests.test_run_miniswe -v
+  ```
 
 ## 5. 怎么判分
 
@@ -226,20 +276,12 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   - **48 轮**：strict **41/65（63.1%）**；63 题交卷，2 题 `max_turns_exhausted`；作答中差一步（判定+数值/单位对、证据/绑定不全）8 题、判错 8 题、判定对但数值/单位错 6 题；evidence_ok 47/63、binding_ok 28/63；平均 26.6 轮 / 420.2s 一题；0 个 LLM 报错；整轮墙钟约 2 小时 25 分钟。
   - 分判定：SUPPORTED 11/22、REFUTED 12/25、INSUFFICIENT 18/18；分模板：U 18/18，跨档案 23/47（X9 4/5、X5 3/7，X10/X11/X2/X3/X4/X7/X8 各 2，X1/X6 各 1）。
   - 三档对比（48 轮）：关思考 26/65（40.0%）→ low 38/65（58.5%）→ high **41/65（63.1%）**。完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_20261224.json`。
-- **Harness B 对照（`--tool-profile extended`）——Qwen4-35B-A3B-FP8 low 档（2026-12-25，hard-65 `028cb86`，本地 vLLM PP=4，`--binding-evidence`，`reasoning_effort="low"`，`max_tokens=8192`，48 轮，4 分片）**：
-  - **48 轮**：strict **40/65（61.5%）**；61 题交卷，4 题 `max_turns_exhausted`；作答中差一步 6 题、判错 8 题、判定对但数值/单位错 7 题；evidence_ok 50/61、binding_ok 31/61；平均 27.6 轮 / 287.0s 一题；0 个 LLM 报错。
-  - 分判定：SUPPORTED 12/22、REFUTED 11/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 23/47（X9 4/5、X10 3/5、X2 3/5，X11/X3/X4/X5/X7/X8 各 2，X1 1，X6 0）。
-  - 与 Harness A（legacy low，38/65）相比 strict **+2**（新增 Q035/Q037/Q038/Q046/Q054/Q061，丢失 Q028/Q030/Q043/Q044）；有作答 62→61、evidence_ok 45/62→50/61、binding_ok 28/62→31/61。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_low_extended_20261225.json`（`tool_profile=extended`）。
-- **Harness B 对照（`--tool-profile extended`）——Qwen4-35B-A3B-FP8 high 档（2026-12-25，hard-65 `028cb86`，本地 vLLM PP=4，`--binding-evidence`，`reasoning_effort="high"`，`max_tokens=8192`，48 轮，4 分片）**：
-  - **48 轮**：strict **32/65（49.2%）**；52 题交卷，13 题 `max_turns_exhausted`；作答中差一步 5 题、判错 9 题、判定对但数值/单位错 6 题；evidence_ok 41/52、binding_ok 23/52；平均 27.6 轮 / 578.5s 一题；0 个 LLM 报错。
-  - 分判定：SUPPORTED 10/22、REFUTED 5/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 15/47（X10 3，X2/X4/X8 各 2，X11/X3/X5/X6/X7/X9 各 1，X1 0）。
-  - 与 Harness A（legacy high，41/65）相比 strict **-9**（新增 Q047/Q058，丢失 Q014/Q017/Q029/Q033/Q035/Q037/Q040/Q046/Q052/Q054/Q059）；有作答 63→52。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_extended_20261225.json`。
-- **Harness B 对照（`--tool-profile extended`）——LongCat-2.6-Flash-Preview（2026-12-25，美团 API，hard-65 `028cb86`，默认开思考，`max_tokens=16384`）**：
-  - **14 轮**：strict **14/65（21.5%）**；14 题交卷且全部 strict，51 题 `max_turns_exhausted`，0 个 LLM 报错，平均 10.4 轮 / 38.8s；比 legacy 14 轮（11/65）**+3**。
-  - **48 轮**：strict **22/65（33.8%）**；29 题交卷，36 题未交卷（18 题 `max_turns_exhausted` + **18 题 `503 Model temporarily unavailable` 接口错误**）；作答中差一步 1、判错 2、判定对但数值/单位错 4；evidence_ok 23/29、binding_ok 9/29；平均 27.2 轮 / 428.5s。受 18 次 503 影响，不能直接当作与 legacy 48 轮（24/65）的净对比。
-  - 轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_extended_t14_20261225.json` / `LongCat-2.6-Flash-Preview_aca_extended_t48_20261225.json`。
-  - Harness A→B strict 汇总：Qwen4 low 38→40（+2）、Qwen4 high 41→32（-9）、LongCat-2.6 14 轮 11→14（+3）、48 轮 24→22（-2，含 18 次 503）。
-- 注：2026-12-25 上午及之前的 Qwen4 / LongCat 结果使用 legacy 4 动作 harness（Harness A：`search/find/read/answer`）；2026-12-25 下午起新增 Harness B（`--tool-profile extended`，增加受限 calc/python/bash）的对照结果。`e35a4db` 起默认已是 `extended`，复现旧结果需显式 `--tool-profile legacy`。
+- **【已废弃，仅存档】Harness B 对照（`--tool-profile extended`）试跑记录**：
+  - 以下结果均基于自造白名单 `calc/python/bash` 跑出（其 bash/python 校验存在误拒实现缺陷），**不作为有效基线结论**。自造 `calc/python/bash` 逻辑及 `--tool-profile` 已从代码中移除，相关轨迹 JSON 仅保留作历史审计记录。
+  - **Qwen4-35B-A3B-FP8 low 档（2026-12-25，48 轮）**：strict **40/65（61.5%）**（对比 legacy low 38/65）；61 题交卷、4 题 `max_turns_exhausted`。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_low_extended_20261225.json`。
+  - **Qwen4-35B-A3B-FP8 high 档（2026-12-25，48 轮）**：strict **32/65（49.2%）**（对比 legacy high 41/65）；52 题交卷、13 题 `max_turns_exhausted`。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_extended_20261225.json`。
+  - **LongCat-2.6-Flash-Preview（2026-12-25）**：14 轮 strict **14/65（21.5%）**；48 轮 strict **22/65（33.8%）**（其中 18 题因上游 `503 Model temporarily unavailable` 未交卷）。轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_extended_t14_20261225.json` / `..._t48_20261225.json`。
+- 注：当前有效基线统一为自造 **legacy 4 动作** harness（`search/find/read/answer`，如 26/65、38/65、41/65 可直接用默认命令复现）；bash/Python 计算对照使用独立可选的 mini-swe-agent bash-only 考场（见 4.1 节）。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
   ② **Q004/Q013（X7）"最高/最低"有符号歧义**：两题的 M=「支付股利及利息」全为负值。X7 模板改为仅在 M 存在负值时于题面补明"按表内带符号数值（代数值）比较"（英文题面同理），gold 不变（2.65 倍 / 0.24 倍）；其余 3 道 X7 正值题题面不变。
