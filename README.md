@@ -230,6 +230,15 @@ python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   - **48 轮**：strict **40/65（61.5%）**；61 题交卷，4 题 `max_turns_exhausted`；作答中差一步 6 题、判错 8 题、判定对但数值/单位错 7 题；evidence_ok 50/61、binding_ok 31/61；平均 27.6 轮 / 287.0s 一题；0 个 LLM 报错。
   - 分判定：SUPPORTED 12/22、REFUTED 11/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 23/47（X9 4/5、X10 3/5、X2 3/5，X11/X3/X4/X5/X7/X8 各 2，X1 1，X6 0）。
   - 与 Harness A（legacy low，38/65）相比 strict **+2**（新增 Q035/Q037/Q038/Q046/Q054/Q061，丢失 Q028/Q030/Q043/Q044）；有作答 62→61、evidence_ok 45/62→50/61、binding_ok 28/62→31/61。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_low_extended_20261225.json`（`tool_profile=extended`）。
+- **Harness B 对照（`--tool-profile extended`）——Qwen4-35B-A3B-FP8 high 档（2026-12-25，hard-65 `028cb86`，本地 vLLM PP=4，`--binding-evidence`，`reasoning_effort="high"`，`max_tokens=8192`，48 轮，4 分片）**：
+  - **48 轮**：strict **32/65（49.2%）**；52 题交卷，13 题 `max_turns_exhausted`；作答中差一步 5 题、判错 9 题、判定对但数值/单位错 6 题；evidence_ok 41/52、binding_ok 23/52；平均 27.6 轮 / 578.5s 一题；0 个 LLM 报错。
+  - 分判定：SUPPORTED 10/22、REFUTED 5/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 15/47（X10 3，X2/X4/X8 各 2，X11/X3/X5/X6/X7/X9 各 1，X1 0）。
+  - 与 Harness A（legacy high，41/65）相比 strict **-9**（新增 Q047/Q058，丢失 Q014/Q017/Q029/Q033/Q035/Q037/Q040/Q046/Q052/Q054/Q059）；有作答 63→52。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_extended_20261225.json`。
+- **Harness B 对照（`--tool-profile extended`）——LongCat-2.6-Flash-Preview（2026-12-25，美团 API，hard-65 `028cb86`，默认开思考，`max_tokens=16384`）**：
+  - **14 轮**：strict **14/65（21.5%）**；14 题交卷且全部 strict，51 题 `max_turns_exhausted`，0 个 LLM 报错，平均 10.4 轮 / 38.8s；比 legacy 14 轮（11/65）**+3**。
+  - **48 轮**：strict **22/65（33.8%）**；29 题交卷，36 题未交卷（18 题 `max_turns_exhausted` + **18 题 `503 Model temporarily unavailable` 接口错误**）；作答中差一步 1、判错 2、判定对但数值/单位错 4；evidence_ok 23/29、binding_ok 9/29；平均 27.2 轮 / 428.5s。受 18 次 503 影响，不能直接当作与 legacy 48 轮（24/65）的净对比。
+  - 轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_extended_t14_20261225.json` / `LongCat-2.6-Flash-Preview_aca_extended_t48_20261225.json`。
+  - Harness A→B strict 汇总：Qwen4 low 38→40（+2）、Qwen4 high 41→32（-9）、LongCat-2.6 14 轮 11→14（+3）、48 轮 24→22（-2，含 18 次 503）。
 - 注：2026-12-25 上午及之前的 Qwen4 / LongCat 结果使用 legacy 4 动作 harness（Harness A：`search/find/read/answer`）；2026-12-25 下午起新增 Harness B（`--tool-profile extended`，增加受限 calc/python/bash）的对照结果。`e35a4db` 起默认已是 `extended`，复现旧结果需显式 `--tool-profile legacy`。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
