@@ -276,6 +276,10 @@ python -m aca.run_miniswe --data-dir data/aca_v3 \
   - **48 轮**：strict **41/65（63.1%）**；63 题交卷，2 题 `max_turns_exhausted`；作答中差一步（判定+数值/单位对、证据/绑定不全）8 题、判错 8 题、判定对但数值/单位错 6 题；evidence_ok 47/63、binding_ok 28/63；平均 26.6 轮 / 420.2s 一题；0 个 LLM 报错；整轮墙钟约 2 小时 25 分钟。
   - 分判定：SUPPORTED 11/22、REFUTED 12/25、INSUFFICIENT 18/18；分模板：U 18/18，跨档案 23/47（X9 4/5、X5 3/7，X10/X11/X2/X3/X4/X7/X8 各 2，X1/X6 各 1）。
   - 三档对比（48 轮）：关思考 26/65（40.0%）→ low 38/65（58.5%）→ high **41/65（63.1%）**。完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_high_20261224.json`。
+- **本地 Qwen4-35B-A3B-FP8 开思考 xhigh 全量基线（2026-12-27，hard-65 `028cb86`，vLLM PP=4，4×RTX 5090，`--binding-evidence`，`chat_template_kwargs.reasoning_effort="xhigh"`，`max_tokens=8192`，48 轮，4 分片）**：
+  - **48 轮**：strict **39/65（60.0%）**；61 题交卷，4 题 `max_turns_exhausted`；作答中差一步（判定+数值/单位对、证据/绑定不全）6 题、判错 7 题、判定对但数值/单位错 9 题；evidence_ok 46/61、binding_ok 28/61（U 题不计入绑定）；平均 29.5 轮 / 509.6s 一题。
+  - 分判定：SUPPORTED 12/22、REFUTED 10/25、INSUFFICIENT 17/18；分模板：U 17/18，跨档案 22/47。
+  - 四档思考对比（48 轮 legacy）：关思考 26/65（40.0%）→ low 38/65（58.5%）→ high **41/65（63.1%）** → xhigh 39/65（60.0%）；思考档位在 high 见顶，xhigh 不再提升并略回落。完整轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_xhigh_20261227.json`。
 - **【已废弃，仅存档】Harness B 对照（`--tool-profile extended`）试跑记录**：
   - 以下结果均基于自造白名单 `calc/python/bash` 跑出（其 bash/python 校验存在误拒实现缺陷），**不作为有效基线结论**。自造 `calc/python/bash` 逻辑及 `--tool-profile` 已从代码中移除，相关轨迹 JSON 仅保留作历史审计记录。
   - **Qwen4-35B-A3B-FP8 low 档（2026-12-25，48 轮）**：strict **40/65（61.5%）**（对比 legacy low 38/65）；61 题交卷、4 题 `max_turns_exhausted`。轨迹：`data/aca_v3/model_runs/qwen4-35b-a3b_v32_hard65_t48_low_extended_20261225.json`。
@@ -301,13 +305,20 @@ python -m aca.run_miniswe --data-dir data/aca_v3 \
   | 48 | 24/65（36.9%） | 38 / 27 | SUPPORTED 7/22、REFUTED 2/25、INSUFFICIENT 15/18 |
 
   24/32 轮新跑（0 LLM 报错）：24 轮 strict 23/65、32 轮 29/65；14/48 轮为 2026-12-24 旧跑结果（各含 1 次 LLM 400 错误）。曲线非单调：32 轮最高，48 轮回落（可能有采样/长轮次行为波动，需注意解读）。轨迹：`data/aca_v3/model_runs/LongCat-2.6-Flash-Preview_aca_t24_20261226.json` / `..._t32_20261226.json`；14/48 轮见 `..._t14_20261224.json` / `..._t48_20261224.json`。
-- **mini-swe-agent bash-only 考场结果（`--model-mode textbased --env bwrap`，Qwen4-35B-A3B-FP8 low 档，2026-12-26，hard-65 `028cb86`，`reasoning_effort=low`，`max_turns=48`，`max_tokens=8192`，`--binding-evidence`）**：
+- **mini-swe-agent bash-only 考场结果（2026-12-26/27，hard-65 `028cb86`，`--model-mode textbased --env bwrap`，`--binding-evidence`；`max_turns=48` 除另有说明，`max_tokens=8192`（LongCat-2.6 为 16384））**：
 
-  | strict | 交卷 / 未作答 | verdict_ok | evidence_ok | binding_ok | 平均轮数 / 耗时 |
-  |---|---|---|---|---|---|
-  | **45/65（69.2%）** | 62 / 3（`max_turns_exhausted`） | 57 | 54/62 | 54/62 | 16.9 轮 / 226.0s |
+  | 模型 / 配置 | strict | 交卷 / 未作答 | verdict_ok | evidence_ok | binding_ok | 平均轮数 / 耗时 | 格式错误轮次 |
+  |---|---|---|---|---|---|---|---|
+  | Qwen4 low（48 轮） | **45/65（69.2%）** | 62 / 3 | 57 | 54/62 | 54/62 | 16.9 / 226.0s | 122 |
+  | Qwen4 high（48 轮） | 44/65（67.7%） | 63 / 2 | 57 | 53/63 | 53/63 | 21.9 / 390.1s | 215 |
+  | LongCat-2.6（48 轮，默认开思考） | **46/65（70.8%）** | 60 / 5（4 轮数耗尽 + 1 BadRequestError） | 54 | 55/60 | 56/60 | 24.1 / 324.2s | 235 |
+  | Sage-A1.5-1124（48 轮） | 42/65（64.6%） | 61 / 4 | 53 | 51/61 | 54/61 | 25.1 / 361.9s | 20 |
+  | Qwen4 low（**T=14 轮数消融**） | 34/65（52.3%） | 45 / 20 | 37 | 42/45 | 42/45 | 10.9 / 96.6s | 40 |
 
-  `format_error_turns_total=122`（格式错误自动重试，无系统异常/无提前中止）；整轮耗时约 4 小时 49 分（mini-swe-agent 3.1.0，bwrap 0.6.1，preflight bwrap+LLM OK）。对比 legacy low 38/65（+7）、legacy high 41/65（+4）。结果：`data/aca_v3/model_runs/miniswe_qwen4_low_full65_20261226.json`；逐题轨迹在服务器 `miniswe_trajs/qwen4_low_full65_20261226/`（未入仓库）。
+  - Qwen4 low 48 轮整轮耗时约 4 小时 49 分，`format_error_turns_total=122`（格式错误自动重试，无系统异常/无提前中止）；high 从 low 的 45 降到 44（思考档位在 mini-swe 下未增益，与 legacy 的 high>low 不同）。
+  - LongCat-2.6 + mini-swe 拿到目前全场最高 **46/65（70.8%）**（其 legacy 最高 29/65）；Sage-A1.5-1124 + mini-swe **42/65（64.6%）**，相比其 legacy 48 轮的 28/65 提升 +14；LongCat/Sage 的逐题轨迹保存在服务器，结果 JSON 已入仓库。
+  - Qwen4 low T=14 对照 T=48 的 45/65 掉 11 题（交卷 45 vs 62），说明 MaxTurns 提示效应在 mini-swe 上同样存在；但 T=14 的 mini-swe 仍有 34/65，高于 legacy low T=14 的 27/65。
+  - 结果文件：`data/aca_v3/model_runs/miniswe_qwen4_low_full65_20261226.json`、`miniswe_qwen4_high_full65_20261226.json`、`miniswe_longcat26_full65_20261226.json`、`miniswe_sage1124_full65_20261227.json`、`miniswe_qwen4_low_t14_full65_20261227.json`；逐题完整轨迹在服务器 `data/aca_v3/model_runs/miniswe_trajs/`（未入仓库；mini-swe-agent 3.1.0，bwrap 0.6.1，preflight bwrap+LLM OK）。
 - **轮数消融（legacy harness，Sage-A1.5-1124，2026-12-27，hard-65 `028cb86`，`--llm intern --binding-evidence`，`max_tokens=8192`，书生 TokenPlan API）**：
 
   | max_turns | strict | 交卷 / 未交卷 | 分判定 strict |
@@ -318,6 +329,7 @@ python -m aca.run_miniswe --data-dir data/aca_v3 \
   | 48 | **28/65（43.1%）** | 45 / 20 | SUPPORTED 8/22、REFUTED 5/25、INSUFFICIENT 15/18 |
 
   strict 随轮数单调上升（7.7%→16.9%→21.5%→43.1%），48 轮增幅最大（+14），主要来自交卷率提升（7→45/65）与 U 题拒答补齐（1→15/18）；未出现 LongCat 式的 48 轮回落。轨迹：`data/aca_v3/model_runs/Sage-A1.5-1124_hard65_t14_20261227.json` / `..._t24_20261227.json` / `..._t32_20261227.json` / `..._t48_20261227.json`。
+- 三模型 legacy 轮数消融对比图：`figures/ACA-Bench_轮数消融_三模型对比.png` / `.pdf`（生成脚本 `figures/make_ablation_curve.py`）。
 - 注：当前有效基线统一为自造 **legacy 4 动作** harness（`search/find/read/answer`，如 26/65、38/65、41/65 可直接用默认命令复现）；bash/Python 计算对照使用独立可选的 mini-swe-agent bash-only 考场（见 4.1 节）。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
