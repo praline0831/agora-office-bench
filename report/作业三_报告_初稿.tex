@@ -215,7 +215,7 @@ Agent Harness 包括两套：
 
 \subsection{运行配置与指标}
 
-轮数 \code{--max-turns} 取 14 / 24 / 32 / 48；\code{--max-tokens}：Qwen4-35B-A3B-FP8 关思考 3072（初版）/思考档 8192；LongCat 16384；Sage 自造 harness 8192 / mini-swe 16384。所有结果记录 \code{model/llm/base\_url/max\_turns/max\_tokens/binding\_evidence/no\_think/timestamp/ids/results}，合并结果额外记录 \code{chat\_template\_kwargs/reasoning\_effort/dataset\_ref}（\code{028cb86}）等；mini-swe 结果记录 \code{harness/mini\_version/environment/max\_turns/claims\_sha256/gold\_sha256/elapsed\_seconds} 等。
+轮数 \code{--max-turns} 取 14 / 24 / 32 / 48；\code{--max-tokens}：Qwen4-35B-A3B-FP8 关思考 3072（初版）/思考档 8192；LongCat-2.5 自造 harness 3072 / mini-swe 16384；LongCat-2.6 两套 harness 均 16384；Sage 自造 harness 8192 / mini-swe 16384。所有结果记录 \code{model/llm/base\_url/max\_turns/max\_tokens/binding\_evidence/no\_think/timestamp/ids/results}，合并结果额外记录 \code{chat\_template\_kwargs/reasoning\_effort/dataset\_ref}（\code{028cb86}）等；mini-swe 结果记录 \code{harness/mini\_version/environment/max\_turns/claims\_sha256/gold\_sha256/elapsed\_seconds} 等。
 
 指标：\textbf{strict}（主指标，即完全正确）、交卷数/全部（未交卷 = \code{max\_turns\_exhausted} 或 LLM/API 错误）、\code{verdict\_ok}、\code{value\_ok}、\code{unit\_ok}、\code{evidence\_ok}（全部锚点覆盖）、\code{binding\_ok}。
 
@@ -346,7 +346,7 @@ mini-swe 上的轮数压缩同样掉分：T=14 比 T=48 少 11 题（-16.9pp）�
 
 \subsection{实验发现：系统提示中的 max\_turns 会影响模型的思考与交卷节奏}
 
-\textbf{现象与机制}：两套 harness 的 system prompt 都只在一开始静态写明总轮数预算（自造 harness：“你最多有 \{max\_turns\} 轮工具调用预算”；mini-swe：“最多 \{max\_turns\} 次模型动作预算”），没有逐轮“还剩 K 轮”提醒。因此 \code{max\_turns} 不只是运行时的外部截断，还是模型可见的“紧迫度/预算信号”：当被告知预算 48 轮时，模型倾向于更晚才试答、做更深的探索；告知 14 轮时则更早收敛交卷。
+\textbf{现象与机制}：两套 harness 的 system prompt 都只在一开始静态写明总轮数预算（自造 harness：“你最多有 \{max\_turns\} 轮工具调用预算”；mini-swe：“最多 \{max\_turns\} 次模型动作预算”）。因此 \code{max\_turns} 不只是运行时的外部截断，还是模型可见的“紧迫度/预算信号”：当被告知预算 48 轮时，模型倾向于更晚才试答、做更深的探索；告知 14 轮时则更早收敛交卷。
 
 \begin{table}[H]
 \centering\small
@@ -366,7 +366,6 @@ Qwen4-35B-A3B-FP8 low mini-swe & 24 / \textbf{34} & -- & -- & 45 \\
 切片口径：在 48 轮实跑结果中统计 \code{turns $\le$ T} 且 strict 的题数；实跑口径：以 \code{--max-turns T} 重新运行的结果。结论：
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
   \item \textbf{MaxTurns 会改变模型的过程与节奏}：更大的预算提示让模型更愿意多轮检索/核对、延后交卷；因此不能用“48 轮一次跑完按轮数切片”替代多档实跑，否则会严重低估低预算下的表现（Qwen 14 轮 11 vs 27、LongCat 24 轮 11 vs 23、mini-swe 14 轮 24 vs 34；图~\ref{fig:min_turns}(b)）。
-  \item 若未来要做更省算力的“单次长跑 + 切片校准”，需先把 system prompt 中的预算提示移除或固定为同一值并控制采样随机性（固定 seed/温度），再验证切片与实跑一致性；这属于新的协议，旧结果不可直接混用。
   \item 对 Agent 设计的启示：轮数预算不应只是外部硬截断，还应考虑逐轮剩余预算提醒/动态节奏控制；在固定任务上，合适的中等预算与显式提醒可能比盲目拉长轮数更有效。
 \end{enumerate}
 
@@ -400,6 +399,8 @@ Sage-A1.5-1124（48 轮） & 28/65（43.1\%） & 42/65（64.6\%） & +14 & 格�
 
 mini-swe 在所有 48 轮对照模型上都优于自造 harness：Qwen4-35B-A3B-FP8 low +7、high +3；LongCat-2.6 从自造 harness 48 轮 24/65（自造 harness 最高 29/65）升到 46/65（+22）；Sage 从 28/65 升到 42/65（+14）。另外在 5.3 节的 14 轮消融中，Qwen4-35B-A3B-FP8 low 的 mini-swe 也从 27/65 提升到 34/65（+7）。表~\ref{tab:harness} 与图~\ref{fig:thinking_harness}(b) 汇总了 48 轮同预算对照。bash 的批量 \code{grep}（带 \code{-H} 映射 doc\_id）和沙箱内 \code{python3} 非常适合“枚举 3--6 份档案 + 抽表 + 算极值/均值/比值”的 65 题任务；同时 bwrap 只读挂载 + 断网 + 清空宿主环境变量保证了档案不被修改、API key 不泄露。模型差异也很明显：LongCat-2.6 最强但格式错误最多（235 轮），Sage 格式错误最少（20 轮），Qwen4-35B-A3B-FP8 high 格式错误 215 轮且多花轮数却没有超过 low。代价与边界：部分题（如 Q010）在 bash 模式下反而陷入长时间探索（48 轮耗尽），说明 harness 优势并非对所有题一致；自造 harness JSON 与 mini-swe bash-only 的行动空间、提示模板、格式协议不同，属于“harness 选型对照”，不替代固定自造 harness 的思考/轮数消融。
 
+\textbf{跨模型表现趋近的初步观察}：mini-swe 48 轮下，四个已完成模型的 strict 为 42--46/65（64.6\%--70.8\%），相比自造 harness 的 24--41/65 区间明显收窄。一个合理解释是 mini-swe 的统一 bash 工具、\code{python3} 计算、格式纠错与提交协议补偿了各模型在工具调用、算术和交卷上的差异，使题目更集中于检索范围、证据绑定与精确核对；但当前每个配置仅单次运行，42--46 只相差 4 题，且 Sage 与 LongCat-2.5 还存在输出预算不一致，不能据此认定统计上的收敛。
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_thinking_harness.pdf}
@@ -431,7 +432,7 @@ mini-swe 在所有 48 轮对照模型上都优于自造 harness：Qwen4-35B-A3B-
   \item \textbf{规模与覆盖}：65 题达到 $\ge 50$ 要求，但相对 AGORA 9,643 份档案仍较小；领域偏 Finance \& Economics（49/65），Law/Education 在语料中没有可用的数值表格事实，仅覆盖 6/8 领域；英文题仅 2 题。
   \item \textbf{单次运行与随机性}：每个配置基本只跑 1 次，temperature/采样随机性和 API 波动未做多次重复方差估计；LongCat 2.6 的 48 轮回落可能与随机性/长轮次漂移有关。
   \item \textbf{U 题缺证边界}：缺证证明以“包含实体简称的档案全文 + 独立解析表格”为范围，未做全称/曾用名/别名扩展（README 已披露）；U 题的 18/18 复核是短名口径下的结果。
-  \item \textbf{Harness/协议差异}：自造 harness JSON 动作与 mini-swe bash-only 的行动空间、提示模板、格式解析不同，二者对比不是单变量；Sage 的自造 harness 轮数消融使用 \code{max\_tokens=8192}、mini-swe 使用 16384，因此其 +14 的提升包含输出预算差异；LongCat 2.6 的 mini-swe 含 1 次 BadRequestError（按未交卷计）。此外所有结果是单次运行，未做重复采样方差估计。
+  \item \textbf{Harness/协议差异}：自造 harness JSON 动作与 mini-swe bash-only 的行动空间、提示模板、格式解析不同，二者对比不是单变量；Sage 的自造 harness 轮数消融使用 \code{max\_tokens=8192}、mini-swe 使用 16384，LongCat-2.5 的自造 harness 使用 3072、mini-swe 使用 16384，因此它们的跨 harness 提升包含输出预算差异；LongCat 2.6 的 mini-swe 含 1 次 BadRequestError（按未交卷计）。此外所有结果是单次运行，未做重复采样方差估计。
   \item \textbf{提示词预算效应}：当前 system prompt 静态写死 \code{max\_turns}，不同预算的轨迹相互不可切片替代；若统一去掉该提示，可能得到不同（更接近纯截断）的轮数-性能曲线。逐轮剩余轮数提醒/动态节奏控制尚未评估。
   \item \textbf{验证器严格性}：evidence 要求逐字子串覆盖全部锚点且 quote $\le 700$ 字，虽然对可复核性有价值，也可能惩罚“结论正确但只引用部分段落”的模型；strict 与人类主观“答对”并不完全一致。
 \end{enumerate}
@@ -451,7 +452,7 @@ system prompt 中静态的总预算会改变模型的探索深度和交卷节奏
 \subsection{未来工作}
 
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
-  \item 补做多次重复（固定 seed/温度）估计方差；在 mini-swe 上补 T=24/T=32 与更多思考档位（含 high 的规律复核）、\code{toolcall} 模式；用相同 \code{max\_tokens} 重跑 Sage 自造 harness，以剥离其与 mini-swe 对比中的输出预算差异。
+  \item 补做多次重复（固定 seed/温度）估计方差；在 mini-swe 上补 T=24/T=32 与更多思考档位（含 high 的规律复核）、\code{toolcall} 模式；用相同 \code{max\_tokens} 重跑 Sage 与 LongCat-2.5 自造 harness，以剥离其与 mini-swe 对比中的输出预算差异。
   \item 将 system prompt 中的 \code{max\_turns} 预算提示与逐轮剩余轮数提醒做成可切换的实验变量（budget-aware vs budget-blind / countdown），验证“单次长跑 + 切片”在预算盲协议下是否与实跑一致，并探索更稳定的动态节奏与提交策略。
   \item 扩充题目覆盖：增加非金融领域数值表、英文题、更多模板与更长的跨文档链；在更多模型（含其他开源 MoE/稠密模型）与 API 模型上复测。
   \item 改进证据/绑定判分的可用性（如对同义行标签的严格边界、quote 容错仅在空白层面等），并在更多人工/模型对照中评估严格度与区分度。
