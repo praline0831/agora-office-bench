@@ -61,14 +61,14 @@ def style_ax(ax, ymax, yticks):
 
 
 # ---------------------------------------------------------------------------
-# Figure 3: thinking levels (自造harness) + harness comparison
+# Figure 3: thinking levels (自造 harness) + harness comparison
 # ---------------------------------------------------------------------------
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.25, 3.05), dpi=300,
                                gridspec_kw={"width_ratios": [1.0, 1.65]})
 fig.patch.set_facecolor("white")
 fig.subplots_adjust(left=0.075, right=0.985, bottom=0.22, top=0.84, wspace=0.24)
 
-# (a) Qwen4 thinking levels, 自造harness 48 turns
+# (a) Qwen4 thinking levels, 自造 harness 48 turns
 levels = ["关思考", "low", "high", "xhigh"]
 answered = [54, 62, 63, 61]
 strict = [26, 38, 41, 39]
@@ -83,20 +83,20 @@ for xi, a, s in zip(x, answered, strict):
 style_ax(ax1, 76, [0, 20, 40, 60])
 ax1.set_xticks(x)
 ax1.set_xticklabels(levels)
-ax1.set_xlabel("Qwen4 思考档位（自造harness, 48 轮）", labelpad=2.5)
+ax1.set_xlabel("Qwen4 思考档位（自造 harness, 48 轮）", labelpad=2.5)
 ax1.set_ylabel("题数（/65）")
 ax1.set_title("(a) 思考档位：high 见顶", loc="left", fontweight="bold", color=COL_TEXT, pad=5)
 ax1.legend(loc="upper left", frameon=False, handlelength=1.1, borderpad=0.1, columnspacing=1.0)
 
-# (b) 自造harness vs mini-swe strict counts (48 turns unless noted)
+# (b) 自造 harness vs mini-swe strict counts (48 turns unless noted)
 groups = ["Qwen4 low\n48 轮", "Qwen4 high\n48 轮", "LongCat-2.6\n48 轮",
-          "Sage-A1.5\n48 轮", "Qwen4 low\n14 轮"]
-homemade = [38, 41, 24, 28, 27]
-mini = [45, 44, 46, 42, 34]
+          "Sage-A1.5\n48 轮"]
+homemade = [38, 41, 24, 28]
+mini = [45, 44, 46, 42]
 deltas = [b - a for a, b in zip(homemade, mini)]
 x = np.arange(len(groups))
 w = 0.34
-ax2.bar(x - w / 2, homemade, w, color=COL_GRAY, edgecolor="none", label="自造harness")
+ax2.bar(x - w / 2, homemade, w, color=COL_GRAY, edgecolor="none", label="自造 harness")
 ax2.bar(x + w / 2, mini, w, color=COL_TEAL, edgecolor="none", label="mini-swe bash-only")
 for xi, a, b, d in zip(x, homemade, mini, deltas):
     ax2.text(xi - w / 2, a + 1.1, f"{a}", ha="center", va="bottom", fontsize=6.8, color="#475569")
@@ -109,7 +109,7 @@ ax2.set_xticks(x)
 ax2.set_xticklabels(groups, linespacing=1.05)
 ax2.set_xlabel("模型 / 最大轮数", labelpad=2.5)
 ax2.set_ylabel("strict 通过题数（/65）")
-ax2.set_title("(b) mini-swe vs 自造harness：全部对照配置均提升", loc="left", fontweight="bold",
+ax2.set_title("(b) mini-swe vs 自造 harness：48 轮同预算对照全部提升", loc="left", fontweight="bold",
               color=COL_TEXT, pad=5)
 ax2.legend(loc="upper left", frameon=False, ncol=2, handlelength=1.1, columnspacing=1.0,
            borderpad=0.1)
@@ -147,7 +147,7 @@ ax1.set_title("(a) 最小轮数累积（Qwen4 7 个配置取最优）", loc="lef
               fontweight="bold", color=COL_TEXT, pad=5)
 
 # (b) T=14: slice from 48-turn run vs actual 14-turn run
-groups = ["Qwen4 low\n自造harness", "LongCat-2.6\n自造harness", "Qwen4 low\nmini-swe"]
+groups = ["Qwen4 low\n自造 harness", "LongCat-2.6\n自造 harness", "Qwen4 low\nmini-swe"]
 slice_vals = [11, 4, 24]
 actual = [27, 11, 34]
 deltas = [b - a for a, b in zip(slice_vals, actual)]
