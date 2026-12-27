@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-ready turn-budget ablation figure for ACA-Bench.
+"""Generate publication-ready turn-budget ablation figure for Archive Claim Audit.
 
 All six curves in ONE axes: one color per model, solid = strict pass rate,
 dashed = submission rate.
@@ -87,7 +87,7 @@ ax.set_yticks(range(0, 101, 10))
 ax.set_yticklabels([f"{v}%" for v in range(0, 101, 10)], fontsize=10.5, fontproperties=fp)
 ax.set_xlabel("单题最大交互轮数（max_turns）", fontsize=12, fontproperties=fp, labelpad=9)
 ax.set_ylabel("严格通过率 / 交卷率", fontsize=12, fontproperties=fp, labelpad=9)
-ax.set_title("ACA-Bench 轮数消融实验结果", fontsize=16, fontproperties=fp_bold, pad=38, loc="left")
+ax.set_title("Archive Claim Audit 轮数消融实验结果", fontsize=16, fontproperties=fp_bold, pad=38, loc="left")
 
 ax.grid(True, which="major", color="#E5E7EB", linestyle="-", linewidth=0.9, zorder=0)
 for spine in ("top", "right"):
@@ -109,14 +109,14 @@ for txt in leg.get_texts():
 
 note = (
     "图例说明：同色实线 = 严格通过率（strict，判定/数值/单位/证据/绑定全对），虚线 = 交卷率（提交 answer.json / 65）；标注数字为严格通过率。\n"
-    "实验设置：hard-65 子集，legacy 四动作 JSON harness，均启用 --binding-evidence；Qwen4/Sage max_tokens=8192，LongCat max_tokens=16384。\n"
+    "实验设置：hard-65 子集，自造四动作 JSON harness，均启用 --binding-evidence；Qwen4/Sage max_tokens=8192，LongCat max_tokens=16384。\n"
     "交卷率（t14/t24/t32/t48）：Qwen4 76.9/81.5/93.8/95.4%；LongCat 23.1/67.7/72.3/58.5%；Sage 10.8/23.1/38.5/69.2%。"
 )
 fig.text(0.015, 0.012, note, fontsize=8.3, color="#4B5563", fontproperties=fp, linespacing=1.45)
 
 plt.subplots_adjust(left=0.105, right=0.975, top=0.82, bottom=0.245)
-png = OUT / "ACA-Bench_轮数消融_三模型对比.png"
-pdf = OUT / "ACA-Bench_轮数消融_三模型对比.pdf"
+png = OUT / "Archive_Claim_Audit_轮数消融_三模型对比.png"
+pdf = OUT / "Archive_Claim_Audit_轮数消融_三模型对比.pdf"
 fig.savefig(png, dpi=300, facecolor="white")
 fig.savefig(pdf, facecolor="white")
 print("saved:", png)
