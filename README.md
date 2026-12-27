@@ -308,6 +308,16 @@ python -m aca.run_miniswe --data-dir data/aca_v3 \
   | **45/65（69.2%）** | 62 / 3（`max_turns_exhausted`） | 57 | 54/62 | 54/62 | 16.9 轮 / 226.0s |
 
   `format_error_turns_total=122`（格式错误自动重试，无系统异常/无提前中止）；整轮耗时约 4 小时 49 分（mini-swe-agent 3.1.0，bwrap 0.6.1，preflight bwrap+LLM OK）。对比 legacy low 38/65（+7）、legacy high 41/65（+4）。结果：`data/aca_v3/model_runs/miniswe_qwen4_low_full65_20261226.json`；逐题轨迹在服务器 `miniswe_trajs/qwen4_low_full65_20261226/`（未入仓库）。
+- **轮数消融（legacy harness，Sage-A1.5-1124，2026-12-27，hard-65 `028cb86`，`--llm intern --binding-evidence`，`max_tokens=8192`，书生 TokenPlan API）**：
+
+  | max_turns | strict | 交卷 / 未交卷 | 分判定 strict |
+  |---|---|---|---|
+  | 14 | 5/65（7.7%） | 7 / 58 | SUPPORTED 2/22、REFUTED 2/25、INSUFFICIENT 1/18 |
+  | 24 | 11/65（16.9%） | 15 / 50 | SUPPORTED 5/22、REFUTED 4/25、INSUFFICIENT 2/18 |
+  | 32 | 14/65（21.5%） | 25 / 40 | SUPPORTED 7/22、REFUTED 2/25、INSUFFICIENT 5/18 |
+  | 48 | **28/65（43.1%）** | 45 / 20 | SUPPORTED 8/22、REFUTED 5/25、INSUFFICIENT 15/18 |
+
+  strict 随轮数单调上升（7.7%→16.9%→21.5%→43.1%），48 轮增幅最大（+14），主要来自交卷率提升（7→45/65）与 U 题拒答补齐（1→15/18）；未出现 LongCat 式的 48 轮回落。轨迹：`data/aca_v3/model_runs/Sage-A1.5-1124_hard65_t14_20261227.json` / `..._t24_20261227.json` / `..._t32_20261227.json` / `..._t48_20261227.json`。
 - 注：当前有效基线统一为自造 **legacy 4 动作** harness（`search/find/read/answer`，如 26/65、38/65、41/65 可直接用默认命令复现）；bash/Python 计算对照使用独立可选的 mini-swe-agent bash-only 考场（见 4.1 节）。
 - **外部评审复核修复（2026-12-23 下午）**：
   ① **Q051（X6）gold 算错**：原 `parse_number` 直接删逗号，把 `doc_R02947` 股东权益合计 2021 的 OCR 单元格 `8,316,37`（同表勾稽 2,718.54 + 8,316.37 = 11,034.91）解析成 831,637，gold 因此算成 6.56 个百分点。已在 `parse_number` 补规则"末段 1–2 位的逗号是小数点"（同时修正 168 条欧式小数，如 `30,47%`/`0,61 %` 原被放大 100 倍成 3047/61），重挖 facts 并重建：Q051 的 gold 变为 **0.08 个百分点**（claim 69.34 → 3.02，判定仍 REFUTED），**其余 64 题 gold 逐字节不变**（含 QID）。
