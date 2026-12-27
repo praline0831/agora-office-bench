@@ -10,6 +10,9 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\graphicspath{{report/figures/}{figures/}}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 \usepackage{caption}
@@ -97,7 +100,47 @@
 \end{tabularx}
 \end{table}
 
-文件组织（\fpath{data/aca_v3/}）：\fpath{questions.jsonl}（题面/prompt）、\fpath{claims.jsonl}（题目 + 程序/元数据/证据）、\fpath{gold.jsonl}（标准答案、证据字符锚点、分层 bindings）、\fpath{manifest.json}、\fpath{verify_report.json}、\fpath{qid_pins.json}、\fpath{report.md}、\fpath{screening_report.md}、\fpath{model_runs/}。
+文件组织（\fpath{data/aca_v3/}）：\fpath{questions.jsonl}（题面/prompt）、\fpath{claims.jsonl}（题目 + 程序/元数据/证据）、\fpath{gold.jsonl}（标准答案、证据字符锚点、分层 bindings）、\fpath{manifest.json}、\fpath{verify_report.json}、\fpath{qid_pins.json}、\fpath{report.md}、\fpath{screening_report.md}、\fpath{model_runs/}。整体构建、证据绑定与两套考场评测流程见图~\ref{fig:pipeline}。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!55, rounded corners=2.5pt, align=center, inner sep=4pt,
+              line width=0.5pt, minimum height=1.55cm},
+  arrow/.style={-{Latex[length=1.8mm]}, draw=black!60, line width=0.65pt}
+]
+\node[box, fill=blue!6, text width=2.6cm] (corpus)
+  {AGORA 档案语料\\[2pt]\textbf{9,643 份}真实文档\\1.2GB · 6 个领域};
+\node[box, fill=orange!7, text width=3.5cm, right=0.72cm of corpus] (questions)
+  {\textbf{ACA V3.2 hard-65}\\65 道独立题\\47 跨档案 + 18 缺证\\[1pt]
+   \scriptsize 判定 22 / 25 / 18\\\scriptsize 12 类模板 · 中英双语};
+\node[box, fill=green!6, text width=3.4cm, right=0.72cm of questions] (gold)
+  {\textbf{标准答案与证据锚点}\\判定 · 修正值 / 单位\\quote 逐字覆盖锚点\\分层 binding\\
+   \scriptsize 关键绑定 + 上下文绑定};
+\node[box, fill=violet!6, text width=3.05cm, right=0.72cm of gold] (verifier)
+  {\textbf{确定性验证器}\\verifier.py 五项检查\\verdict / value / unit /\\evidence / binding\\[1pt]
+   \scriptsize 无 LLM 裁判 $\to$ strict};
+
+\draw[arrow] (corpus) -- (questions);
+\draw[arrow] (questions) -- (gold);
+\draw[arrow] (gold) -- (verifier);
+
+\node[box, fill=gray!10, text width=3.8cm] (protocol) at ($(corpus.south) + (0.68,-2.05)$)
+  {\textbf{统一评测协议}\\同一题库（028cb86）\\\code{--binding-evidence}\\%
+   \scriptsize 同一判分器\\\scriptsize \code{norm\_answer} / \code{score\_answer}};
+\node[box, fill=cyan!7, text width=4.65cm, right=0.72cm of protocol] (legacy)
+  {\textbf{legacy harness（\code{aca.run\_model}）}\\4 动作：search / find / read / answer\\每轮 1 个 JSON 动作\\
+   \scriptsize 静态 \code{max\_turns} 预算提示};
+\node[box, fill=teal!7, text width=4.95cm, right=0.72cm of legacy] (miniswe)
+  {\textbf{mini-swe-agent bash-only}\\textbased + bwrap 沙箱\\\scriptsize /archive 只读 · /work 可写 · 断网\\\scriptsize \code{answer.json} + 提交标记交卷};
+
+\draw[arrow] (protocol) -- (legacy);
+\draw[arrow] (protocol) -- (miniswe);
+\end{tikzpicture}
+\caption{ACA V3.2 hard-65 的构建、证据绑定与两套考场评测流程。}
+\label{fig:pipeline}
+\end{figure}
 
 \subsection{模板与任务设计}
 
@@ -196,7 +239,7 @@ Sage-A1.5-1124 & mini-swe & 48 & 42/65（64.6\%） & 61 / 4 & 25.1 轮 / 361.9s�
 
 \subsection{思考档位的影响}
 
-\textbf{Qwen4（48 轮 legacy）}：关思考 26/65（40.0\%）$\to$ low 38/65（58.5\%）$\to$ high 41/65（63.1\%）$\to$ xhigh 39/65（60.0\%）。思考档位并非越高越好：high 达到峰值后，xhigh 略回落 2 题（交卷 63$\to$61，平均轮数 26.6$\to$29.5 轮/题，平均耗时 420.2$\to$509.6s/题）。跨档案题从 9/47 提升至 low 21/47、high 23/47、xhigh 22/47；U 题 high 达到 18/18（xhigh 17/18）；REFUTED 题从 3/25 提升到 high 12/25（xhigh 10/25）。说明开启思考显著改善了跨文档检索后的计算、核对与证据整理，但继续加长思考带来的是边际收益递减甚至回落。
+\textbf{Qwen4（48 轮 legacy）}：关思考 26/65（40.0\%）$\to$ low 38/65（58.5\%）$\to$ high 41/65（63.1\%）$\to$ xhigh 39/65（60.0\%）。思考档位并非越高越好：high 达到峰值后，xhigh 略回落 2 题（交卷 63$\to$61，平均轮数 26.6$\to$29.5 轮/题，平均耗时 420.2$\to$509.6s/题）。跨档案题从 9/47 提升至 low 21/47、high 23/47、xhigh 22/47；U 题 high 达到 18/18（xhigh 17/18）；REFUTED 题从 3/25 提升到 high 12/25（xhigh 10/25）。说明开启思考显著改善了跨文档检索后的计算、核对与证据整理，但继续加长思考带来的是边际收益递减甚至回落（图~\ref{fig:thinking_harness}(a)）。
 
 \textbf{14 轮对比更明显}：关思考 14 轮只有 1/65，而 low 14 轮达到 27/65（41.5\%）；14 轮时 5 题交卷 vs 50 题交卷，说明思考带来的“先规划再动手”降低了无目的搜索。
 
@@ -220,7 +263,7 @@ strict & 27/65（41.5\%） & 33/65（50.8\%） & 37/65（56.9\%） & 38/65（58.
 \end{tabular}
 \end{table}
 
-轮数越多 strict 单调上升；14$\to$24 提升最大（+6），32$\to$48 仅 +1，边际收益明显递减；U 题从 13/18（14 轮）升至 17/18（24 轮起稳定），跨档案题是随轮数增长的主要来源（14 轮跨档案 14/47 $\to$ 32 轮 20/47 $\to$ 48 轮 21/47）。从比例看，14 轮拿到 48 轮成绩的 71\%（27/38），24 轮拿到 87\%（33/38），32 轮拿到 97\%（37/38）：若以“接近上限”为目标，24--32 轮是性价比拐点；若只要“还能跑”，最低实测点是 14 轮。为估计再往下压的极限，我们在 Qwen4 的 7 个有效配置（legacy 14/24/32/48 low、legacy high、legacy xhigh、mini-swe low）中，对每道曾做对过的题取成功轨迹的最小轮数：6 轮以内仅 1 题，8 轮以内 10/65，10 轮以内 22/65，12 轮以内 31/65，14 轮以内 38/65，24 轮以内 48/65。这说明 8 轮以下在结构上就不可能覆盖多数跨档案题，10 轮是勉强上限，12--14 轮才是合理下限；并且由于 \code{max\_turns} 会进入提示改写模型策略（见 5.4 节），固定 10 轮以下实跑大概率还会低于这个“事后最优”上限。
+轮数越多 strict 单调上升；14$\to$24 提升最大（+6），32$\to$48 仅 +1，边际收益明显递减；U 题从 13/18（14 轮）升至 17/18（24 轮起稳定），跨档案题是随轮数增长的主要来源（14 轮跨档案 14/47 $\to$ 32 轮 20/47 $\to$ 48 轮 21/47）。从比例看，14 轮拿到 48 轮成绩的 71\%（27/38），24 轮拿到 87\%（33/38），32 轮拿到 97\%（37/38）：若以“接近上限”为目标，24--32 轮是性价比拐点；若只要“还能跑”，最低实测点是 14 轮。为估计再往下压的极限，我们在 Qwen4 的 7 个有效配置（legacy 14/24/32/48 low、legacy high、legacy xhigh、mini-swe low）中，对每道曾做对过的题取成功轨迹的最小轮数：6 轮以内仅 1 题，8 轮以内 10/65，10 轮以内 22/65，12 轮以内 31/65，14 轮以内 38/65，24 轮以内 48/65。这说明 8 轮以下在结构上就不可能覆盖多数跨档案题，10 轮是勉强上限，12--14 轮才是合理下限；并且由于 \code{max\_turns} 会进入提示改写模型策略（见 5.4 节），固定 10 轮以下实跑大概率还会低于这个“事后最优”上限（图~\ref{fig:min_turns}(a)）。
 
 \begin{table}[H]
 \centering\small
@@ -252,7 +295,14 @@ strict & 5/65（7.7\%） & 11/65（16.9\%） & 14/65（21.5\%） & \textbf{28/65
 \end{tabular}
 \end{table}
 
-Sage-A1.5-1124 的 legacy 曲线与 Qwen4/LongCat 都不同：14$\to$48 轮严格单调上升，48 轮相比 32 轮提升 +14 题（+21.6pp），主要来自交卷率从 25/65 升到 45/65 与 U 题拒答补齐（5/18 $\to$ 15/18），没有出现 LongCat 式的 48 轮回调；这说明对部分模型/接口，长预算仍是必要且有效的。需要披露的是，Sage legacy 轮数消融使用 \code{max\_tokens=8192}，而 mini-swe 使用 16384，二者 harness 对比包含输出预算差异（见 6 节局限性）。
+Sage-A1.5-1124 的 legacy 曲线与 Qwen4/LongCat 都不同：14$\to$48 轮严格单调上升，48 轮相比 32 轮提升 +14 题（+21.6pp），主要来自交卷率从 25/65 升到 45/65 与 U 题拒答补齐（5/18 $\to$ 15/18），没有出现 LongCat 式的 48 轮回调；这说明对部分模型/接口，长预算仍是必要且有效的。三模型 legacy 轮数曲线汇总见图~\ref{fig:legacy_turn}。需要披露的是，Sage legacy 轮数消融使用 \code{max\_tokens=8192}，而 mini-swe 使用 16384，二者 harness 对比包含输出预算差异（见第 6 节局限性）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{ACA-Bench_轮数消融_三模型对比.pdf}
+\caption{三模型 legacy 轮数消融（实线：strict 通过率；虚线：交卷率；数据来自 Qwen4 low、LongCat-2.6 与 Sage-A1.5-1124 的 14/24/32/48 轮全量实跑）。}
+\label{fig:legacy_turn}
+\end{figure}
 
 \begin{table}[H]
 \centering\small
@@ -292,10 +342,17 @@ Qwen4 low mini-swe & 24 / \textbf{34} & -- & -- & 45 \\
 
 切片口径：在 48 轮实跑结果中统计 \code{turns $\le$ T} 且 strict 的题数；实跑口径：以 \code{--max-turns T} 重新运行的结果。结论：
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
-  \item \textbf{MaxTurns 会改变模型的过程与节奏}：更大的预算提示让模型更愿意多轮检索/核对、延后交卷；因此不能用“48 轮一次跑完按轮数切片”替代多档实跑，否则会严重低估低预算下的表现（Qwen 14 轮 11 vs 27、LongCat 24 轮 11 vs 23、mini-swe 14 轮 24 vs 34）。
+  \item \textbf{MaxTurns 会改变模型的过程与节奏}：更大的预算提示让模型更愿意多轮检索/核对、延后交卷；因此不能用“48 轮一次跑完按轮数切片”替代多档实跑，否则会严重低估低预算下的表现（Qwen 14 轮 11 vs 27、LongCat 24 轮 11 vs 23、mini-swe 14 轮 24 vs 34；图~\ref{fig:min_turns}(b)）。
   \item 若未来要做更省算力的“单次长跑 + 切片校准”，需先把 system prompt 中的预算提示移除或固定为同一值并控制采样随机性（固定 seed/温度），再验证切片与实跑一致性；这属于新的协议，旧结果不可直接混用。
   \item 对 Agent 设计的启示：轮数预算不应只是外部硬截断，还应考虑逐轮剩余预算提醒/动态节奏控制；在固定任务上，合适的中等预算与显式提醒可能比盲目拉长轮数更有效。
 \end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_min_turns_slicing.pdf}
+\caption{轮数下界与 MaxTurns 切片效应。(a) Qwen4 7 个有效配置中，对每道曾做对过的题取成功轨迹最小轮数的累积曲线；虚线为 50/65（所有配置中曾做对过的题数）。(b) T=14 的“48 轮轨迹切片”与“实跑 T=14”strict/65 对比。}
+\label{fig:min_turns}
+\end{figure}
 
 \subsection{Harness 对照：mini-swe-agent bash-only vs ACA legacy}
 
@@ -319,7 +376,14 @@ Qwen4 low（14 轮） & 27/65（41.5\%） & 34/65（52.3\%） & +7 & 紧预算�
 \end{tabularx}
 \end{table}
 
-mini-swe 在所有对照模型与预算上都优于 legacy：Qwen4 low +7、high +3、T=14 +7；LongCat-2.6 从 legacy 48 轮 24/65（legacy 最高 29/65）升到 46/65（+22）；Sage 从 28/65 升到 42/65（+14）。bash 的批量 \code{grep}（带 \code{-H} 映射 doc\_id）和沙箱内 \code{python3} 非常适合“枚举 3--6 份档案 + 抽表 + 算极值/均值/比值”的 hard-65 任务；同时 bwrap 只读挂载 + 断网 + 清空宿主环境变量保证了档案不被修改、API key 不泄露。模型差异也很明显：LongCat-2.6 最强但格式错误最多（235 轮），Sage 格式错误最少（20 轮），Qwen4 high 格式错误 215 轮且多花轮数却没有超过 low。代价与边界：部分题（如 Q010）在 bash 模式下反而陷入长时间探索（48 轮耗尽），说明 harness 优势并非对所有题一致；legacy JSON 与 mini-swe bash-only 的行动空间、提示模板、格式协议不同，属于“harness 选型对照”，不替代固定 legacy 的思考/轮数消融。
+mini-swe 在所有对照模型与预算上都优于 legacy：Qwen4 low +7、high +3、T=14 +7；LongCat-2.6 从 legacy 48 轮 24/65（legacy 最高 29/65）升到 46/65（+22）；Sage 从 28/65 升到 42/65（+14）。表~\ref{tab:harness} 与图~\ref{fig:thinking_harness}(b) 汇总了这一对照。bash 的批量 \code{grep}（带 \code{-H} 映射 doc\_id）和沙箱内 \code{python3} 非常适合“枚举 3--6 份档案 + 抽表 + 算极值/均值/比值”的 hard-65 任务；同时 bwrap 只读挂载 + 断网 + 清空宿主环境变量保证了档案不被修改、API key 不泄露。模型差异也很明显：LongCat-2.6 最强但格式错误最多（235 轮），Sage 格式错误最少（20 轮），Qwen4 high 格式错误 215 轮且多花轮数却没有超过 low。代价与边界：部分题（如 Q010）在 bash 模式下反而陷入长时间探索（48 轮耗尽），说明 harness 优势并非对所有题一致；legacy JSON 与 mini-swe bash-only 的行动空间、提示模板、格式协议不同，属于“harness 选型对照”，不替代固定 legacy 的思考/轮数消融。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_thinking_harness.pdf}
+\caption{思考档位与 harness 对照。(a) Qwen4 legacy 48 轮四个思考档位：浅色柱为交卷数，深色柱为 strict 数（标注为 strict/65）。(b) legacy 与 mini-swe 的 strict/65（48 轮，最后一组为 14 轮）；LongCat-2.6 legacy 48 轮为 24/65，其 legacy 最高为 32 轮 29/65。}
+\label{fig:thinking_harness}
+\end{figure}
 
 \subsection{代表性案例分析}
 
@@ -471,7 +535,7 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
   \item Sage-A1.5-1124：legacy \fpath{Sage-A1.5-1124_hard65_t14/t24/t32/t48_20261227.json}；mini-swe \fpath{miniswe_sage1124_full65_20261227.json}
   \item LongCat-2.5 历史：\fpath{LongCat-2.5_aca_*}、\fpath{LongCat-2.5_aca_t*_nonthink_*}
   \item 已废弃 Harness B extended：\fpath{qwen4-35b-a3b_v32_hard65_t48_low/high_extended_20261225.json}、\fpath{LongCat-2.6-Flash-Preview_aca_extended_t14/t48_20261225.json}（仅存档，不作有效结论）
-  \item 报告 \LaTeX{} 工程：\code{report/作业三\_报告\_初稿.tex}、\code{report/arxiv.sty}、\code{report/作业三\_报告\_初稿.pdf}
+  \item 报告 \LaTeX{} 工程：\code{report/作业三\_报告\_初稿.tex}、\code{report/arxiv.sty}、\code{report/作业三\_报告\_初稿.pdf}、\code{report/figures/}（图 2--4 的 PDF/PNG 与生成脚本；图 1 为 \code{.tex} 内 TikZ 源码）
 \end{itemize}
 
 逐题轨迹：legacy 轨迹在结果 JSON 的 \code{results[].trace}；mini-swe 逐题轨迹在服务器 \fpath{data/aca_v3/model_runs/miniswe_trajs/} 下各 run 子目录（\fpath{qwen4_low_full65_20261226/}、\fpath{qwen4_high_full65_20261226/}、\fpath{longcat26_full65_20261226/}、\fpath{sage1124_full65_20261227/}、\fpath{qwen4_low_t14_full65_20261227/}）。本初稿中服务器路径对应远程工作目录 \fpath{/data0/lzx11/irp_hw3/}，提交前可按小组实际环境调整为仓库相对路径或附录形式。
