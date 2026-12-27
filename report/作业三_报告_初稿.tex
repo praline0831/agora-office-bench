@@ -65,7 +65,7 @@
   \item \textbf{任务与数据}：基于 AGORA 的 9,643 份真实档案构建 65 道独立题（47 道跨档案 X1--X11 + 18 道缺证 U），三类判定分布均衡（SUPPORTED 22 / REFUTED 25 / INSUFFICIENT 18），包含 12 类模板、6 个领域、中英双语。
   \item \textbf{确定性判分}：实现 \fpath{aca/verifier.py}，完全不用 LLM 裁判；严格通过（strict）要求判定、数值、单位、全部证据锚点覆盖、分层 binding（关键绑定 + 上下文绑定）同时正确；U 题还要求 \code{corrected\_value=null, corrected\_unit=null, evidence=[]}。
   \item \textbf{可复现迭代与质控}：修复了题面歧义（X7 伙伴指标同表同期、X4 差值方向）、近重复题、U 题 gold 错误、OCR 逗号小数点解析错误（Q051）等；使用 \fpath{qid_pins.json} 锁定未变题号，保留修订记录与离线自检（\code{--verify --offline}，\code{errors\_n=0}）。
-  \item \textbf{完整基线}：在本地 Qwen4-35B-A3B-FP8 及 LongCat-2.5 / 2.6、Sage-A1.5-1124 API 上完成全量 65 题测试，覆盖思考档位（off / low / high / xhigh）、轮数预算（14/24/32/48）、harness（自造 harness 与 mini-swe）的受控对照，并在服务器独立复跑与落盘。
+  \item \textbf{完整基线}：在本地 Qwen4-35B-A3B-FP8 及 LongCat-2.5 / 2.6、Sage-A1.5-1124 API 上完成全量 65 题测试，覆盖思考档位（off / low / high / xhigh）、轮数预算（14/24/32/48）、harness（自造 harness 与 mini-swe）的受控对照，并在独立环境复跑与落盘。
   \item \textbf{Harness 发现}：量化了“系统提示中的 \code{max\_turns} 会影响模型节奏”的现象，指出轮数消融必须实跑对应预算，不能用单次长运行切片替代；mini-swe-agent bash-only 在全部对照模型上都优于自造 harness（Qwen4-35B-A3B-FP8 low 45/65、high 44/65、LongCat-2.6 46/65、Sage 42/65）。
 \end{enumerate}
 
@@ -74,7 +74,7 @@
 \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
   \item \textbf{AGORA（arXiv:2606.24526，数据集 KYLN24/Agora）}：提供 9,643 份真实工作档案（财务报告、研报及跨领域文档）与办公文档推理任务。本基准复用了其档案语料（原文不修改），但题目与答案体系完全重新构建：Archive Claim Audit 的 65 道题来自更严格的证据绑定、跨文档 scope 与缺证（U）任务生成流程，并配套确定性 verifier，而非沿用 AGORA 原题。
   \item \textbf{SWE-bench 及代码 Agent 基准}：验证软件工程任务中代码修改与测试的可验证性。Archive Claim Audit 将“可验证”思路迁移到办公档案核验：测试的是证据锚点与绑定约束，而不是单元测试是否通过。
-  \item \textbf{mini-swe-agent}：轻量级 bash-only ReAct Agent 框架。本项目按队友提交的 \fpath{aca/run_miniswe.py} 实现了可选的 mini-swe-agent bash-only 考场（bwrap 只读档案 + 独立 \fpath{/work} + 断网），用于对照自造 4 动作 harness（\fpath{aca/run_model.py}）。
+  \item \textbf{mini-swe-agent}：轻量级 bash-only ReAct Agent 框架。本项目按队友提交的 \fpath{aca/run_miniswe.py} 实现了可选的 mini-swe-agent bash-only 考场（bwrap 只读档案 + 独立工作目录 + 断网），用于对照自造 4 动作 harness（\fpath{aca/run_model.py}）。
 \end{itemize}
 
 \section{Benchmark 构建}
@@ -183,7 +183,7 @@
   \item \code{strict} = \code{verdict\_ok} $\wedge$ \code{value\_ok} $\wedge$ \code{unit\_ok} $\wedge$ \code{evidence\_ok} $\wedge$ \code{binding\_ok}（U 题需 \code{evidence=[]} 且绑定不适用时按无绑定事实处理）。
 \end{enumerate}
 
-验证器自测（2026-12-25 服务器）：Oracle（按 gold 证据构造答案）\code{verdict\_acc=1.000, macroF1=1.000, strict=1.000}；只答判定/数值、不贴证据 \code{strict=0.277}（仅 U 题通过）；全押 SUPPORTED 的 naive 答案 \code{strict=0.000, false\_support\_rate=1.000}。另：\code{python -m aca.v3 --verify --offline} 返回 \code{errors\_n=0}；\code{aca.verifier --self-test} 与 \code{aca.run\_miniswe} 单测（13 项，含 mini-swe DefaultAgent 集成）全部通过。
+验证器自测（2026-12-25）：Oracle（按 gold 证据构造答案）\code{verdict\_acc=1.000, macroF1=1.000, strict=1.000}；只答判定/数值、不贴证据 \code{strict=0.277}（仅 U 题通过）；全押 SUPPORTED 的 naive 答案 \code{strict=0.000, false\_support\_rate=1.000}。另：\code{python -m aca.v3 --verify --offline} 返回 \code{errors\_n=0}；\code{aca.verifier --self-test} 与 \code{aca.run\_miniswe} 单测（13 项，含 mini-swe DefaultAgent 集成）全部通过。
 
 \subsection{题目质量与修订记录（质量控制）}
 
@@ -200,7 +200,7 @@
 
 \subsection{环境与模型}
 
-计算环境为 Linux GPU 服务器（8$\times$RTX 5090 32GB）；
+计算环境为 Linux GPU 计算节点（8$\times$RTX 5090 32GB）；
 
 本地模型为 \code{Qwen4-35B-A3B-FP8}（35B 总参数、3B 激活参数的 MoE，FP8 权重量化；不是 Qwen4-Max 或其他 Qwen4 系列型号），vLLM 0.35.0 部署，流水线并行 PP=4，文本模式（禁用图像/视频）。\code{chat\_template\_kwargs} 控制思考：\code{enable\_thinking=false}（关思考，配 \code{--no-think}）或 \code{reasoning\_effort=low/high/xhigh}（开思考；模型 template 支持 \code{xhigh/high/low/off}，无 \code{medium}）。
 
@@ -209,7 +209,7 @@ API 模型为 LongCat-2.5 / LongCat-2.6-Flash-Preview（美团 API，\code{https
 Agent Harness 包括两套：
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
   \item \textbf{自造四动作 harness（\code{python -m aca.run\_model}）}：模型每轮输出一个 JSON 动作，\code{search}（全库关键词检索）/\code{find}（文档内定位）/\code{read}（按 offset 读）/\code{answer}（交卷）；每轮在消息中追加 \code{OBSERVATION} 和 \code{Next JSON action:} 提示；\code{SYSTEM\_PROMPT} 含静态行“你最多有 \{\code{max\_turns}\} 轮工具调用预算”，不提供逐轮剩余轮数计数。
-  \item \textbf{mini-swe-agent bash-only（\code{python -m aca.run\_miniswe}）}：在我们自造 harness 的基础上新增 bash 计算功能；\code{--model-mode textbased}（每轮一个 \code{mswea\_bash\_command} 代码块），\code{--env bwrap}（\fpath{/archive} 只读挂载 9,643 文档，\fpath{/work} 可写，断网，清空宿主环境变量）；模型可在一个 bash 命令中自由使用 \code{grep/ls/python3}（只读档案），提交 \code{answer.json} 并执行 \code{COMPLETE\_TASK\_AND\_SUBMIT\_FINAL\_OUTPUT} 交卷。
+  \item \textbf{mini-swe-agent bash-only（\code{python -m aca.run\_miniswe}）}：在我们自造 harness 的基础上新增 bash 计算功能；\code{--model-mode textbased}（每轮一个 \code{mswea\_bash\_command} 代码块），\code{--env bwrap}（只读挂载 9,643 文档，独立工作目录可写，断网，清空宿主环境变量）；模型可在一个 bash 命令中自由使用 \code{grep/ls/python3}（只读档案），提交 \code{answer.json} 并执行 \code{COMPLETE\_TASK\_AND\_SUBMIT\_FINAL\_OUTPUT} 交卷。
 \end{enumerate}
 两套 harness 均使用同一 65 题题库（\code{028cb86}）与 \code{--binding-evidence}，判分器完全一致。
 
@@ -476,22 +476,25 @@ gold：\code{verdict=INSUFFICIENT}，\code{corrected\_value=null, corrected\_uni
 \section{判分规则与可复现命令}
 
 \begin{lstlisting}[language=bash]
-# 环境与自检（在仓库根目录）
+# 先设置 VLLM_BASE_URL 与 VLLM_API_KEY；本地 vLLM 的密钥可按服务端配置填写
+# 离线单元测试（无需 AGORA 原文）
+python -m unittest discover -s aca/tests -p 'test_*.py'
+
+# 完整自检需先按 README 下载 AGORA 原文到 data/real_agora/docs/
 python -m aca.verifier --self-test
 python -m aca.v3 --verify --offline
-python -m unittest discover -s aca/tests -p 'test_*.py'
 
 #自造 harness 运行示例（Qwen4-35B-A3B-FP8 low，48 轮；--ids 需传全部 65 个 QID）
 python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   --ids Q001,Q002,...,Q065 --llm custom \
-  --base-url http://127.0.0.1:18000/v1 --api-key EMPTY \
+  --base-url "$VLLM_BASE_URL" --api-key "$VLLM_API_KEY" \
   --model qwen4-35b-a3b --max-turns 48 --max-tokens 8192 --workers 4 \
   --chat-template-kwargs '{"reasoning_effort": "low"}'
 
 # mini-swe-agent bash-only 运行示例（Qwen4-35B-A3B-FP8 low，48 轮）
 python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
   --llm custom --model qwen4-35b-a3b \
-  --base-url http://127.0.0.1:18000/v1 --api-key EMPTY \
+  --base-url "$VLLM_BASE_URL" --api-key "$VLLM_API_KEY" \
   --chat-template-kwargs '{"reasoning_effort": "low"}' \
   --max-turns 48 --max-tokens 8192 --model-mode textbased --env bwrap
 \end{lstlisting}
@@ -530,17 +533,46 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 
 \textbf{成员贡献记录（提交前由小组填写）}
 
+本组采用程序化出题流水线，而非人工逐题撰写：成员按规则/模板、事实抽取与计算、缺证检测、确定性 verifier、质控与复现文档等模块分工，流水线使用固定 \code{seed} 与 \fpath{data/aca_v3/qid\_pins.json} 批量生成可验证新题。个人贡献按所负责的脚本、规则或质控模块记录；最终题目、标准答案与证据锚点均可由脚本重算和复核。
+
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\textwidth}{l X X l}
+\begin{tabularx}{\textwidth}{l X X}
 \toprule
-成员 & 角色/分工 & 主要贡献 & 确认 \\
+成员 & 角色/分工 & 主要贡献 \\
 \midrule
-待填 & 题目构建/代码/评测/报告/复核 & 待填 & 待签 \\
-待填 & \ldots & \ldots & 待签 \\
+陈怡琼 & 评测口径讨论与结果整理 & 参与出题与评测口径讨论，完成 LongCat-2.5 开思考/关思考基线评测，整理并提交结果 JSON，参与实验记录核对。 \\
+李政轩 & 评测脚本、报告与复现归档 & 部署 Qwen4-35B-A3B-FP8，完成基线、轮数消融与 mini-swe 评测；参与出题流水线调试与数据核验，撰写报告、制作配图并整理 README 与结果归档。 \\
+续博森 & 出题流水线与 Benchmark 构建 & 设计并实现 V3.2 出题流水线、题目质控与 verifier 加固；实现 mini-swe-agent bash-only runner，完成 Sage 轮数消融并参与报告润色。 \\
+马绍钧 & 项目协作与材料整理 & 参与出题流水线模块讨论与材料汇总，协助文档校对和提交材料整理。 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\subsection{数据来源、下载与复现流程}
+
+原始档案语料仅来自 AGORA 官方 Hugging Face 数据集 \url{https://huggingface.co/datasets/KYLN24/Agora}（arXiv:2606.24526），共 9,643 份真实工作档案，约 1.2GB 原文。受提交附件体积限制，原始正文不打包上传；仓库保留 \fpath{data/aca_v3/docs.jsonl} 的目录/元数据/指纹，以及题目、标准答案、判分结果与复现代码。复现时需先在 Hugging Face 页面同意数据集访问条款，并配置自己的 \code{HF\_TOKEN}；本项目不使用第三方镜像，不修改原始档案，不提交 \fpath{.env} 或任何密钥。
+
+\begin{lstlisting}[language=bash]
+# 在仓库根目录执行
+git clone https://github.com/praline0831/agora-office-bench.git
+cd agora-office-bench
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+# 在 .env 中填写 HF_TOKEN（不要提交 .env）
+
+python fetch_agora.py
+python extract_real_agora.py
+# 确认 data/real_agora/docs/ 下共有 9,643 份文档
+
+python -m unittest discover -s aca/tests -p 'test_*.py'
+python -m aca.verifier --self-test
+python -m aca.v3 --verify --offline
+\end{lstlisting}
+
+模型评测命令见附录 B；运行前需自行配置 \code{VLLM\_BASE\_URL} 与 \code{VLLM\_API\_KEY}。完整流程均在仓库根目录下执行，所有数据与结果路径均为相对路径。
 
 \section{仓库、结果文件与复现数据来源}
 
@@ -555,6 +587,6 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
   \item LongCat-2.5 历史：\fpath{LongCat-2.5_aca_*}、\fpath{LongCat-2.5_aca_t*_nonthink_*}
 \end{itemize}
 
-逐题轨迹：自造 harness 轨迹在结果 JSON 的 \code{results[].trace}；mini-swe 逐题轨迹在服务器 \fpath{data/aca_v3/model_runs/miniswe_trajs/} 下各 run 子目录（\fpath{qwen4_low_full65_20261226/}、\fpath{qwen4_high_full65_20261226/}、\fpath{longcat26_full65_20261226/}、\fpath{sage1124_full65_20261227/}、\fpath{qwen4_low_t14_full65_20261227/}）。
+逐题轨迹：自造 harness 轨迹在结果 JSON 的 \code{results[].trace}；mini-swe 逐题轨迹按 run 组织在 \fpath{data/aca_v3/model_runs/miniswe_trajs/} 下（\fpath{qwen4_low_full65_20261226/}、\fpath{qwen4_high_full65_20261226/}、\fpath{longcat26_full65_20261226/}、\fpath{sage1124_full65_20261227/}、\fpath{qwen4_low_t14_full65_20261227/}）。
 
 \end{document}

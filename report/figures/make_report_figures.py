@@ -17,13 +17,31 @@ OUT = Path(__file__).resolve().parent
 
 # Prefer Microsoft YaHei on Windows; fall back to CJK fonts available on Linux/macOS.
 FONT_CANDIDATES = [
-    r"C:\Windows\Fonts\msyh.ttc",
-    r"C:\Windows\Fonts\simhei.ttf",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-    "/System/Library/Fonts/PingFang.ttc",
+    "Microsoft YaHei",
+    "SimHei",
+    "Noto Sans CJK JP",
+    "Noto Sans CJK SC",
+    "WenQuanYi Zen Hei",
+    "PingFang SC",
+    "Arial Unicode MS",
 ]
-FONT_PATH = next((p for p in FONT_CANDIDATES if os.path.exists(p)), None)
+
+
+def find_font(weight="normal"):
+    for family in FONT_CANDIDATES:
+        try:
+            path = fm.findfont(
+                fm.FontProperties(family=[family], weight=weight),
+                fallback_to_default=False,
+            )
+            if os.path.exists(path):
+                return path
+        except Exception:
+            pass
+    return None
+
+
+FONT_PATH = find_font()
 if FONT_PATH:
     fm.fontManager.addfont(FONT_PATH)
     plt.rcParams["font.family"] = fm.FontProperties(fname=FONT_PATH).get_name()

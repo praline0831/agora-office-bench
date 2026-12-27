@@ -14,12 +14,37 @@ from matplotlib.legend_handler import HandlerBase
 
 OUT = Path(__file__).resolve().parent
 
-FONT_PATH = r"C:\Windows\Fonts\msyh.ttc"
-FONT_BOLD = r"C:\Windows\Fonts\msyhbd.ttc"
-fm.fontManager.addfont(FONT_PATH)
-fm.fontManager.addfont(FONT_BOLD)
-fp = fm.FontProperties(fname=FONT_PATH)
-fp_bold = fm.FontProperties(fname=FONT_BOLD)
+FONT_CANDIDATES = [
+    "Microsoft YaHei",
+    "SimHei",
+    "Noto Sans CJK JP",
+    "Noto Sans CJK SC",
+    "WenQuanYi Zen Hei",
+    "PingFang SC",
+    "Arial Unicode MS",
+]
+
+
+def find_font(weight="normal"):
+    for family in FONT_CANDIDATES:
+        try:
+            return fm.findfont(
+                fm.FontProperties(family=[family], weight=weight),
+                fallback_to_default=False,
+            )
+        except Exception:
+            pass
+    return None
+
+
+FONT_PATH = find_font()
+FONT_BOLD = find_font("bold")
+if FONT_PATH:
+    fm.fontManager.addfont(FONT_PATH)
+if FONT_BOLD:
+    fm.fontManager.addfont(FONT_BOLD)
+fp = fm.FontProperties(fname=FONT_PATH) if FONT_PATH else fm.FontProperties()
+fp_bold = fm.FontProperties(fname=FONT_BOLD) if FONT_BOLD else fm.FontProperties(weight="bold")
 
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["font.family"] = fp.get_name()

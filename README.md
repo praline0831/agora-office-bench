@@ -39,7 +39,7 @@
 | `verify_report.json` / `qid_pins.json` | 自检结果 / 题号稳定映射 |
 | `model_runs/` | 各次实验的逐题结果与轨迹 |
 
-档案原文约 1.2GB，未放进仓库；需要原文时按第 4 节下载。
+档案原文约 1.2GB，受提交附件体积限制不打包上传；仓库只保留 `docs.jsonl` 中的目录、元数据与指纹。复现时仅从上述 Hugging Face 官方页面获取，不使用第三方镜像，不修改原始档案，也不提交 `.env` 或任何密钥。
 
 ## 3. 怎么判分
 
@@ -47,10 +47,16 @@
 
 ## 4. 怎么跑
 
+完整复现顺序：获取仓库 → 安装依赖 → 配置 `HF_TOKEN` → 下载并解包 AGORA 原文 → 核对文档数量 → 运行单元测试与完整自检 → 配置模型端点并评测。
+
 ```bash
+# 若从 GitHub 获取；使用提交 ZIP 时解压后直接进入仓库根目录
+git clone https://github.com/praline0831/agora-office-bench.git
+cd agora-office-bench
+
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # 填 HF_TOKEN（下语料用）和模型地址/密钥
+cp .env.example .env          # 填写 HF_TOKEN；模型地址/密钥按需配置
 ```
 
 下载官方档案（只需一次，跑评测可跳过）：
@@ -58,15 +64,22 @@ cp .env.example .env          # 填 HF_TOKEN（下语料用）和模型地址/�
 ```bash
 python fetch_agora.py         # 需先在 HuggingFace 页面同意访问 KYLN24/Agora
 python extract_real_agora.py
+# 确认 data/real_agora/docs/ 下共有 9,643 份文档
 ```
 
-重建题库与自检（只有重做题库才需要）：
+重建题库与完整自检（只有重做题库才需要；完整自检依赖上面的 AGORA 原文）：
 
 ```bash
 python -m aca.full_freeze && python -m aca.full_mine && python -m aca.full_index
 python -m aca.v3 --build
 python -m aca.v3 --verify --offline
 python -m aca.verifier --self-test
+```
+
+只检查代码与离线单元测试时，无需下载 AGORA 原文：
+
+```bash
+python -m unittest discover -s aca/tests -p 'test_*.py'
 ```
 
 ### 4.1 自造 harness（默认）
@@ -81,9 +94,10 @@ python -m aca.verifier --self-test
 | `answer` | 交卷 |
 
 ```bash
+# 先设置 VLLM_BASE_URL 与 VLLM_API_KEY
 python -m aca.run_model --data-dir data/aca_v3 --binding-evidence \
   --ids Q001,Q015,Q049 --llm custom --model qwen4-35b-a3b \
-  --base-url http://127.0.0.1:18000/v1 --api-key EMPTY --max-turns 48
+  --base-url "$VLLM_BASE_URL" --api-key "$VLLM_API_KEY" --max-turns 48
 ```
 
 ### 4.2 可选：mini-swe-agent bash-only
@@ -96,7 +110,7 @@ sudo apt install bubblewrap
 
 python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
   --llm custom --model qwen4-35b-a3b \
-  --base-url http://127.0.0.1:18000/v1 --api-key EMPTY \
+  --base-url "$VLLM_BASE_URL" --api-key "$VLLM_API_KEY" \
   --max-turns 48 --max-tokens 8192 \
   --chat-template-kwargs '{"reasoning_effort": "low"}' \
   --model-mode textbased --env bwrap
@@ -124,4 +138,4 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 
 mini-swe 在所有对照配置上都有提升；另外，系统提示里写死的总轮数会改变模型的探索和交卷节奏，所以轮数消融必须逐档实跑，不能拿 48 轮轨迹切片代替。
 
-结果 JSON 都在 `data/aca_v3/model_runs/`；mini-swe 的逐题完整轨迹保存在服务器，未入仓库。
+结果 JSON 都在 `data/aca_v3/model_runs/`；mini-swe 的逐题完整轨迹按 run 组织在 `data/aca_v3/model_runs/miniswe_trajs/`，体积较大，未纳入 Git 仓库，可按第 4 节复现生成。
