@@ -68,7 +68,7 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.25, 3.05), dpi=300,
 fig.patch.set_facecolor("white")
 fig.subplots_adjust(left=0.075, right=0.985, bottom=0.22, top=0.84, wspace=0.24)
 
-# (a) Qwen4 thinking levels, 自造 harness 48 turns
+# (a) Qwen4-35B-A3B-FP8 thinking levels, 自造 harness 48 turns
 levels = ["关思考", "low", "high", "xhigh"]
 answered = [54, 62, 63, 61]
 strict = [26, 38, 41, 39]
@@ -83,13 +83,13 @@ for xi, a, s in zip(x, answered, strict):
 style_ax(ax1, 76, [0, 20, 40, 60])
 ax1.set_xticks(x)
 ax1.set_xticklabels(levels)
-ax1.set_xlabel("Qwen4 思考档位（自造 harness, 48 轮）", labelpad=2.5)
+ax1.set_xlabel("思考档位（自造 harness，48 轮）", labelpad=2.5)
 ax1.set_ylabel("题数（/65）")
-ax1.set_title("(a) 思考档位：high 见顶", loc="left", fontweight="bold", color=COL_TEXT, pad=5)
+ax1.set_title("(a) Qwen4-35B-A3B-FP8：high 见顶", loc="left", fontweight="bold", color=COL_TEXT, pad=5)
 ax1.legend(loc="upper left", frameon=False, handlelength=1.1, borderpad=0.1, columnspacing=1.0)
 
 # (b) 自造 harness vs mini-swe strict counts (48 turns unless noted)
-groups = ["Qwen4 low\n48 轮", "Qwen4 high\n48 轮", "LongCat-2.6\n48 轮",
+groups = ["Qwen4-35B\nA3B-FP8 low\n48 轮", "Qwen4-35B\nA3B-FP8 high\n48 轮", "LongCat-2.6\n48 轮",
           "Sage-A1.5\n48 轮"]
 homemade = [38, 41, 24, 28]
 mini = [45, 44, 46, 42]
@@ -143,11 +143,11 @@ ax1.set_xlim(2, 50)
 ax1.set_xticks([4, 8, 12, 16, 24, 32, 48])
 ax1.set_xlabel("每题成功轨迹的最小轮数阈值 K", labelpad=2.5)
 ax1.set_ylabel("至少做对过一次的题数（/65）")
-ax1.set_title("(a) 最小轮数累积（Qwen4 7 个配置取最优）", loc="left",
+ax1.set_title("(a) Qwen4-35B-A3B-FP8：最小轮数累积", loc="left",
               fontweight="bold", color=COL_TEXT, pad=5)
 
 # (b) T=14: slice from 48-turn run vs actual 14-turn run
-groups = ["Qwen4 low\n自造 harness", "LongCat-2.6\n自造 harness", "Qwen4 low\nmini-swe"]
+groups = ["Qwen4-35B\nA3B-FP8 low\n自造 harness", "LongCat-2.6\n自造 harness", "Qwen4-35B\nA3B-FP8 low\nmini-swe"]
 slice_vals = [11, 4, 24]
 actual = [27, 11, 34]
 deltas = [b - a for a, b in zip(slice_vals, actual)]

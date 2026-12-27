@@ -109,8 +109,8 @@ for txt in leg.get_texts():
 
 note = (
     "图例说明：同色实线 = 严格通过率（strict，判定/数值/单位/证据/绑定全对），虚线 = 交卷率（提交 answer.json / 65）；标注数字为严格通过率。\n"
-    "实验设置：hard-65 子集，自造四动作 JSON harness，均启用 --binding-evidence；Qwen4/Sage max_tokens=8192，LongCat max_tokens=16384。\n"
-    "交卷率（t14/t24/t32/t48）：Qwen4 76.9/81.5/93.8/95.4%；LongCat 23.1/67.7/72.3/58.5%；Sage 10.8/23.1/38.5/69.2%。"
+    "实验设置：hard-65 子集，自造四动作 JSON harness，均启用 --binding-evidence；Qwen4-35B-A3B-FP8/Sage max_tokens=8192，LongCat max_tokens=16384。\n"
+    "交卷率（t14/t24/t32/t48）：Qwen4-35B-A3B-FP8 76.9/81.5/93.8/95.4%；LongCat 23.1/67.7/72.3/58.5%；Sage 10.8/23.1/38.5/69.2%。"
 )
 fig.text(0.015, 0.012, note, fontsize=8.3, color="#4B5563", fontproperties=fp, linespacing=1.45)
 

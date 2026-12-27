@@ -2,6 +2,7 @@
 
 **数据集来源**：[AGORA（HuggingFace，KYLN24/Agora）](https://huggingface.co/datasets/KYLN24/Agora)（arXiv:2606.24526），使用其中 9,643 份真实工作档案，原文不修改；题目和标准答案全部重新构建。
 **项目仓库**：https://github.com/praline0831/agora-office-bench
+**本地模型**：Qwen4-35B-A3B-FP8（35B 总参数、3B 激活参数的 MoE，FP8 权重量化；不是 Qwen4-Max 或其他 Qwen4 系列型号），使用 vLLM 0.35.0 部署。
 
 一句话：给 AI 出 65 道「查档案、辨真假」的题，再用一套纯 Python 程序判分，不用大模型当裁判。完整报告见 `report/作业三_报告_初稿.tex`。
 
