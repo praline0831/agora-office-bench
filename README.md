@@ -105,19 +105,22 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 
 ## 5. 实验结果
 
+三模型在自造 harness 下的轮数消融（实线答对题数，虚线交卷题数）：
+
 ![三模型轮数消融](figures/Archive_Claim_Audit_轮数消融_三模型对比.png)
 
-| 模型 / 配置 | 轮数 | 自造（strict） | mini-swe（strict） |
-|---|---|---|---|
-| Qwen4-35B-A3B-FP8 关思考 | 48 | 26/65（40.0%） | — |
-| Qwen4 low | 48 | 38/65（58.5%） | **45/65（69.2%）** |
-| Qwen4 high | 48 | 41/65（63.1%） | 44/65（67.7%） |
-| Qwen4 xhigh | 48 | 39/65（60.0%） | — |
-| Qwen4 low | 14 | 27/65（41.5%） | 34/65（52.3%） |
-| LongCat-2.6-Flash-Preview | 48 | 24/65（36.9%） | **46/65（70.8%）** |
-| LongCat-2.6-Flash-Preview | 32 | 29/65（44.6%） | — |
-| Sage-A1.5-1124 | 48 | 28/65（43.1%） | 42/65（64.6%） |
+换成 mini-swe bash-only 后，各模型多答对的题数：
 
-Sage-A1.5-1124 在自造 harness 下 14/24/32/48 轮依次为 5/11/14/28，Qwen4 low 为 27/33/37/38，LongCat-2.6 为 11/23/29/24（32 轮最高）。mini-swe 在所有对照配置上都有提升；另外，系统提示里写死的总轮数会改变模型的探索和交卷节奏，所以轮数消融必须逐档实跑，不能拿 48 轮轨迹切片代替。
+![mini-swe 提升](figures/Archive_Claim_Audit_mini-swe_提升_条形图.png)
+
+思考档位与两套 harness 的对照：
+
+![思考档位与 harness 对照](report/figures/fig_thinking_harness.png)
+
+轮数下界，以及「48 轮轨迹切片」与「按预算实跑」的差别：
+
+![轮数下界与切片效应](report/figures/fig_min_turns_slicing.png)
+
+mini-swe 在所有对照配置上都有提升；另外，系统提示里写死的总轮数会改变模型的探索和交卷节奏，所以轮数消融必须逐档实跑，不能拿 48 轮轨迹切片代替。
 
 结果 JSON 都在 `data/aca_v3/model_runs/`；mini-swe 的逐题完整轨迹保存在服务器，未入仓库。
