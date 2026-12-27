@@ -242,10 +242,10 @@ Qwen4 high & 自造 & 48 & \textbf{41/65（63.1\%）} & 63/65 \\
 Qwen4 xhigh & 自造 & 48 & 39/65（60.0\%） & 61/65 \\
 LongCat-2.5（开思考） & 自造 & 48 & 10/65（15.4\%） & 11/65 \\
 LongCat-2.5（关思考） & 自造 & 48 & 7/65（10.8\%） & 7/65 \\
-LongCat-2.6 & 自造 & 14 & 11/65（16.9\%） & 15/65 \\
-LongCat-2.6 & 自造 & 24 & 23/65（35.4\%） & 44/65 \\
-LongCat-2.6 & 自造 & 32 & 29/65（44.6\%） & 47/65 \\
-LongCat-2.6 & 自造 & 48 & 24/65（36.9\%） & 38/65 \\
+LongCat-2.6（默认开思考） & 自造 & 14 & 11/65（16.9\%） & 15/65 \\
+LongCat-2.6（默认开思考） & 自造 & 24 & 23/65（35.4\%） & 44/65 \\
+LongCat-2.6（默认开思考） & 自造 & 32 & 29/65（44.6\%） & 47/65 \\
+LongCat-2.6（默认开思考） & 自造 & 48 & 24/65（36.9\%） & 38/65 \\
 Sage-A1.5-1124 & 自造 & 14 & 5/65（7.7\%） & 7/65 \\
 Sage-A1.5-1124 & 自造 & 24 & 11/65（16.9\%） & 15/65 \\
 Sage-A1.5-1124 & 自造 & 32 & 14/65（21.5\%） & 25/65 \\
@@ -254,7 +254,7 @@ Sage-A1.5-1124 & 自造 & 48 & 28/65（43.1\%） & 45/65 \\
 Qwen4 low & mini-swe & 14 & 34/65（52.3\%） & 45/65 \\
 Qwen4 low & mini-swe & 48 & 45/65（69.2\%） & 62/65 \\
 Qwen4 high & mini-swe & 48 & 44/65（67.7\%） & 63/65 \\
-LongCat-2.6 & mini-swe & 48 & \textbf{46/65（70.8\%）} & 60/65 \\
+LongCat-2.6（默认开思考） & mini-swe & 48 & \textbf{46/65（70.8\%）} & 60/65 \\
 Sage-A1.5-1124 & mini-swe & 48 & 42/65（64.6\%） & 61/65 \\
 \bottomrule
 \end{tabular}
@@ -323,7 +323,7 @@ Sage-A1.5-1124 的自造 harness 曲线与 Qwen4/LongCat 都不同：14$\to$48 �
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.96\textwidth]{Archive_Claim_Audit_轮数消融_三模型对比.pdf}
-\caption{三模型自造 harness 轮数消融（实线：strict 通过率；虚线：交卷率；数据来自 Qwen4 low、LongCat-2.6 与 Sage-A1.5-1124 的 14/24/32/48 轮全量实跑）。}
+\caption{三模型自造 harness 轮数消融（实线：strict 通过率；虚线：交卷率；数据来自 Qwen4 low、LongCat-2.6（默认开思考）与 Sage-A1.5-1124 的 14/24/32/48 轮全量实跑）。}
 \label{fig:homemade_turn}
 \end{figure}
 
@@ -392,7 +392,7 @@ Qwen4 low mini-swe & 24 / \textbf{34} & -- & -- & 45 \\
 \midrule
 Qwen4 low（48 轮） & 38/65（58.5\%） & \textbf{45/65（69.2\%）} & +7 & 平均轮数 23.2$\to$16.9；格式错误 122 轮 \\
 Qwen4 high（48 轮） & 41/65（63.1\%） & 44/65（67.7\%） & +3 & high 在 mini-swe 下略低于 low（44 vs 45） \\
-LongCat-2.6（48 轮） & 24/65（36.9\%） & \textbf{46/65（70.8\%）} & +22 & 自造 harness 最高为 32 轮 29/65；mini-swe 全场最高；4 轮数耗尽 + 1 BadRequestError \\
+LongCat-2.6（默认开思考，48 轮） & 24/65（36.9\%） & \textbf{46/65（70.8\%）} & +22 & 自造 harness 最高为 32 轮 29/65；mini-swe 全场最高；4 轮数耗尽 + 1 BadRequestError \\
 Sage-A1.5-1124（48 轮） & 28/65（43.1\%） & 42/65（64.6\%） & +14 & 格式错误仅 20 轮；自造 harness/mini-swe \code{max\_tokens} 为 8192/16384 \\
 \bottomrule
 \end{tabularx}
@@ -403,7 +403,7 @@ mini-swe 在所有 48 轮对照模型上都优于自造 harness：Qwen4 low +7�
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_thinking_harness.pdf}
-\caption{思考档位与 harness 对照。(a) Qwen4 自造 harness 48 轮四个思考档位：浅色柱为交卷数，深色柱为 strict 数（标注为 strict/65）。(b) 自造 harness 与 mini-swe 的 strict/65（全部为 48 轮同预算对照）；LongCat-2.6 自造 harness 48 轮为 24/65，其自造 harness 最高为 32 轮 29/65。}
+\caption{思考档位与 harness 对照。(a) Qwen4 自造 harness 48 轮四个思考档位：浅色柱为交卷数，深色柱为 strict 数（标注为 strict/65）。(b) 自造 harness 与 mini-swe 的 strict/65（全部为 48 轮同预算对照）；LongCat-2.6（默认开思考）自造 harness 48 轮为 24/65，其自造 harness 最高为 32 轮 29/65。}
 \label{fig:thinking_harness}
 \end{figure}
 
