@@ -68,7 +68,7 @@ python -m aca.v3 --verify --offline
 python -m aca.verifier --self-test
 ```
 
-### 4.1 自造harness（默认）
+### 4.1 自造 harness（默认）
 
 模型每轮输出一个 JSON 动作，最多 14 轮（可改 `--max-turns`），只有四个动作，不带计算工具：
 
