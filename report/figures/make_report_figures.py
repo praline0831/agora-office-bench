@@ -82,7 +82,7 @@ def style_ax(ax, ymax, yticks):
 # Figure 3: thinking levels (自造 harness) + harness comparison
 # ---------------------------------------------------------------------------
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.25, 3.05), dpi=300,
-                               gridspec_kw={"width_ratios": [1.0, 1.65]})
+                               gridspec_kw={"width_ratios": [0.9, 1.8]})
 fig.patch.set_facecolor("white")
 fig.subplots_adjust(left=0.075, right=0.985, bottom=0.22, top=0.84, wspace=0.24)
 
@@ -107,27 +107,29 @@ ax1.set_title("(a) Qwen4-35B-A3B-FP8：high 见顶", loc="left", fontweight="bol
 ax1.legend(loc="upper left", frameon=False, handlelength=1.1, borderpad=0.1, columnspacing=1.0)
 
 # (b) 自造 harness vs mini-swe strict counts (48 turns unless noted)
-groups = ["Qwen4-35B\nA3B-FP8 low\n48 轮", "Qwen4-35B\nA3B-FP8 high\n48 轮", "LongCat-2.6\n48 轮",
-          "Sage-A1.5\n48 轮"]
-homemade = [38, 41, 24, 28]
-mini = [45, 44, 46, 42]
+groups = ["Qwen4-35B\nA3B-FP8 low\n48 轮", "Qwen4-35B\nA3B-FP8 high\n48 轮",
+          "Qwen4-35B\nA3B-FP8 xhigh\n48 轮", "LongCat-2.5\n48 轮",
+          "LongCat-2.6\n48 轮", "Sage-A1.5\n48 轮"]
+homemade = [38, 41, 39, 10, 24, 28]
+mini = [45, 44, 43, 33, 46, 42]
 deltas = [b - a for a, b in zip(homemade, mini)]
 x = np.arange(len(groups))
 w = 0.34
 ax2.bar(x - w / 2, homemade, w, color=COL_GRAY, edgecolor="none", label="自造 harness")
 ax2.bar(x + w / 2, mini, w, color=COL_TEAL, edgecolor="none", label="mini-swe bash-only")
 for xi, a, b, d in zip(x, homemade, mini, deltas):
-    ax2.text(xi - w / 2, a + 1.1, f"{a}", ha="center", va="bottom", fontsize=6.8, color="#475569")
-    ax2.text(xi + w / 2, b + 1.1, f"{b}", ha="center", va="bottom", fontsize=6.8,
+    ax2.text(xi - w / 2, a + 1.1, f"{a}", ha="center", va="bottom", fontsize=6.4, color="#475569")
+    ax2.text(xi + w / 2, b + 1.1, f"{b}", ha="center", va="bottom", fontsize=6.4,
              color=COL_TEAL, fontweight="bold")
-    ax2.text(xi, max(a, b) + 5.5, f"+{d}", ha="center", va="bottom", fontsize=7.0,
+    ax2.text(xi, max(a, b) + 5.2, f"+{d}", ha="center", va="bottom", fontsize=6.6,
              color=COL_TEAL, fontweight="bold")
 style_ax(ax2, 72, [0, 15, 30, 45, 60])
 ax2.set_xticks(x)
 ax2.set_xticklabels(groups, linespacing=1.05)
+ax2.tick_params(axis="x", labelsize=6.5)
 ax2.set_xlabel("模型 / 最大轮数", labelpad=2.5)
 ax2.set_ylabel("strict 通过题数（/65）")
-ax2.set_title("(b) mini-swe vs 自造 harness：48 轮同预算对照全部提升", loc="left", fontweight="bold",
+ax2.set_title("(b) mini-swe vs 自造：48 轮对照均有提升", loc="left", fontweight="bold",
               color=COL_TEXT, pad=5)
 ax2.legend(loc="upper left", frameon=False, ncol=2, handlelength=1.1, columnspacing=1.0,
            borderpad=0.1)
@@ -147,13 +149,13 @@ fig.subplots_adjust(left=0.075, right=0.985, bottom=0.22, top=0.84, wspace=0.28)
 
 # (a) cumulative count of questions solved within <=K turns in best trajectory
 ks = [4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 48]
-cum = [0, 1, 10, 22, 31, 38, 39, 41, 45, 48, 50, 50, 50]
+cum = [1, 5, 16, 32, 38, 45, 47, 51, 52, 54, 55, 55, 55]
 ax1.plot(ks, cum, color=COL_QWEN, linewidth=2.0, marker="o", markersize=3.8,
          markerfacecolor="white", markeredgecolor=COL_QWEN, markeredgewidth=1.1, zorder=3)
 ax1.fill_between(ks, cum, color=COL_QWEN, alpha=0.09, zorder=1)
-ax1.axhline(50, color="#9CA3AF", linestyle="--", linewidth=0.9, zorder=2)
-ax1.text(48, 51.2, "50/65（曾做对过）", ha="right", va="bottom", fontsize=6.7, color="#6B7280")
-for k, v in [(8, 10), (10, 22), (14, 38), (24, 48)]:
+ax1.axhline(55, color="#9CA3AF", linestyle="--", linewidth=0.9, zorder=2)
+ax1.text(48, 56.2, "55/65（曾做对过）", ha="right", va="bottom", fontsize=6.7, color="#6B7280")
+for k, v in [(8, 16), (10, 32), (14, 45), (24, 54)]:
     ax1.annotate(f"{v}", xy=(k, v), xytext=(0, 5), textcoords="offset points",
                  ha="center", va="bottom", fontsize=6.8, color=COL_QWEN, fontweight="bold")
 style_ax(ax1, 65, [0, 15, 30, 45, 60])

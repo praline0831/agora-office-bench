@@ -4,7 +4,7 @@
 **项目仓库**：https://github.com/praline0831/agora-office-bench
 **本地模型**：Qwen4-35B-A3B-FP8（35B 总参数、3B 激活参数的 MoE，FP8 权重量化；不是 Qwen4-Max 或其他 Qwen4 系列型号），使用 vLLM 0.35.0 部署。
 
-一句话：给 AI 出 65 道「查档案、辨真假」的题，再用一套纯 Python 程序判分，不用大模型当裁判。完整报告见 `report/作业三_报告_初稿.tex`。
+一句话：给 AI 出 65 道「查档案、辨真假」的题，再用一套纯 Python 程序判分，不用大模型当裁判。完整报告见 `report/15_作业三.pdf`。
 
 ## 1. 题目长什么样
 
@@ -124,7 +124,7 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 
 ![三模型轮数消融](figures/Archive_Claim_Audit_轮数消融_三模型对比.png)
 
-换成 mini-swe bash-only 后，各模型多答对的题数：
+四组代表模型的 48 轮对照（完整 48 轮对照见下表）：
 
 ![mini-swe 提升](figures/Archive_Claim_Audit_mini-swe_提升_条形图.png)
 
@@ -136,6 +136,26 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 
 ![轮数下界与切片效应](report/figures/fig_min_turns_slicing.png)
 
-mini-swe 在所有对照配置上都有提升；另外，系统提示里写死的总轮数会改变模型的探索和交卷节奏，所以轮数消融必须逐档实跑，不能拿 48 轮轨迹切片代替。
+### 5.1 mini-swe 48 轮完整对照（strict / 65）
+
+| 模型 / 思考档位 | 自造 harness 48 轮 | mini-swe 48 轮 | 备注 |
+|---|---:|---:|---|
+| Qwen4-35B-A3B-FP8 low | 38/65 | 45/65 | mini-swe 交卷 62/65 |
+| Qwen4-35B-A3B-FP8 high | 41/65 | 44/65 | mini-swe 交卷 63/65 |
+| Qwen4-35B-A3B-FP8 xhigh | 39/65 | 43/65 | mini-swe 交卷 63/65 |
+| LongCat-2.5（默认开思考） | 10/65（自造 max_tokens=3072） | 33/65 | mini-swe max_tokens=16384，21 题轮数耗尽 |
+| LongCat-2.6-Flash-Preview（默认开思考） | 24/65 | 46/65 | 两边 max_tokens 均为 16384 |
+| Sage-A1.5-1124（默认开思考） | 28/65（自造 max_tokens=8192） | 42/65 | mini-swe max_tokens=16384 |
+
+**Qwen4-35B-A3B-FP8 low + mini-swe 轮数消融**：
+
+| max_turns | 14 | 24 | 32 | 48 |
+|---|---:|---:|---:|---:|
+| strict | 34/65（52.3%） | 46/65（70.8%） | **48/65（73.8%）** | 45/65（69.2%） |
+| 交卷 / 全部 | 45/65 | 58/65 | 63/65 | 62/65 |
+
+- mini-swe 在所有 48 轮对照模型上都优于对应的自造 harness 基线，但**跨模型并未全体收敛**：Qwen low/high/xhigh、LongCat-2.6 与 Sage 集中在 42–46/65，而 LongCat-2.5 为 33/65。全场最高为 **Qwen4-35B-A3B-FP8 low + mini-swe T=32（48/65）**。
+- 系统提示里写死的总轮数会改变模型的探索和交卷节奏，所以轮数消融必须逐档实跑，不能拿 48 轮轨迹切片代替（例如 mini-swe low T=24 切片 40/65，实跑 46/65）。
+- **`max_tokens` 截断核查**：扫描全部 9 组 mini-swe 全量轨迹（共 11,335 条响应），仅 2 条触发 `finish_reason=length`（均为 Qwen low 8192 上限下），因此 mini-swe 结果基本不受 `max_tokens` 截断影响。Sage 自造 `max_tokens=16384` 审计轮记录了 40/917（4.4%）`length` 响应，但该轮有 39/65 题遭遇 API `429 quota exceeded`（strict 15/65），**不作有效基线**；结果 JSON 保留作追溯，待配额恢复后重跑。
 
 结果 JSON 都在 `data/aca_v3/model_runs/`；mini-swe 的逐题完整轨迹按 run 组织在 `data/aca_v3/model_runs/miniswe_trajs/`，体积较大，未纳入 Git 仓库，可按第 4 节复现生成。

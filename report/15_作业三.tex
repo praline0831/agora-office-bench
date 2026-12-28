@@ -39,7 +39,7 @@
 
 该基准的核心设计是确定性、证据绑定（binding）的判分：每道题给出标准判定（SUPPORTED / REFUTED / INSUFFICIENT）、修正值与单位、原文证据锚点及分层绑定要求；验证器不做 LLM 裁判，而是逐字符检查引用是否覆盖全部证据锚点，并检查每个数值是否在 $\le 700$ 字片段中同时出现行标签与数值，以及期间/单位上下文是否被全局覆盖。
 
-我们在本地 vLLM 部署的 Qwen4-35B-A3B-FP8（4$\times$RTX 5090，PP=4）、LongCat-2.5 / 2.6 API 与 Sage-A1.5-1124 API 上，对 65 题进行了全量基线测试，并做了思考档位（off / low / high / xhigh）、任务轮数（14/24/32/48）、Agent harness（自造 4 动作 harness vs mini-swe-agent bash-only）的受控对照。主要结果：在自造 harness 48 轮下，Qwen4-35B-A3B-FP8 从关思考 26/65（40.0\%）提升到 low 38/65（58.5\%）、high 41/65（63.1\%），xhigh 39/65（60.0\%）不再提升；LongCat-2.6 在 32 轮取得其最高 29/65（44.6\%），Sage 在自造 harness 下随轮数单调升到 28/65（43.1\%）；换用 mini-swe-agent bash-only 考场后，四种配置均提升：Qwen4-35B-A3B-FP8 low 45/65（69.2\%）、Qwen4-35B-A3B-FP8 high 44/65（67.7\%）、LongCat-2.6 46/65（70.8\%）、Sage 42/65（64.6\%），其中 LongCat-2.6 为全场最高。此外，我们发现并量化了一个重要的 harness 设计现象：系统提示中的 \code{max\_turns} 不是单纯的外部截断，而会改变模型的探索深度与交卷节奏——单次 48 轮运行按 \code{answer\_turn} 切片与分别实际运行 14/24/32 轮结果差距很大（例如 Qwen4-35B-A3B-FP8 low 在 T=14 切片仅 11/65，实跑为 27/65；mini-swe 下切片 24/65，实跑 34/65）。
+我们在本地 vLLM 部署的 Qwen4-35B-A3B-FP8（RTX 5090 多卡流水线并行）、LongCat-2.5 / 2.6 API 与 Sage-A1.5-1124 API 上，对 65 题进行了全量基线测试，并做了思考档位（off / low / high / xhigh）、任务轮数（14/24/32/48）、Agent harness（自造 4 动作 harness vs mini-swe-agent bash-only）的受控对照。主要结果：在自造 harness 48 轮下，Qwen4-35B-A3B-FP8 从关思考 26/65（40.0\%）提升到 low 38/65（58.5\%）、high 41/65（63.1\%），xhigh 39/65（60.0\%）不再提升；LongCat-2.6 在 32 轮取得其最高 29/65（44.6\%），Sage 在自造 harness 下随轮数单调升到 28/65（43.1\%）；换用 mini-swe-agent bash-only 考场后，各模型在 48 轮下均有提升：Qwen4-35B-A3B-FP8 low/high/xhigh 分别为 45/44/43，LongCat-2.6 为 46/65，Sage 为 42/65，LongCat-2.5（默认开思考）为 33/65，其中 Qwen4-35B-A3B-FP8 low 在 T=32 达到全场最高 48/65（73.8\%）。此外，我们发现并量化了一个重要的 harness 设计现象：系统提示中的 \code{max\_turns} 不是单纯的外部截断，而会改变模型的探索深度与交卷节奏——单次 48 轮运行按 \code{answer\_turn} 切片与分别实际运行 14/24/32 轮结果差距很大（例如 Qwen4-35B-A3B-FP8 low 在自造 harness T=14 切片仅 11/65，实跑为 27/65；mini-swe 下 T=24 切片 40/65，实跑 46/65）。
 \end{abstract}
 
 \keywords{Agent Benchmark \and 档案核验 \and 证据绑定 \and 确定性验证 \and 多文档推理 \and 工具使用 \and mini-swe-agent \and 推理轮数}
@@ -66,7 +66,7 @@
   \item \textbf{确定性判分}：实现 \fpath{aca/verifier.py}，完全不用 LLM 裁判；严格通过（strict）要求判定、数值、单位、全部证据锚点覆盖、分层 binding（关键绑定 + 上下文绑定）同时正确；U 题还要求 \code{corrected\_value=null, corrected\_unit=null, evidence=[]}。
   \item \textbf{可复现迭代与质控}：修复了题面歧义（X7 伙伴指标同表同期、X4 差值方向）、近重复题、U 题 gold 错误、OCR 逗号小数点解析错误（Q051）等；使用 \fpath{qid_pins.json} 锁定未变题号，保留修订记录与离线自检（\code{--verify --offline}，\code{errors\_n=0}）。
   \item \textbf{完整基线}：在本地 Qwen4-35B-A3B-FP8 及 LongCat-2.5 / 2.6、Sage-A1.5-1124 API 上完成全量 65 题测试，覆盖思考档位（off / low / high / xhigh）、轮数预算（14/24/32/48）、harness（自造 harness 与 mini-swe）的受控对照，并在独立环境复跑与落盘。
-  \item \textbf{Harness 发现}：量化了“系统提示中的 \code{max\_turns} 会影响模型节奏”的现象，指出轮数消融必须实跑对应预算，不能用单次长运行切片替代；mini-swe-agent bash-only 在全部对照模型上都优于自造 harness（Qwen4-35B-A3B-FP8 low 45/65、high 44/65、LongCat-2.6 46/65、Sage 42/65）。
+  \item \textbf{Harness 发现}：量化了“系统提示中的 \code{max\_turns} 会影响模型节奏”的现象，指出轮数消融必须实跑对应预算，不能用单次长运行切片替代；mini-swe-agent bash-only 在全部对照模型上均优于自造 harness 48 轮基线（Qwen4-35B-A3B-FP8 low 45/65、high 44/65、xhigh 43/65，LongCat-2.5 33/65、LongCat-2.6 46/65，Sage 42/65；其中 LongCat-2.5 与 Sage 的自造基线 \code{max\_tokens} 与 mini-swe 不同）。
 \end{enumerate}
 
 \section{相关工作}
@@ -202,7 +202,7 @@
 
 计算环境为 Linux GPU 计算节点（8$\times$RTX 5090 32GB）；
 
-本地模型为 \code{Qwen4-35B-A3B-FP8}（35B 总参数、3B 激活参数的 MoE，FP8 权重量化；不是 Qwen4-Max 或其他 Qwen4 系列型号），vLLM 0.35.0 部署，流水线并行 PP=4，文本模式（禁用图像/视频）。\code{chat\_template\_kwargs} 控制思考：\code{enable\_thinking=false}（关思考，配 \code{--no-think}）或 \code{reasoning\_effort=low/high/xhigh}（开思考；模型 template 支持 \code{xhigh/high/low/off}，无 \code{medium}）。
+本地模型为 \code{Qwen4-35B-A3B-FP8}（35B 总参数、3B 激活参数的 MoE，FP8 权重量化；不是 Qwen4-Max 或其他 Qwen4 系列型号），vLLM 0.35.0 部署，流水线并行 PP=4（补充的 mini-swe low T=24/T=32 与 xhigh T=48 实验使用 PP=3，模型与判分器不变），文本模式（禁用图像/视频）。\code{chat\_template\_kwargs} 控制思考：\code{enable\_thinking=false}（关思考，配 \code{--no-think}）或 \code{reasoning\_effort=low/high/xhigh}（开思考；模型 template 支持 \code{xhigh/high/low/off}，无 \code{medium}）。
 
 API 模型为 LongCat-2.5 / LongCat-2.6-Flash-Preview（美团 API，\code{https://api.longcat.chat/openai/v1}）与 Sage-A1.5-1124（书生·端砚 API，\code{https://discovery-api.intern-ai.org.cn/v1}，OpenAI 兼容；默认开启深度思考，返回 \code{reasoning\_content}）。LongCat-2.6 默认开启思考（\code{thinking} 未关闭），\code{max\_tokens=16384}；LongCat 2.5 历史基线包括开思考与 \code{--no-think} 对照；Sage 自造 harness 轮数消融用 \code{max\_tokens=8192}，mini-swe 用 \code{max\_tokens=16384}。
 
@@ -252,9 +252,13 @@ Sage-A1.5-1124 & 自造 & 32 & 14/65（21.5\%） & 25/65 \\
 Sage-A1.5-1124 & 自造 & 48 & 28/65（43.1\%） & 45/65 \\
 \midrule
 Qwen4-35B-A3B-FP8 low & mini-swe & 14 & 34/65（52.3\%） & 45/65 \\
+Qwen4-35B-A3B-FP8 low & mini-swe & 24 & 46/65（70.8\%） & 58/65 \\
+Qwen4-35B-A3B-FP8 low & mini-swe & 32 & \textbf{48/65（73.8\%）} & 63/65 \\
 Qwen4-35B-A3B-FP8 low & mini-swe & 48 & 45/65（69.2\%） & 62/65 \\
 Qwen4-35B-A3B-FP8 high & mini-swe & 48 & 44/65（67.7\%） & 63/65 \\
-LongCat-2.6（默认开思考） & mini-swe & 48 & \textbf{46/65（70.8\%）} & 60/65 \\
+Qwen4-35B-A3B-FP8 xhigh & mini-swe & 48 & 43/65（66.2\%） & 63/65 \\
+LongCat-2.5（默认开思考） & mini-swe & 48 & 33/65（50.8\%） & 43/65 \\
+LongCat-2.6（默认开思考） & mini-swe & 48 & 46/65（70.8\%） & 60/65 \\
 Sage-A1.5-1124 & mini-swe & 48 & 42/65（64.6\%） & 61/65 \\
 \bottomrule
 \end{tabular}
@@ -268,7 +272,7 @@ Sage-A1.5-1124 & mini-swe & 48 & 42/65（64.6\%） & 61/65 \\
 
 \textbf{LongCat 系列}：2.5 开思考 48 轮 10/65 高于关思考 7/65（提升有限）；2.6 默认开思考在 32 轮达到 29/65，明显优于 2.5 的 10/65，说明模型版本提升比单纯“思考开关”影响更大；但 2.6 在 48 轮出现回落（见 5.4 节讨论）。不是“想得越久越好”：Qwen4-35B-A3B-FP8 high 在自造 harness 48 轮达到 41/65 后，xhigh 回落到 39/65；Qwen4-35B-A3B-FP8 low/high 仍只有 58.5\%/63.1\%，大量失败来自证据绑定/范围枚举。
 
-\textbf{思考档位在 mini-swe 下不增反降}：Qwen4-35B-A3B-FP8 low（45/65，交卷 62/65，平均 16.9 轮）高于 high（44/65，交卷 63/65，平均 21.9 轮）；high 思考更久、交卷更多，但没有换来更高的 strict。结合自造 harness 的 high $>$ low，说明思考档位的收益依赖 harness 与行动空间，不是跨协议不变的单调量。
+\textbf{思考档位在 mini-swe 下不增反降}：Qwen4-35B-A3B-FP8 mini-swe 48 轮依次为 low 45/65（交卷 62/65）$>$ high 44/65（63/65）$>$ xhigh 43/65（63/65）；thinking 更长并未换来更高 strict，xhigh 平均轮数 23.0、平均耗时 406.9s、格式错误 313 轮，开销明显高于 low（16.9 轮、226.0s、122 轮格式错误）。结合自造 harness 的 high $>$ low，说明思考档位的收益依赖 harness 与行动空间，不是跨协议不变的单调量。
 
 \subsection{轮数（max\_turns）消融}
 
@@ -286,7 +290,7 @@ strict & 27/65（41.5\%） & 33/65（50.8\%） & 37/65（56.9\%） & 38/65（58.
 \end{tabular}
 \end{table}
 
-轮数越多 strict 单调上升；14$\to$24 提升最大（+6），32$\to$48 仅 +1，边际收益明显递减；U 题从 13/18（14 轮）升至 17/18（24 轮起稳定），跨档案题是随轮数增长的主要来源（14 轮跨档案 14/47 $\to$ 32 轮 20/47 $\to$ 48 轮 21/47）。从比例看，14 轮拿到 48 轮成绩的 71\%（27/38），24 轮拿到 87\%（33/38），32 轮拿到 97\%（37/38）：若以“接近上限”为目标，24--32 轮是性价比拐点；若只要“还能跑”，最低实测点是 14 轮。为估计再往下压的极限，我们在 Qwen4-35B-A3B-FP8 的 7 个有效配置（自造 harness 14/24/32/48 low、自造 harness high、自造 harness xhigh、mini-swe low）中，对每道曾做对过的题取成功轨迹的最小轮数：6 轮以内仅 1 题，8 轮以内 10/65，10 轮以内 22/65，12 轮以内 31/65，14 轮以内 38/65，24 轮以内 48/65。这说明 8 轮以下在结构上就不可能覆盖多数跨档案题，10 轮是勉强上限，12--14 轮才是合理下限；并且由于 \code{max\_turns} 会进入提示改写模型策略（见 5.4 节），固定 10 轮以下实跑大概率还会低于这个“事后最优”上限（图~\ref{fig:min_turns}(a)）。
+轮数越多 strict 单调上升；14$\to$24 提升最大（+6），32$\to$48 仅 +1，边际收益明显递减；U 题从 13/18（14 轮）升至 17/18（24 轮起稳定），跨档案题是随轮数增长的主要来源（14 轮跨档案 14/47 $\to$ 32 轮 20/47 $\to$ 48 轮 21/47）。从比例看，14 轮拿到 48 轮成绩的 71\%（27/38），24 轮拿到 87\%（33/38），32 轮拿到 97\%（37/38）：若以“接近上限”为目标，24--32 轮是性价比拐点；若只要“还能跑”，最低实测点是 14 轮。为估计再往下压的极限，我们在 Qwen4-35B-A3B-FP8 的 14 个有效配置（自造 harness 关思考 14/48、low 14/24/32/48、high 48、xhigh 48，mini-swe low 14/24/32/48、high 48、xhigh 48）中，对每道曾做对过的题取成功轨迹的最小轮数：共有 55/65 题曾做对过，其中 6 轮以内 5 题、8 轮以内 16/65、10 轮以内 32/65、12 轮以内 38/65、14 轮以内 45/65、24 轮以内 54/65。这说明 8 轮以下在结构上难以覆盖多数跨档案题，10--12 轮已能覆盖较多简单题，14 轮是更稳妥的下限；并且由于 \code{max\_turns} 会进入提示改写模型策略（见 5.4 节），固定低轮数实跑大概率还会低于这个“事后最优”上限（图~\ref{fig:min_turns}(a)）。
 
 \begin{table}[H]
 \centering\small
@@ -331,18 +335,18 @@ Sage-A1.5-1124 的自造 harness 曲线与 Qwen4-35B-A3B-FP8/LongCat 都不同�
 \centering\small
 \caption{Qwen4-35B-A3B-FP8 low（mini-swe）轮数消融}
 \label{tab:turn_mswe}
-\begin{tabular}{lcc}
+\begin{tabular}{lcccc}
 \toprule
-max\_turns & 14 & 48 \\
+max\_turns & 14 & 24 & 32 & 48 \\
 \midrule
-strict & 34/65（52.3\%） & 45/65（69.2\%） \\
-交卷 / 全部 & 45/65 & 62/65 \\
-平均轮数 / 耗时 & 10.9 / 96.6s & 16.9 / 226.0s \\
+strict & 34/65（52.3\%） & 46/65（70.8\%） & \textbf{48/65（73.8\%）} & 45/65（69.2\%） \\
+交卷 / 全部 & 45/65 & 58/65 & 63/65 & 62/65 \\
+平均轮数 / 耗时 & 10.9 / 96.6s & 13.9 / 121.5s & 15.1 / 134.4s & 16.9 / 226.0s \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-mini-swe 上的轮数压缩同样掉分：T=14 比 T=48 少 11 题（-16.9pp），交卷数从 62 降到 45，20 题 \code{max\_turns\_exhausted}；但 T=14 的 34/65 仍高于自造 harness low T=14 的 27/65（+7）。交卷的 45 题里有 34 题 strict（75.6\%），说明低预算的核心瓶颈是“跨档案题来不及收敛交卷”，而不是交卷后的正确率全面崩塌；T=14 平均轮数 10.9、平均耗时 96.6s，也明显低于 T=48 的 16.9 轮 / 226.0s。
+mini-swe 上 Qwen4-35B-A3B-FP8 low 的轮数曲线先升后小幅回落：T=14 为 34/65，T=24 升至 46/65，T=32 达到最高 48/65，T=48 略回落到 45/65；交卷数依次为 45、58、63、62，轮数耗尽分别为 20、7、2、3 题。T=24--32 已接近或超过 T=48 的 48 轮上限表现（T=32 比 T=48 高 3 题），说明 mini-swe 的中等预算性价比突出，更多轮数并不会单调提升最终正确率；T=14 的 34/65 仍高于自造 harness low T=14 的 27/65（+7）。
 
 \subsection{实验发现：系统提示中的 max\_turns 会影响模型的思考与交卷节奏}
 
@@ -358,27 +362,27 @@ mini-swe 上的轮数压缩同样掉分：T=14 比 T=48 少 11 题（-16.9pp）�
 \midrule
 Qwen4-35B-A3B-FP8 low 自造 harness & 11 / \textbf{27} & 27 / \textbf{33} & 34 / \textbf{37} & 38 / 38 \\
 LongCat-2.6 自造 harness & 4 / \textbf{11} & 11 / \textbf{23} & 14 / \textbf{29} & 24 / 24 \\
-Qwen4-35B-A3B-FP8 low mini-swe & 24 / \textbf{34} & -- & -- & 45 \\
+Qwen4-35B-A3B-FP8 low mini-swe & 24 / \textbf{34} & 40 / \textbf{46} & 44 / \textbf{48} & 45 / 45 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 切片口径：在 48 轮实跑结果中统计 \code{turns $\le$ T} 且 strict 的题数；实跑口径：以 \code{--max-turns T} 重新运行的结果。结论：
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
-  \item \textbf{MaxTurns 会改变模型的过程与节奏}：更大的预算提示让模型更愿意多轮检索/核对、延后交卷；因此不能用“48 轮一次跑完按轮数切片”替代多档实跑，否则会严重低估低预算下的表现（Qwen 14 轮 11 vs 27、LongCat 24 轮 11 vs 23、mini-swe 14 轮 24 vs 34；图~\ref{fig:min_turns}(b)）。
+  \item \textbf{MaxTurns 会改变模型的过程与节奏}：更大的预算提示让模型更愿意多轮检索/核对、延后交卷；因此不能用“48 轮一次跑完按轮数切片”替代多档实跑，否则会低估低预算下的表现（自造 harness T=14 Qwen4-35B-A3B-FP8 11 vs 27、LongCat-2.6 T=24 11 vs 23；mini-swe T=24 40 vs 46、T=32 44 vs 48；图~\ref{fig:min_turns}(b)）。
   \item 对 Agent 设计的启示：轮数预算不应只是外部硬截断，还应考虑逐轮剩余预算提醒/动态节奏控制；在固定任务上，合适的中等预算与显式提醒可能比盲目拉长轮数更有效。
 \end{enumerate}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_min_turns_slicing.pdf}
-\caption{轮数下界与 MaxTurns 切片效应。(a) Qwen4-35B-A3B-FP8 7 个有效配置中，对每道曾做对过的题取成功轨迹最小轮数的累积曲线；虚线为 50/65（所有配置中曾做对过的题数）。(b) T=14 的“48 轮轨迹切片”与“实跑 T=14”strict/65 对比。}
+\caption{轮数下界与 MaxTurns 切片效应。(a) Qwen4-35B-A3B-FP8 14 个有效配置中，对每道曾做对过的题取成功轨迹最小轮数的累积曲线；虚线为 55/65（所有配置中曾做对过的题数）。(b) T=14 的“48 轮轨迹切片”与“实跑 T=14”strict/65 对比。}
 \label{fig:min_turns}
 \end{figure}
 
 \subsection{Harness 对照：mini-swe-agent bash-only 与自造四动作 harness}
 
-在模型相同、48 轮预算与同一判分口径下，跨模型对照如下（Sage 的自造 harness/mini-swe \code{max\_tokens} 分别为 8192/16384，见第 6 节局限性）：
+在模型相同、48 轮预算与同一判分口径下，跨模型对照如下（LongCat-2.5 与 Sage 的自造 harness/mini-swe \code{max\_tokens} 分别为 3072/16384 和 8192/16384，见第 6 节局限性）：
 
 \begin{table}[H]
 \centering\small
@@ -389,22 +393,26 @@ Qwen4-35B-A3B-FP8 low mini-swe & 24 / \textbf{34} & -- & -- & 45 \\
 \toprule
 模型 / 预算 & 自造 harness & mini-swe & 差值 & 备注 \\
 \midrule
-Qwen4-35B-A3B-FP8 low（48 轮） & 38/65（58.5\%） & \textbf{45/65（69.2\%）} & +7 & 平均轮数 23.2$\to$16.9；格式错误 122 轮 \\
-Qwen4-35B-A3B-FP8 high（48 轮） & 41/65（63.1\%） & 44/65（67.7\%） & +3 & high 在 mini-swe 下略低于 low（44 vs 45） \\
-LongCat-2.6（默认开思考，48 轮） & 24/65（36.9\%） & \textbf{46/65（70.8\%）} & +22 & 自造 harness 最高为 32 轮 29/65；mini-swe 全场最高；4 轮数耗尽 + 1 BadRequestError \\
-Sage-A1.5-1124（48 轮） & 28/65（43.1\%） & 42/65（64.6\%） & +14 & 格式错误仅 20 轮；自造 harness/mini-swe \code{max\_tokens} 为 8192/16384 \\
+Qwen4-35B-A3B-FP8 low（48 轮） & 38/65（58.5\%） & 45/65（69.2\%） & +7 & 平均轮数 23.2$\to$16.9；格式错误 122 轮 \\
+Qwen4-35B-A3B-FP8 high（48 轮） & 41/65（63.1\%） & 44/65（67.7\%） & +3 & mini-swe 下略低于 low（44 vs 45） \\
+Qwen4-35B-A3B-FP8 xhigh（48 轮） & 39/65（60.0\%） & 43/65（66.2\%） & +4 & mini-swe 格式错误 313 轮、平均 23.0 轮/题 \\
+LongCat-2.5（默认开思考，48 轮） & 10/65（15.4\%） & 33/65（50.8\%） & +23 & 自造 3072 / mini-swe 16384；mini-swe 21 轮数耗尽 + 1 接口错误 \\
+LongCat-2.6（默认开思考，48 轮） & 24/65（36.9\%） & 46/65（70.8\%） & +22 & 自造最高为 32 轮 29/65；4 轮数耗尽 + 1 BadRequestError \\
+Sage-A1.5-1124（48 轮） & 28/65（43.1\%） & 42/65（64.6\%） & +14 & 格式错误仅 20 轮；自造 8192 / mini-swe 16384 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-mini-swe 在所有 48 轮对照模型上都优于自造 harness：Qwen4-35B-A3B-FP8 low +7、high +3；LongCat-2.6 从自造 harness 48 轮 24/65（自造 harness 最高 29/65）升到 46/65（+22）；Sage 从 28/65 升到 42/65（+14）。另外在 5.3 节的 14 轮消融中，Qwen4-35B-A3B-FP8 low 的 mini-swe 也从 27/65 提升到 34/65（+7）。表~\ref{tab:harness} 与图~\ref{fig:thinking_harness}(b) 汇总了 48 轮同预算对照。bash 的批量 \code{grep}（带 \code{-H} 映射 doc\_id）和沙箱内 \code{python3} 非常适合“枚举 3--6 份档案 + 抽表 + 算极值/均值/比值”的 65 题任务；同时 bwrap 只读挂载 + 断网 + 清空宿主环境变量保证了档案不被修改、API key 不泄露。模型差异也很明显：LongCat-2.6 最强但格式错误最多（235 轮），Sage 格式错误最少（20 轮），Qwen4-35B-A3B-FP8 high 格式错误 215 轮且多花轮数却没有超过 low。代价与边界：部分题（如 Q010）在 bash 模式下反而陷入长时间探索（48 轮耗尽），说明 harness 优势并非对所有题一致；自造 harness JSON 与 mini-swe bash-only 的行动空间、提示模板、格式协议不同，属于“harness 选型对照”，不替代固定自造 harness 的思考/轮数消融。
+mini-swe 在所有 48 轮对照模型上都优于对应的自造 harness 基线：Qwen4-35B-A3B-FP8 low +7、high +3、xhigh +4；LongCat-2.5 从 10/65 升到 33/65（+23，含 \code{max\_tokens} 3072$\to$16384 差异）；LongCat-2.6 从 24/65 升到 46/65（+22）；Sage 从 28/65 升到 42/65（+14，含 \code{max\_tokens} 8192$\to$16384 差异）。在 14 轮低预算下，Qwen4-35B-A3B-FP8 low 的 mini-swe 同样从 27/65 提升到 34/65（+7）。bash 的批量 \code{grep}（带 \code{-H} 映射 doc\_id）和沙箱内 \code{python3} 适合“枚举 3--6 份档案 + 抽表 + 算极值/均值/比值”的任务；但代价是部分题在 bash 模式下会长时间探索直至耗尽预算（如 LongCat-2.5 有 21 题轮数耗尽），且 Q048 在 LongCat 2.5/2.6 的 mini-swe 下各触发 1 次内容审核 BadRequestError。
 
-\textbf{跨模型表现趋近的初步观察}：mini-swe 48 轮下，四个已完成模型的 strict 为 42--46/65（64.6\%--70.8\%），相比自造 harness 的 24--41/65 区间明显收窄。一个合理解释是 mini-swe 的统一 bash 工具、\code{python3} 计算、格式纠错与提交协议补偿了各模型在工具调用、算术和交卷上的差异，使题目更集中于检索范围、证据绑定与精确核对；但当前每个配置仅单次运行，42--46 只相差 4 题，且 Sage 与 LongCat-2.5 还存在输出预算不一致，不能据此认定统计上的收敛。
+\textbf{跨模型分布：部分模型趋近，但并非全体收敛}：mini-swe 48 轮下，Qwen4-35B-A3B-FP8（low 45 / high 44 / xhigh 43）、LongCat-2.6（46）与 Sage（42）集中在 42--46/65（64.6\%--70.8\%），相比自造 harness 的分散区间明显收窄；但 LongCat-2.5（默认开思考）在 mini-swe 下为 33/65（50.8\%），未进入该区间。这说明统一的 bash/python 工具、格式纠错与提交协议确实缩小了部分模型之间的工具与格式差异，但模型在检索枚举与及时交卷上的效率差异仍会保留；因此不能将“趋平”推广为所有模型收敛，且各配置均为单次运行。
+
+\textbf{输出上限（\code{max\_tokens}）截断核查}：我们扫描了全部 9 组 mini-swe 全量轨迹共 11,335 条带 \code{finish\_reason} 的响应，仅 2 条触发 \code{length}（均为 Qwen4-35B-A3B-FP8 low 在 8192 上限下，1/1071 与 1/912），LongCat-2.5/2.6、Sage 在 16384 下均为 0 截断；因此 mini-swe 的分数与模型间差异基本不能归因于 \code{max\_tokens} 截断。相比之下，自造 JSON harness 更易受长输出影响：Sage 自造 harness 补跑 \code{max\_tokens=16384} 时出现 40/917（4.4\%）\code{length} 响应，但该轮有 39/65 题遭遇 API \code{429 quota exceeded} 中断，严格通过仅 15/65，不能作为有效基线（结果 JSON 已保留作追溯，待配额恢复后重跑）。
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig_thinking_harness.pdf}
-\caption{思考档位与 harness 对照。(a) Qwen4-35B-A3B-FP8 自造 harness 48 轮四个思考档位：浅色柱为交卷数，深色柱为 strict 数（标注为 strict/65）。(b) 自造 harness 与 mini-swe 的 strict/65（全部为 48 轮同预算对照）；LongCat-2.6（默认开思考）自造 harness 48 轮为 24/65，其自造 harness 最高为 32 轮 29/65。}
+\caption{思考档位与 harness 对照。(a) Qwen4-35B-A3B-FP8 自造 harness 48 轮四个思考档位：浅色柱为交卷数，深色柱为 strict 数（标注为 strict/65）。(b) 自造 harness 与 mini-swe 的 strict/65（全部为 48 轮对照）；LongCat-2.5（3072$\to$16384）与 Sage（8192$\to$16384）的自造/mini-swe 输出上限不同。}
 \label{fig:thinking_harness}
 \end{figure}
 
@@ -432,7 +440,7 @@ mini-swe 在所有 48 轮对照模型上都优于自造 harness：Qwen4-35B-A3B-
   \item \textbf{规模与覆盖}：65 题达到 $\ge 50$ 要求，但相对 AGORA 9,643 份档案仍较小；领域偏 Finance \& Economics（49/65），Law/Education 在语料中没有可用的数值表格事实，仅覆盖 6/8 领域；英文题仅 2 题。
   \item \textbf{单次运行与随机性}：每个配置基本只跑 1 次，temperature/采样随机性和 API 波动未做多次重复方差估计；LongCat 2.6 的 48 轮回落可能与随机性/长轮次漂移有关。
   \item \textbf{U 题缺证边界}：缺证证明以“包含实体简称的档案全文 + 独立解析表格”为范围，未做全称/曾用名/别名扩展（README 已披露）；U 题的 18/18 复核是短名口径下的结果。
-  \item \textbf{Harness/协议差异}：自造 harness JSON 动作与 mini-swe bash-only 的行动空间、提示模板、格式解析不同，二者对比不是单变量；Sage 的自造 harness 轮数消融使用 \code{max\_tokens=8192}、mini-swe 使用 16384，LongCat-2.5 的自造 harness 使用 3072、mini-swe 使用 16384，因此它们的跨 harness 提升包含输出预算差异；LongCat 2.6 的 mini-swe 含 1 次 BadRequestError（按未交卷计）。此外所有结果是单次运行，未做重复采样方差估计。
+  \item \textbf{Harness/协议差异}：自造 harness JSON 动作与 mini-swe bash-only 的行动空间、提示模板、格式解析不同，二者对比不是单变量；Sage 的自造 harness 轮数消融使用 \code{max\_tokens=8192}、mini-swe 使用 16384，LongCat-2.5 的自造 harness 使用 3072、mini-swe 使用 16384，因此它们的跨 harness 提升包含输出预算差异；LongCat-2.5 与 LongCat-2.6 的 mini-swe 各含 1 次 BadRequestError（内容审核，按未交卷计）；Sage 自造 \code{max\_tokens=16384} 对照轮有 39/65 题遭遇 \code{429 quota exceeded}，未能给出有效对照结论。此外所有有效结果均为单次运行，未做重复采样方差估计。
   \item \textbf{提示词预算效应}：当前 system prompt 静态写死 \code{max\_turns}，不同预算的轨迹相互不可切片替代；若统一去掉该提示，可能得到不同（更接近纯截断）的轮数-性能曲线。逐轮剩余轮数提醒/动态节奏控制尚未评估。
   \item \textbf{验证器严格性}：evidence 要求逐字子串覆盖全部锚点且 quote $\le 700$ 字，虽然对可复核性有价值，也可能惩罚“结论正确但只引用部分段落”的模型；strict 与人类主观“答对”并不完全一致。
 \end{enumerate}
@@ -443,16 +451,16 @@ mini-swe 在所有 48 轮对照模型上都优于自造 harness：Qwen4-35B-A3B-
 
 Archive Claim Audit 提供了 65 道可验证、确定性判分、证据绑定的档案核验 Agent 任务，覆盖跨档案计算与缺证/拒答，并通过多轮审计修正了题面歧义、近重复、gold 计算错误与验证器复现问题；oracle 自测、离线 verify 与 13 项单元测试均通过。
 
-在有效自造 harness 下，思考档位对 Qwen4-35B-A3B-FP8 提升明显但存在峰值（48 轮：关思考 26 $\to$ low 38 $\to$ high 41 $\to$ xhigh 39 /65），并且 14 轮时思考的收益最大（1 $\to$ 27 /65）；轮数在低-中预算区间收益明显但会饱和（Qwen4-35B-A3B-FP8 low 14$\to$24$\to$32$\to$48：27$\to$33$\to$37$\to$38），LongCat-2.6 的自造 harness 曲线非单调（11$\to$23$\to$29$\to$24，32 轮最高），Sage 的自造 harness 曲线则严格单调上升（5$\to$11$\to$14$\to$28，48 轮增幅最大）。从轮数下限看，14 轮是实测最低可用点（Qwen4-35B-A3B-FP8 low 自造 harness 27/65、mini-swe 34/65），24--32 轮是接近上限的性价比拐点；所有 Qwen4-35B-A3B-FP8 配置中 6 轮以内仅 1 题、8 轮以内 10/65、10 轮以内 22/65、12 轮以内 31/65 曾做对过，继续压到 8--10 轮会结构性掉分。
+在有效自造 harness 下，思考档位对 Qwen4-35B-A3B-FP8 提升明显但存在峰值（48 轮：关思考 26 $\to$ low 38 $\to$ high 41 $\to$ xhigh 39 /65），并且 14 轮时思考的收益最大（1 $\to$ 27 /65）；轮数在低-中预算区间收益明显但会饱和（Qwen4-35B-A3B-FP8 low 14$\to$24$\to$32$\to$48：27$\to$33$\to$37$\to$38），LongCat-2.6 的自造 harness 曲线非单调（11$\to$23$\to$29$\to$24，32 轮最高），Sage 的自造 harness 曲线则严格单调上升（5$\to$11$\to$14$\to$28，48 轮增幅最大）。从轮数下限看，14 轮是实测最低可用点（Qwen4-35B-A3B-FP8 low 自造 harness 27/65、mini-swe 34/65），24--32 轮是接近上限的性价比拐点；全部 14 个 Qwen4-35B-A3B-FP8 配置中共有 55/65 题曾做对过，8 轮以内 16/65、10 轮以内 32/65、14 轮以内 45/65、24 轮以内 54/65。
 
-mini-swe-agent bash-only 在所有对照模型与预算上都优于自造 harness：Qwen4-35B-A3B-FP8 low 45/65 vs 38/65（+7）、Qwen4-35B-A3B-FP8 high 44/65 vs 41/65（+3）、Qwen4-35B-A3B-FP8 low T=14 34/65 vs 27/65（+7）、LongCat-2.6 46/65 vs 自造 harness 48 轮 24/65（自造 harness 最高 29/65，+17）、Sage 42/65 vs 28/65（+14）。其中 LongCat-2.6 + mini-swe 的 46/65（70.8\%）是全场最高，Sage 的格式错误最少（20 轮）；但不同题目上仍有失败（如 Q010 48 轮耗尽），并且 Qwen4-35B-A3B-FP8 high 在 mini-swe 下（44）反而略低于 low（45）。这说明行动空间（批量 grep + python3 计算 + 只读沙箱）是提升 65 题表现的关键杠杆，但思考档位与 harness 的交互并非单调。
+mini-swe-agent bash-only 在所有 48 轮对照模型上都优于自造 harness 基线：Qwen4-35B-A3B-FP8 low 45/65 vs 38/65（+7）、high 44/65 vs 41/65（+3）、xhigh 43/65 vs 39/65（+4），LongCat-2.5 33/65 vs 10/65、LongCat-2.6 46/65 vs 24/65，Sage 42/65 vs 28/65（后三者的自造基线轮数/输出预算见表~\ref{tab:harness}）。全场最高为 Qwen4-35B-A3B-FP8 low + mini-swe T=32 的 48/65（73.8\%）；Qwen4-35B-A3B-FP8 mini-swe 下思考档位表现为 low $>$ high $>$ xhigh（45/44/43），思考档位与 harness 的交互并非单调。
 
-system prompt 中静态的总预算会改变模型的探索深度和交卷节奏；单次长跑按 \code{answer\_turn} 切片会严重低估低预算实跑的表现，因此轮数消融必须逐档实跑。
+system prompt 中静态的总预算会改变模型的探索深度和交卷节奏；单次长跑按 \code{answer\_turn} 切片会低估低预算实跑的表现（如 mini-swe low T=24 切片 40/65、实跑 46/65），因此轮数消融必须逐档实跑。
 
 \subsection{未来工作}
 
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
-  \item 补做多次重复（固定 seed/温度）估计方差；在 mini-swe 上补 T=24/T=32 与更多思考档位（含 high 的规律复核）、\code{toolcall} 模式；用相同 \code{max\_tokens} 重跑 Sage 与 LongCat-2.5 自造 harness，以剥离其与 mini-swe 对比中的输出预算差异。
+  \item 补做多次重复（固定 seed/温度）估计方差；在 mini-swe 上补充 \code{toolcall} 模式等协议对照；待 API 配额恢复后重跑 Sage 自造 \code{max\_tokens=16384}，并完成 LongCat-2.5 自造 \code{max\_tokens=16384} 对照，以剥离跨 harness 对比中的输出预算差异。
   \item 将 system prompt 中的 \code{max\_turns} 预算提示与逐轮剩余轮数提醒做成可切换的实验变量（budget-aware vs budget-blind / countdown），验证“单次长跑 + 切片”在预算盲协议下是否与实跑一致，并探索更稳定的动态节奏与提交策略。
   \item 扩充题目覆盖：增加非金融领域数值表、英文题、更多模板与更长的跨文档链；在更多模型（含其他开源 MoE/稠密模型）与 API 模型上复测。
   \item 改进证据/绑定判分的可用性（如对同义行标签的严格边界、quote 容错仅在空白层面等），并在更多人工/模型对照中评估严格度与区分度。
@@ -516,22 +524,22 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 12-25 & Qwen4-35B-A3B-FP8 low/high 基线（high 41/65）；Qwen4-35B-A3B-FP8 low 轮数消融（14/24/32）；mini-swe 适配、单测与 smoke & \code{8efdb31}、\code{be7d502} \\
 12-26 & LongCat-2.6 24/32 轮消融（23/29）；Qwen4-35B-A3B-FP8 low mini-swe 45/65；Sage-A1.5-1124 自造 harness 四档消融（5/11/14/28，队友） & \code{9771f3b}、\code{be7d502}、\code{d151ba0} \\
 12-27 & Qwen4-35B-A3B-FP8 high mini-swe 44/65、LongCat-2.6 mini-swe 46/65、Sage mini-swe 42/65、Qwen4-35B-A3B-FP8 low mini-swe T=14 34/65、Qwen4-35B-A3B-FP8 xhigh 自造 harness 39/65；README 与结果入库 & \code{272eed0}、\code{44dda16} \\
+12-28 & Qwen4-35B-A3B-FP8 low mini-swe T=24/T=32（46/48）、xhigh mini-swe 48（43/65）、LongCat-2.5 mini-swe 48（33/65）完成；Sage 自造 16k 对照受 429 配额影响 & 本次提交 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{实验完成情况与成员贡献模板}
+\section{实验完成情况与成员贡献}
 
-\textbf{实验完成情况（截至 2026-12-27）}：
+\textbf{实验完成情况（截至 2026-12-28）}：
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
-  \item Qwen4-35B-A3B-FP8 high + mini-swe bash-only 65 题（48 轮，textbased、bwrap）：已完成，strict 44/65（67.7\%），63 题交卷、2 题轮数耗尽。
-  \item LongCat-2.6-Flash-Preview + mini-swe bash-only 65 题（48 轮，默认开思考，\code{max\_tokens=16384}）：已完成，strict 46/65（70.8\%），60 题交卷、5 题未交卷（4 轮数耗尽 + 1 BadRequestError）。
-  \item Sage-A1.5-1124：自造 harness 14/24/32/48 轮已完成（5/11/14/28）；mini-swe 48 轮已完成（42/65，61 题交卷、4 题轮数耗尽）。
-  \item Qwen4-35B-A3B-FP8 xhigh + 自造 harness 48 轮：已完成（39/65）；Qwen4-35B-A3B-FP8 low + mini-swe T=14：已完成（34/65，45 题交卷）。
-  \item 仍可追加：多次重复/方差估计、mini-swe T=24/T=32、\code{toolcall} 模式、统一 Sage 的 \code{max\_tokens} 以剥离 harness 对比中的输出预算差异。
+  \item Qwen4-35B-A3B-FP8 + mini-swe bash-only 全量 65 题：low T=14/24/32/48 分别为 34/46/48/45（strict/65）；high T=48 为 44/65；xhigh T=48 为 43/65（PP=3 或 PP=4，textbased、bwrap）。
+  \item LongCat + mini-swe bash-only（48 轮，默认开思考，\code{max\_tokens=16384}）：LongCat-2.5 为 33/65（43 题交卷，21 轮数耗尽、1 BadRequestError）；LongCat-2.6 为 46/65（60 题交卷）。
+  \item Sage-A1.5-1124：自造 harness 14/24/32/48 轮已完成（5/11/14/28，\code{max\_tokens=8192}）；mini-swe 48 轮已完成（42/65，61 题交卷）。自造 \code{max\_tokens=16384} 对照轮已完成跑通但 39/65 题触发 \code{429 quota exceeded}（strict 15/65），不计入有效基线。
+  \item 进行中：LongCat-2.5 自造 harness T=48、\code{max\_tokens=16384} 全量对照（运行中，完成后补入）。仍可追加：多次重复/方差估计、\code{toolcall} 模式等。
 \end{itemize}
 
-\textbf{成员贡献记录（提交前由小组填写）}
+\textbf{成员贡献记录}
 
 本组采用程序化出题流水线，而非人工逐题撰写：成员按规则/模板、事实抽取与计算、缺证检测、确定性 verifier、质控与复现文档等模块分工，流水线使用固定 \code{seed} 与 \fpath{data/aca_v3/qid\_pins.json} 批量生成可验证新题。个人贡献按所负责的脚本、规则或质控模块记录；最终题目、标准答案与证据锚点均可由脚本重算和复核。
 
@@ -581,12 +589,11 @@ python -m aca.v3 --verify --offline
 主要结果文件（\fpath{data/aca_v3/model_runs/}）：
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
   \item Qwen4-35B-A3B-FP8 自造 harness 基线：\fpath{qwen4-35b-a3b_v32_hard65_t14/t48_nonthink_20261223.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_low_20261224.json}、\fpath{qwen4-35b-a3b_v32_hard65_t14/t24/t32_low_20261226.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_high_20261224.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_xhigh_20261227.json}
-  \item Qwen4-35B-A3B-FP8 mini-swe：\fpath{miniswe_qwen4_low_full65_20261226.json}、\fpath{miniswe_qwen4_high_full65_20261226.json}、\fpath{miniswe_qwen4_low_t14_full65_20261227.json}
-  \item LongCat-2.6：自造 harness \fpath{LongCat-2.6-Flash-Preview_aca_t14/t48_20261224.json}、\fpath{..._t24/t32_20261226.json}；mini-swe \fpath{miniswe_longcat26_full65_20261226.json}
-  \item Sage-A1.5-1124：自造 harness \fpath{Sage-A1.5-1124_hard65_t14/t24/t32/t48_20261227.json}；mini-swe \fpath{miniswe_sage1124_full65_20261227.json}
-  \item LongCat-2.5 历史：\fpath{LongCat-2.5_aca_*}、\fpath{LongCat-2.5_aca_t*_nonthink_*}
+  \item Qwen4-35B-A3B-FP8 mini-swe：\fpath{miniswe_qwen4_low_full65_20261226.json}、\fpath{miniswe_qwen4_high_full65_20261226.json}、\fpath{miniswe_qwen4_xhigh_full65_20261227.json}、\fpath{miniswe_qwen4_low_t14_full65_20261227.json}、\fpath{miniswe_qwen4_low_t24_full65_20261227.json}、\fpath{miniswe_qwen4_low_t32_full65_20261227.json}
+  \item LongCat-2.5 / 2.6：自造 harness \fpath{LongCat-2.5_aca_*}、\fpath{LongCat-2.6-Flash-Preview_aca_t*}；mini-swe \fpath{miniswe_longcat25_full65_20261227.json}、\fpath{miniswe_longcat26_full65_20261226.json}
+  \item Sage-A1.5-1124：自造 harness \fpath{Sage-A1.5-1124_hard65_t14/t24/t32/t48_20261227.json}；mini-swe \fpath{miniswe_sage1124_full65_20261227.json}；\code{max\_tokens=16384} 审计轮 \fpath{Sage-A1.5-1124_hard65_t48_maxtok16384_20261227.json}（含 39 题 429 配额错误，不作有效基线）
 \end{itemize}
 
-逐题轨迹：自造 harness 轨迹在结果 JSON 的 \code{results[].trace}；mini-swe 逐题轨迹按 run 组织在 \fpath{data/aca_v3/model_runs/miniswe_trajs/} 下（\fpath{qwen4_low_full65_20261226/}、\fpath{qwen4_high_full65_20261226/}、\fpath{longcat26_full65_20261226/}、\fpath{sage1124_full65_20261227/}、\fpath{qwen4_low_t14_full65_20261227/}）。
+逐题轨迹：自造 harness 轨迹在结果 JSON 的 \code{results[].trace}；mini-swe 逐题轨迹按 run 组织在 \fpath{data/aca_v3/model_runs/miniswe_trajs/} 下（对应 \fpath{qwen4_low_full65_20261226/}、\fpath{qwen4_high_full65_20261226/}、\fpath{qwen4_xhigh_full65_20261227/}、\fpath{qwen4_low_t14_full65_20261227/}、\fpath{qwen4_low_t24_full65_20261227/}、\fpath{qwen4_low_t32_full65_20261227/}、\fpath{longcat25_full65_20261227/}、\fpath{longcat26_full65_20261226/}、\fpath{sage1124_full65_20261227/}）。
 
 \end{document}
