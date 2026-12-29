@@ -165,11 +165,11 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 | 关思考 | 9/65 | 22/65 | 29/65 | 37/65 |
 | low | 34/65 | 46/65 | **48/65** | 45/65 |
 | high | 29/65 | 42/65 | 42/65 | 44/65 |
-| xhigh | -- | -- | -- | 43/65 |
+| xhigh | 24/65 | -- | -- | 43/65 |
 
-（`xhigh` 的 T=14/24/32 正在补跑；其中 T=14/24 首轮因脚本 preflight 固定用 `min(max_tokens, 2048)` 测试、被 xhigh 思考长度截断误判格式错误，补跑已改用 `--skip-preflight`，实际任务预算仍为 8192。）
+（`xhigh` 的 T=24/32 正在补跑；其中首轮因脚本 preflight 固定用 `min(max_tokens, 2048)` 测试、被 xhigh 思考长度截断误判格式错误，补跑已改用 `--skip-preflight`，实际任务预算仍为 8192。）
 
 - 系统提示里写死的总轮数会改变模型的探索和交卷节奏，所以轮数消融必须逐档实跑，不能拿 48 轮轨迹切片代替（例如 mini-swe low T=24 切片 40/65，实跑 46/65）。
-- **`max_tokens` 截断核查**：扫描 9 组早期 mini-swe 全量轨迹（共 11,335 条响应），仅 2 条触发 `finish_reason=length`，mini-swe 结果基本不受 `max_tokens` 截断影响。Sage 自造 `max_tokens=16384` 的有效重跑为 **29/65（40 交卷）**，记录了 **124/2430（5.1%）** `length` 响应，但对比 8192 的 28/65 只多 1 题——说明自造 harness 虽有约 5% 截断，放宽 `max_tokens` 本身并不显著提升 Sage 自造成绩，且同为 16384 时自造 29 vs mini-swe 42 的 harness 差距依然存在。LongCat-2.5 自造 16k 尝试因 **29/65 题触发 `402 Usage limit reached`**（账户用量耗尽）无效，不计入基线。
+- **`max_tokens` 截断核查**：扫描 9 组早期 mini-swe 全量轨迹（共 11,335 条响应），仅 2 条触发 `finish_reason=length`，mini-swe 结果基本不受 `max_tokens` 截断影响。Sage 自造 `max_tokens=16384` 的有效重跑为 **29/65（40 交卷）**，记录了 **124/2430（5.1%）** `length` 响应，但对比 8192 的 28/65 只多 1 题——说明自造 harness 虽有约 5% 截断，放宽 `max_tokens` 本身并不显著提升 Sage 自造成绩，且同为 16384 时自造 29 vs mini-swe 42 的 harness 差距依然存在。LongCat-2.5 自造 `max_tokens=16384` 尝试因 **29/65 题触发 `402 Usage limit reached`**（账户用量耗尽）无效，不计入基线。
 
 结果 JSON 都在 `data/aca_v3/model_runs/`；mini-swe 的逐题完整轨迹按 run 组织在 `data/aca_v3/model_runs/miniswe_trajs/`，体积较大，未纳入 Git 仓库，可按第 4 节复现生成。
