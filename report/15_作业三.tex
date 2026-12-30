@@ -362,12 +362,12 @@ mini-swe 上 Qwen4-35B-A3B-FP8 low 的轮数曲线先升后小幅回落：T=14 �
 关思考 & 9/65 & 22/65 & 29/65 & 37/65 \\
 low & 34/65 & 46/65 & 48/65 & 45/65 \\
 high & 29/65 & 42/65 & 42/65 & 44/65 \\
-xhigh & 24/65 & -- & -- & 43/65 \\
+xhigh & 24/65 & 40/65 & 39/65 & 43/65 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-新增的同预算（\code{max\_tokens=8192}）对照进一步说明：关思考 mini-swe 曲线为 9$\to$22$\to$29$\to$37，自造关思考 T=48 在 3072 与 8192 下分别为 26/65 与 24/65（几乎无差），但关思考在各轮数档均明显低于开思考档位（T=14 时 low 34、high 29、xhigh 24 均明显高于关思考 9），说明思考对检索与及时收敛很关键；high 曲线为 29$\to$42$\to$42$\to$44，同样在 24 轮后趋于平台。xhigh 的 T=24 与 T=32 正在补跑，完成前以 `--` 表示。
+新增的同预算（\code{max\_tokens=8192}）对照给出了清晰的一致性结论：在 T=14/24/32/48 四个轮数档上，全部严格满足 \textbf{low $>$ high $>$ xhigh $>$ 关思考}（分别为 34$>$29$>$24$>$9、46$>$42$>$40$>$22、48$>$42$>$39$>$29、45$>$44$>$43$>$37）。关思考 mini-swe 曲线随轮数单调上升（9$\to$22$\to$29$\to$37），自造关思考 T=48 在 3072 与 8192 下分别为 26/65 与 24/65（几乎无差），但关思考在各轮数档均明显最低；low 思考在 T=32 见顶（48/65），high 与 xhigh 在 T=24 后进入平台或小幅波动。结合自造 harness 48 轮下 high 41 $>$ low 38 的结果，说明在 mini-swe 工具环境下 \code{low} 思考性价比最高，单纯加深思考反而因开销与格式漂移略降表现。
 
 \subsection{实验发现：系统提示中的 max\_turns 会影响模型的思考与交卷节奏}
 
@@ -428,7 +428,7 @@ mini-swe 在所有 48 轮对照模型上都优于对应的自造 harness 基线�
 
 \textbf{跨模型分布：部分模型趋近，但并非全体收敛}：mini-swe 48 轮下，Qwen4-35B-A3B-FP8（low 45 / high 44 / xhigh 43）、LongCat-2.6（46）与 Sage（42）集中在 42--46/65（64.6\%--70.8\%），相比自造 harness 的分散区间明显收窄；但 LongCat-2.5（默认开思考）在 mini-swe 下为 33/65（50.8\%），未进入该区间。这说明统一的 bash/python 工具、格式纠错与提交协议确实缩小了部分模型之间的工具与格式差异，但模型在检索枚举与及时交卷上的效率差异仍会保留；因此不能将“趋平”推广为所有模型收敛，且各配置均为单次运行。
 
-\textbf{输出上限（\code{max\_tokens}）截断核查}：我们扫描了全部 9 组早期 mini-swe 全量轨迹共 11,335 条带 \code{finish\_reason} 的响应，仅 2 条触发 \code{length}（均为 Qwen4-35B-A3B-FP8 low 在 8192 上限下，1/1071 与 1/912），LongCat-2.5/2.6、Sage 在 16384 下均为 0 截断；因此 mini-swe 的分数与模型间差异基本不能归因于 \code{max\_tokens} 截断。相比之下，自造 JSON harness 确实更容易触发长输出截断：Sage 自造 \code{max\_tokens=16384} 的有效重跑已完成，为 \textbf{29/65 strict、40 题交卷}（仅 2 次非配额报错：1 次输入超上下文 400、1 次上游 502），其中 \code{length} 为 \textbf{124/2430（5.1\%）}；但对比 8192 的 28/65（45 交卷）只多 1 题，说明放宽 \code{max\_tokens} 本身并不能显著提升 Sage 自造成绩。在 Sage 同为 16384 预算的跨 harness 对照下为自造 29 vs mini-swe 42，差距仍不由 \code{max\_tokens} 解释。另一次 LongCat-2.5 自造 16384 尝试因 \textbf{29/65 题触发 \code{402 Usage limit reached}}（账户用量额度耗尽）而无效（仅 4 题交卷；有效响应 1694 次 \code{stop}、0 次 \code{length}），不计入基线。（早前 Sage 自造 \code{max\_tokens=16384} 首轮因 39 题 429 配额错误作废，其 JSON 仅作追溯。）
+\textbf{输出上限（\code{max\_tokens}）截断核查}：我们扫描了全部 \textbf{19 组已完成 mini-swe 全量轨迹}（共 1,235 题）的 \textbf{22,417 条响应}，仅 \textbf{10 条（0.045\%）}触发 \code{finish\_reason=length}（全部出现在 \code{max\_tokens=8192} 的 Qwen 运行中；LongCat/Sage 在 16384 下均为 0，Qwen 关思考下也为 0）；因此 mini-swe 的分数与模型间差异基本不能归因于 \code{max\_tokens} 截断。相比之下，自造 JSON harness 确实更容易触发长输出截断：Sage 自造 \code{max\_tokens=16384} 的有效重跑已完成，为 \textbf{29/65 strict、40 题交卷}（仅 2 次非配额报错：1 次输入超上下文 400、1 次上游 502），其中 \code{length} 为 \textbf{124/2430（5.1\%）}；但对比 8192 的 28/65（45 交卷）只多 1 题，说明放宽 \code{max\_tokens} 本身并不能显著提升 Sage 自造成绩。在 Sage 同为 16384 预算的跨 harness 对照下为自造 29 vs mini-swe 42，差距仍不由 \code{max\_tokens} 解释。另一次 LongCat-2.5 自造 16384 尝试因 \textbf{29/65 题触发 \code{402 Usage limit reached}}（账户用量额度耗尽）而无效（仅 4 题交卷；有效响应 1694 次 \code{stop}、0 次 \code{length}），不计入基线。（早前 Sage 自造 \code{max\_tokens=16384} 首轮因 39 题 429 配额错误作废，其 JSON 仅作追溯。）
 
 \begin{figure}[H]
 \centering
@@ -481,7 +481,7 @@ system prompt 中静态的总预算会改变模型的探索深度和交卷节奏
 \subsection{未来工作}
 
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
-  \item 补做多次重复（固定 seed/温度）估计方差；在 mini-swe 上补充 \code{toolcall} 模式等协议对照；完成 Qwen4-35B-A3B-FP8 xhigh mini-swe T=14--32 补跑，并在 LongCat 账户用量恢复后重做 LongCat-2.5 自造 \code{max\_tokens=16384} 对照。
+  \item 补做多次重复（固定 seed/温度）估计方差；在 mini-swe 上补充 \code{toolcall} 模式等协议对照；在 LongCat 账户用量恢复后重做 LongCat-2.5 自造 \code{max\_tokens=16384} 对照。
   \item 将 system prompt 中的 \code{max\_turns} 预算提示与逐轮剩余轮数提醒做成可切换的实验变量（budget-aware vs budget-blind / countdown），验证“单次长跑 + 切片”在预算盲协议下是否与实跑一致，并探索更稳定的动态节奏与提交策略。
   \item 扩充题目覆盖：增加非金融领域数值表、英文题、更多模板与更长的跨文档链；在更多模型（含其他开源 MoE/稠密模型）与 API 模型上复测。
   \item 改进证据/绑定判分的可用性（如对同义行标签的严格边界、quote 容错仅在空白层面等），并在更多人工/模型对照中评估严格度与区分度。
@@ -552,13 +552,13 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 
 \section{实验完成情况与成员贡献}
 
-\textbf{实验完成情况（截至 2026-12-29）}：
+\textbf{实验完成情况（截至 2026-12-30）}：
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
   \item Qwen4-35B-A3B-FP8 + mini-swe bash-only 全量 65 题：low T=14/24/32/48 分别为 34/46/48/45（strict/65）；high T=48 为 44/65；xhigh T=48 为 43/65（PP=3 或 PP=4，textbased、bwrap）。
   \item LongCat + mini-swe bash-only（48 轮，默认开思考，\code{max\_tokens=16384}）：LongCat-2.5 为 33/65（43 题交卷，21 轮数耗尽、1 BadRequestError）；LongCat-2.6 为 46/65（60 题交卷）。
   \item Sage-A1.5-1124：自造 harness 14/24/32/48 轮已完成（5/11/14/28，\code{max\_tokens=8192}）；自造 \code{max\_tokens=16384} 有效重跑已完成（29/65，40 交卷，124 次 \code{length}）；mini-swe 48 轮已完成（42/65，61 题交卷）。首轮 \code{max\_tokens=16384}（39 题 429）不计入基线。
-  \item Qwen4-35B-A3B-FP8 关思考（\code{max\_tokens=8192}）：自造 T=48 已完成（24/65，50 交卷）；mini-swe T=14/24/32/48 已完成（9/22/29/37）。high mini-swe T=14/24/32 已完成（29/42/42）。
-  \item 补跑中：xhigh mini-swe T=24/32（T14 已完成 24/65；此前 T14/T24 首轮因 preflight 的 2048 测试上限对 xhigh 思考误判格式错误，补跑已用 \code{--skip-preflight}）；LongCat-2.5 自造 \code{max\_tokens=16384} 因 29/65 题 402 用量额度耗尽无效，待账户用量恢复。
+  \item Qwen4-35B-A3B-FP8 关思考（\code{max\_tokens=8192}）：自造 T=48 已完成（24/65，50 交卷）；mini-swe T=14/24/32/48 已完成（9/22/29/37）。high mini-swe T=14/24/32 已完成（29/42/42）；xhigh mini-swe T=14/24/32 已完成（24/40/39，其中 T14/T24 与 T32 重跑因 preflight 的 2048 测试上限对 xhigh 思考误判格式错误而使用 \code{--skip-preflight}，实际任务预算均为 8192）。
+  \item 全部 19 组 mini-swe 全量轨迹（共 1,235 题）已落盘并完成 \code{max\_tokens} 截断核查；LongCat-2.5 自造 \code{max\_tokens=16384} 因 29/65 题 402 用量额度耗尽无效（非运行中任务），待账户用量恢复。
 \end{itemize}
 
 \textbf{成员贡献记录}
@@ -610,8 +610,8 @@ python -m aca.v3 --verify --offline
 
 主要结果文件（\fpath{data/aca_v3/model_runs/}）：
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
-  \item Qwen4-35B-A3B-FP8 自造 harness 基线：\fpath{qwen4-35b-a3b_v32_hard65_t14/t48_nonthink_20261223.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_low_20261224.json}、\fpath{qwen4-35b-a3b_v32_hard65_t14/t24/t32_low_20261226.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_high_20261224.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_xhigh_20261227.json}
-  \item Qwen4-35B-A3B-FP8 mini-swe：\fpath{miniswe_qwen4_low_full65_20261226.json}、\fpath{miniswe_qwen4_high_full65_20261226.json}、\fpath{miniswe_qwen4_xhigh_full65_20261227.json}、\fpath{miniswe_qwen4_low_t14_full65_20261227.json}、\fpath{miniswe_qwen4_low_t24_full65_20261227.json}、\fpath{miniswe_qwen4_low_t32_full65_20261227.json}；新增 \fpath{miniswe_qwen4_nonthink_t14/t24/t32/t48_full65_20261228.json}、\fpath{miniswe_qwen4_high_t14/t24/t32_full65_20261228.json}、\fpath{miniswe_qwen4_xhigh_t14_full65_20261228.json}
+  \item Qwen4-35B-A3B-FP8 自造 harness 基线：\fpath{qwen4-35b-a3b_v32_hard65_t14/t48_nonthink_20261223.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_low_20261224.json}、\fpath{qwen4-35b-a3b_v32_hard65_t14/t24/t32_low_20261226.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_nonthink_8192_20261228.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_high_20261224.json}、\fpath{qwen4-35b-a3b_v32_hard65_t48_xhigh_20261227.json}
+  \item Qwen4-35B-A3B-FP8 mini-swe：\fpath{miniswe_qwen4_low_full65_20261226.json}、\fpath{miniswe_qwen4_high_full65_20261226.json}、\fpath{miniswe_qwen4_xhigh_full65_20261227.json}、\fpath{miniswe_qwen4_low_t14_full65_20261227.json}、\fpath{miniswe_qwen4_low_t24_full65_20261227.json}、\fpath{miniswe_qwen4_low_t32_full65_20261227.json}；新增 \fpath{miniswe_qwen4_nonthink_t14/t24/t32/t48_full65_20261228.json}、\fpath{miniswe_qwen4_high_t14/t24/t32_full65_20261228.json}、\fpath{miniswe_qwen4_xhigh_t14_full65_20261228.json}、\fpath{miniswe_qwen4_xhigh_t24_full65_20261228.json}、\fpath{miniswe_qwen4_xhigh_t32_full65_20261228.json}
   \item LongCat-2.5 / 2.6：自造 harness \fpath{LongCat-2.5_aca_*}、\fpath{LongCat-2.6-Flash-Preview_aca_t*}；mini-swe \fpath{miniswe_longcat25_full65_20261227.json}、\fpath{miniswe_longcat26_full65_20261226.json}
   \item Sage-A1.5-1124：自造 harness \fpath{Sage-A1.5-1124_hard65_t14/t24/t32/t48_20261227.json}；mini-swe \fpath{miniswe_sage1124_full65_20261227.json}；\code{max\_tokens=16384} 有效重跑 \fpath{Sage-A1.5-1124_hard65_t48_maxtok16384_clean_20261228.json}；首轮 429 作废记录 \fpath{Sage-A1.5-1124_hard65_t48_maxtok16384_20261227.json}
 \end{itemize}
