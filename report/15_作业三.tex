@@ -223,15 +223,27 @@ Agent Harness 包括两套：
 
 \subsection{主要基线结果汇总}
 
-\begin{table}[H]
-\centering\footnotesize
+\begingroup
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{有效基线结果汇总（strict 为通过题数/65；交卷 / 全部为交卷题数/65；不含已废弃的 extended 结果；思考档位 $\times$ 轮数矩阵见表~\ref{tab:thinking_turn_matrix}）}
-\label{tab:main}
-\begin{tabular}{l l c c c c}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\begin{longtable}{l l c c c c}
+\caption{有效基线结果汇总（strict 为通过题数/65；交卷 / 全部为交卷题数/65；不含已废弃的 extended 结果；共 41 组有效全量结果，与随附实验材料中的 41 份有效结果 JSON 一一对应）\label{tab:main}}\\
 \toprule
 模型 / 配置 & Harness & max\_turns & max\_tokens & strict & 交卷 / 全部 \\
 \midrule
+\endfirsthead
+\multicolumn{6}{l}{\footnotesize 续表~\thetable（有效基线结果汇总）}\\[2pt]
+\toprule
+模型 / 配置 & Harness & max\_turns & max\_tokens & strict & 交卷 / 全部 \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
 Qwen4-35B-A3B-FP8 关思考 & 自造 & 14 & 3072 & 1/65（1.5\%） & 5/65 \\
 Qwen4-35B-A3B-FP8 关思考 & 自造 & 48 & 3072 & 26/65（40.0\%） & 54/65 \\
 Qwen4-35B-A3B-FP8 关思考 & 自造 & 48 & 8192 & 24/65（36.9\%） & 50/65 \\
@@ -241,7 +253,9 @@ Qwen4-35B-A3B-FP8 low & 自造 & 32 & 8192 & 37/65（56.9\%） & 61/65 \\
 Qwen4-35B-A3B-FP8 low & 自造 & 48 & 8192 & 38/65（58.5\%） & 62/65 \\
 Qwen4-35B-A3B-FP8 high & 自造 & 48 & 8192 & \textbf{41/65（63.1\%）} & 63/65 \\
 Qwen4-35B-A3B-FP8 xhigh & 自造 & 48 & 8192 & 39/65（60.0\%） & 61/65 \\
+LongCat-2.5（开思考） & 自造 & 14 & 3072 & 1/65（1.5\%） & 1/65 \\
 LongCat-2.5（开思考） & 自造 & 48 & 3072 & 10/65（15.4\%） & 11/65 \\
+LongCat-2.5（关思考） & 自造 & 14 & 3072 & 1/65（1.5\%） & 1/65 \\
 LongCat-2.5（关思考） & 自造 & 48 & 3072 & 7/65（10.8\%） & 7/65 \\
 LongCat-2.6（默认开思考） & 自造 & 14 & 16384 & 11/65（16.9\%） & 15/65 \\
 LongCat-2.6（默认开思考） & 自造 & 24 & 16384 & 23/65（35.4\%） & 44/65 \\
@@ -252,20 +266,27 @@ Sage-A1.5-1124 & 自造 & 24 & 8192 & 11/65（16.9\%） & 15/65 \\
 Sage-A1.5-1124 & 自造 & 32 & 8192 & 14/65（21.5\%） & 25/65 \\
 Sage-A1.5-1124 & 自造 & 48 & 8192 & 28/65（43.1\%） & 45/65 \\
 Sage-A1.5-1124 & 自造 & 48 & 16384 & 29/65（44.6\%） & 40/65 \\
-\midrule
+Qwen4-35B-A3B-FP8 关思考 & mini-swe & 14 & 8192 & 9/65（13.8\%） & 12/65 \\
+Qwen4-35B-A3B-FP8 关思考 & mini-swe & 24 & 8192 & 22/65（33.8\%） & 32/65 \\
+Qwen4-35B-A3B-FP8 关思考 & mini-swe & 32 & 8192 & 29/65（44.6\%） & 47/65 \\
 Qwen4-35B-A3B-FP8 关思考 & mini-swe & 48 & 8192 & 37/65（56.9\%） & 61/65 \\
 Qwen4-35B-A3B-FP8 low & mini-swe & 14 & 8192 & 34/65（52.3\%） & 45/65 \\
 Qwen4-35B-A3B-FP8 low & mini-swe & 24 & 8192 & 46/65（70.8\%） & 58/65 \\
 Qwen4-35B-A3B-FP8 low & mini-swe & 32 & 8192 & \textbf{48/65（73.8\%）} & 63/65 \\
 Qwen4-35B-A3B-FP8 low & mini-swe & 48 & 8192 & 45/65（69.2\%） & 62/65 \\
+Qwen4-35B-A3B-FP8 high & mini-swe & 14 & 8192 & 29/65（44.6\%） & 35/65 \\
+Qwen4-35B-A3B-FP8 high & mini-swe & 24 & 8192 & 42/65（64.6\%） & 52/65 \\
+Qwen4-35B-A3B-FP8 high & mini-swe & 32 & 8192 & 42/65（64.6\%） & 58/65 \\
 Qwen4-35B-A3B-FP8 high & mini-swe & 48 & 8192 & 44/65（67.7\%） & 63/65 \\
+Qwen4-35B-A3B-FP8 xhigh & mini-swe & 14 & 8192 & 24/65（36.9\%） & 27/65 \\
+Qwen4-35B-A3B-FP8 xhigh & mini-swe & 24 & 8192 & 40/65（61.5\%） & 47/65 \\
+Qwen4-35B-A3B-FP8 xhigh & mini-swe & 32 & 8192 & 39/65（60.0\%） & 51/65 \\
 Qwen4-35B-A3B-FP8 xhigh & mini-swe & 48 & 8192 & 43/65（66.2\%） & 63/65 \\
 LongCat-2.5（默认开思考） & mini-swe & 48 & 16384 & 33/65（50.8\%） & 43/65 \\
 LongCat-2.6（默认开思考） & mini-swe & 48 & 16384 & 46/65（70.8\%） & 60/65 \\
 Sage-A1.5-1124 & mini-swe & 48 & 16384 & 42/65（64.6\%） & 61/65 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}
+\endgroup
 
 \subsection{思考档位的影响}
 
@@ -351,23 +372,7 @@ strict & 34/65（52.3\%） & 46/65（70.8\%） & \textbf{48/65（73.8\%）} & 45
 
 mini-swe 上 Qwen4-35B-A3B-FP8 low 的轮数曲线先升后小幅回落：T=14 为 34/65，T=24 升至 46/65，T=32 达到最高 48/65，T=48 略回落到 45/65；交卷数依次为 45、58、63、62，轮数耗尽分别为 20、7、2、3 题。T=24--32 已接近或超过 T=48 的 48 轮上限表现（T=32 比 T=48 高 3 题），说明 mini-swe 的中等预算性价比突出，更多轮数并不会单调提升最终正确率；T=14 的 34/65 仍高于自造 harness low T=14 的 27/65（+7）。
 
-\begin{table}[H]
-\centering\small
-\caption{Qwen4-35B-A3B-FP8 在 mini-swe 下的思考档位 $\times$ 轮数矩阵（strict / 65，\code{max\_tokens} 均为 8192）}
-\label{tab:thinking_turn_matrix}
-\begin{tabular}{lcccc}
-\toprule
-思考档位 & T=14 & T=24 & T=32 & T=48 \\
-\midrule
-关思考 & 9/65 & 22/65 & 29/65 & 37/65 \\
-low & 34/65 & 46/65 & 48/65 & 45/65 \\
-high & 29/65 & 42/65 & 42/65 & 44/65 \\
-xhigh & 24/65 & 40/65 & 39/65 & 43/65 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-新增的同预算（\code{max\_tokens=8192}）对照给出了清晰的一致性结论：在 T=14/24/32/48 四个轮数档上，全部严格满足 \textbf{low $>$ high $>$ xhigh $>$ 关思考}（分别为 34$>$29$>$24$>$9、46$>$42$>$40$>$22、48$>$42$>$39$>$29、45$>$44$>$43$>$37）。关思考 mini-swe 曲线随轮数单调上升（9$\to$22$\to$29$\to$37），自造关思考 T=48 在 3072 与 8192 下分别为 26/65 与 24/65（几乎无差），但关思考在各轮数档均明显最低；low 思考在 T=32 见顶（48/65），high 与 xhigh 在 T=24 后进入平台或小幅波动。结合自造 harness 48 轮下 high 41 $>$ low 38 的结果，说明在 mini-swe 工具环境下 \code{low} 思考性价比最高，单纯加深思考反而因开销与格式漂移略降表现。
+表~\ref{tab:main} 已列出上述 mini-swe 思考档位 $\times$ 轮数的全部实测结果。在 mini-swe、同为 \code{max\_tokens=8192} 下，四个轮数档全部严格满足 \textbf{low $>$ high $>$ xhigh $>$ 关思考}（分别为 34$>$29$>$24$>$9、46$>$42$>$40$>$22、48$>$42$>$39$>$29、45$>$44$>$43$>$37）：关思考 mini-swe 曲线随轮数单调上升（9$\to$22$\to$29$\to$37），但每一档均最低；low 思考在 T=32 见顶（48/65），high 与 xhigh 在 T=24 后进入平台或小幅波动。自造关思考 T=48 在 3072 与 8192 下分别为 26/65 与 24/65（几乎无差）。结合自造 harness 48 轮下 high 41 $>$ low 38 的结果，说明在 mini-swe 工具环境下 \code{low} 思考性价比最高，单纯加深思考反而因开销与格式漂移略降表现。
 
 \subsection{实验发现：系统提示中的 max\_turns 会影响模型的思考与交卷节奏}
 
