@@ -110,7 +110,7 @@ ax1.legend(loc="upper left", frameon=False, handlelength=1.1, borderpad=0.1, col
 groups = ["Qwen4-35B\nA3B-FP8 low\n48 轮", "Qwen4-35B\nA3B-FP8 high\n48 轮",
           "Qwen4-35B\nA3B-FP8 xhigh\n48 轮", "LongCat-2.5\n48 轮",
           "LongCat-2.6\n48 轮", "Sage-A1.5\n48 轮"]
-homemade = [38, 41, 39, 10, 24, 28]
+homemade = [38, 41, 39, 10, 24, 29]
 mini = [45, 44, 43, 33, 46, 42]
 deltas = [b - a for a, b in zip(homemade, mini)]
 x = np.arange(len(groups))

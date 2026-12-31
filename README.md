@@ -116,7 +116,7 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
   --model-mode textbased --env bwrap
 ```
 
-模型把答案写入 `answer.json` 并执行 `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` 才算交卷。开跑前会实测沙箱并调用一次真实 LLM，地址/密钥/参数不对直接中止（注意 preflight 测试调用上限固定为 `min(max_tokens, 2048)`，高思考档如 `xhigh` 若在 2048 token 内未写完 bash 代码块会被误判格式失败，可用 `--skip-preflight` 跳过测试调用，实际任务预算不变）；只重试超时和 5xx，鉴权错误立即失败；逐题结果原子落盘（注意：当前版本重新运行时会从头执行 `--ids` 指定的题目并覆盖输出文件，不会自动跳过已完成题）。离线单测：`python -m unittest discover -s aca/tests -p 'test_*.py'`。
+模型把答案写入 `answer.json` 并执行 `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` 才算交卷。开跑前会实测沙箱并调用一次真实 LLM，地址/密钥/参数不对直接中止（当前版本 preflight 使用与 `--max-tokens` 相同的输出上限；旧版曾写死 `min(max_tokens, 2048)` 导致 `xhigh` 测试误判，本报告 xhigh 轮数消融结果因此是用 `--skip-preflight` 实跑得到的，实际任务预算均为 8192）；只重试超时和 5xx，鉴权错误立即失败；逐题结果原子落盘（注意：当前版本重新运行时会从头执行 `--ids` 指定的题目并覆盖输出文件，不会自动跳过已完成题）。离线单测：`python -m unittest discover -s aca/tests -p 'test_*.py'`。
 
 ## 5. 实验结果
 
@@ -146,8 +146,7 @@ python -m aca.run_miniswe --data-dir data/aca_v3 --binding-evidence \
 | Qwen4-35B-A3B-FP8 xhigh | 39/65 | 43/65 | mini-swe 交卷 63/65 |
 | LongCat-2.5（默认开思考） | 10/65（自造 max_tokens=3072） | 33/65 | mini-swe max_tokens=16384，21 题轮数耗尽 |
 | LongCat-2.6-Flash-Preview（默认开思考） | 24/65 | 46/65 | 两边 max_tokens 均为 16384 |
-| Sage-A1.5-1124（默认开思考） | 28/65（自造 max_tokens=8192） | 42/65 | mini-swe max_tokens=16384 |
-| Sage-A1.5-1124（自造 max\_tokens=16384 对齐重跑） | 29/65（40 交卷） | 42/65 | 同为 16384 预算时跨 harness 仍差 13 题 |
+| Sage-A1.5-1124（默认开思考，同预算 max_tokens=16384） | 29/65（旧 8192 为 28/65） | 42/65 | 同预算纯 harness 对照 +13；16384 下自造 5.1% 截断非主因 |
 
 **Qwen4-35B-A3B-FP8 low + mini-swe 轮数消融**：
 

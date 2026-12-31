@@ -405,7 +405,7 @@ def preflight_model(model, args: argparse.Namespace) -> None:
             "```mswea_bash_command\necho ok\n```"
         )
     try:
-        msg = model.query([{"role": "user", "content": ping}], max_tokens=min(args.max_tokens, 2048))
+        msg = model.query([{"role": "user", "content": ping}], max_tokens=args.max_tokens)
     except Exception as exc:  # noqa: BLE001
         snippet = ""
         if hasattr(exc, "messages") and exc.messages:
